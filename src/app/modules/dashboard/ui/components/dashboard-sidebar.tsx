@@ -1,5 +1,6 @@
 "use client";
 
+import { useState } from "react";
 import {
   LayoutDashboard,
   Package,
@@ -14,6 +15,7 @@ import {
   UserCog,
   ShieldCheck,
   LogOut,
+  AlertTriangle,
 } from "lucide-react";
 import { useAuth } from "@/contexts/auth-context";
 import {
@@ -29,6 +31,16 @@ import {
   SidebarHeader,
 } from "@/components/ui/sidebar";
 import { Separator } from "@/components/ui/separator";
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogFooter,
+  DialogHeader,
+  DialogTitle,
+} from "@/components/ui/dialog";
+import { Button } from "@/components/ui/button";
+import Image from "next/image";
 
 // Admin Menu Items
 const adminMenuItems = [
@@ -125,45 +137,49 @@ const csMenuItems = [
 
 export function DashboardSidebar() {
   const { user, logout } = useAuth();
+  const [showLogoutDialog, setShowLogoutDialog] = useState(false);
 
   const menuItems = user?.role === "admin" ? adminMenuItems : csMenuItems;
   const roleLabel = user?.role === "admin" ? "Admin Portal" : "CS Team Portal";
+
+  const handleLogout = () => {
+    logout();
+    setShowLogoutDialog(false);
+  };
 
   return (
     <Sidebar className="border-r border-sidebar-border">
       {/* Header */}
       <SidebarHeader className="p-4">
-        <div className="flex items-center gap-3">
-          <div className="flex items-center justify-center w-10 h-10 rounded-xl bg-brand-primary">
-            <Truck className="w-5 h-5 text-white" />
+        <div className="flex flex-col gap-2">
+          <div className="flex items-center justify-center">
+            <Image
+              src="/images/welogo.png"
+              alt="WeTruck Logo"
+              width={120}
+              height={120}
+              className="object-contain"
+            />
           </div>
-          <div className="flex-1 min-w-0">
-            <h2 className="text-lg font-bold text-sidebar-foreground truncate">
-              WeTruck
-            </h2>
-            <p className="text-xs text-sidebar-foreground/70 truncate">
-              {roleLabel}
-            </p>
-          </div>
+          <p className="text-xs text-sidebar-foreground/70 text-center truncate">
+            {roleLabel}
+          </p>
         </div>
       </SidebarHeader>
 
       <Separator className="bg-sidebar-border" />
 
       {/* Content */}
-      <SidebarContent className="px-2 py-4">
+      <SidebarContent className="px-2 py-6 [&::-webkit-scrollbar]:hidden [-ms-overflow-style:none] [scrollbar-width:none]">
         <SidebarGroup>
-          <SidebarGroupLabel className="text-xs uppercase text-sidebar-foreground/60 px-3 mb-2">
-            Main Menu
-          </SidebarGroupLabel>
           <SidebarGroupContent>
-            <SidebarMenu>
+            <SidebarMenu className="space-y-1.5">
               {menuItems.map((item) => (
                 <SidebarMenuItem key={item.title}>
                   <SidebarMenuButton asChild>
                     <a
                       href={item.url}
-                      className="flex items-center gap-3 px-3 py-2.5 rounded-lg text-sidebar-foreground hover:bg-sidebar-accent hover:text-sidebar-accent-foreground transition-colors"
+                      className="flex items-center gap-3 px-4 py-3 rounded-lg text-sidebar-foreground hover:bg-sidebar-accent hover:text-sidebar-accent-foreground transition-colors"
                     >
                       <item.icon className="w-5 h-5" />
                       <span className="text-sm font-medium">{item.title}</span>
@@ -177,18 +193,15 @@ export function DashboardSidebar() {
 
         {user?.role === "admin" && (
           <>
-            <Separator className="my-4 bg-sidebar-border" />
+            <Separator className="my-3 bg-sidebar-border" />
             <SidebarGroup>
-              <SidebarGroupLabel className="text-xs uppercase text-sidebar-foreground/60 px-3 mb-2">
-                Administration
-              </SidebarGroupLabel>
               <SidebarGroupContent>
-                <SidebarMenu>
+                <SidebarMenu className="space-y-1.5">
                   <SidebarMenuItem>
                     <SidebarMenuButton asChild>
                       <a
                         href="/dashboard/admin/roles"
-                        className="flex items-center gap-3 px-3 py-2.5 rounded-lg text-sidebar-foreground hover:bg-sidebar-accent hover:text-sidebar-accent-foreground transition-colors"
+                        className="flex items-center gap-3 px-4 py-3 rounded-lg text-sidebar-foreground hover:bg-sidebar-accent hover:text-sidebar-accent-foreground transition-colors"
                       >
                         <UserCog className="w-5 h-5" />
                         <span className="text-sm font-medium">
@@ -231,7 +244,7 @@ export function DashboardSidebar() {
 
           {/* Logout Button */}
           <button
-            onClick={logout}
+            onClick={() => setShowLogoutDialog(true)}
             className="w-full flex items-center justify-center gap-2 px-3 py-2.5 rounded-lg bg-sidebar-accent hover:bg-destructive/10 hover:text-destructive text-sidebar-accent-foreground transition-colors"
           >
             <LogOut className="w-4 h-4" />
@@ -239,6 +252,41 @@ export function DashboardSidebar() {
           </button>
         </div>
       </SidebarFooter>
+
+      {/* Logout Confirmation Dialog */}
+      <Dialog open={showLogoutDialog} onOpenChange={setShowLogoutDialog}>
+        <DialogContent className="sm:max-w-[380px] p-6">
+          <DialogHeader className="space-y-2">
+            <div className="flex items-center gap-3">
+              <div className="flex items-center justify-center w-10 h-10 rounded-full bg-yellow-100">
+                <AlertTriangle className="w-5 h-5 text-yellow-600" />
+              </div>
+              <DialogTitle className="text-lg">Confirm Logout</DialogTitle>
+            </div>
+            <DialogDescription className="text-sm">
+              Are you sure you want to logout?
+            </DialogDescription>
+          </DialogHeader>
+          <DialogFooter className="flex-row gap-3 sm:gap-3 mt-4">
+            <Button
+              type="button"
+              variant="outline"
+              onClick={() => setShowLogoutDialog(false)}
+              className="flex-1"
+            >
+              Cancel
+            </Button>
+            <Button
+              type="button"
+              onClick={handleLogout}
+              className="flex-1 bg-destructive hover:bg-destructive/90 text-white"
+            >
+              <LogOut className="w-4 h-4 mr-2" />
+              Logout
+            </Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
     </Sidebar>
   );
 }
