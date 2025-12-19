@@ -81,11 +81,14 @@ async function apiRequest<T>(
 export const api = {
   // Auth
   login: (email: string, password: string) =>
-    apiRequest<{ user: any; token: string }>("/auth/login", {
-      method: "POST",
-      body: JSON.stringify({ email, password }),
-      requireAuth: false,
-    }),
+    apiRequest<{ user: Record<string, unknown>; token: string }>(
+      "/auth/login",
+      {
+        method: "POST",
+        body: JSON.stringify({ email, password }),
+        requireAuth: false,
+      }
+    ),
 
   logout: () =>
     apiRequest("/auth/logout", {
@@ -93,51 +96,52 @@ export const api = {
     }),
 
   // Orders
-  getOrders: (filters?: Record<string, any>) => {
+  getOrders: (filters?: Record<string, string | number | boolean>) => {
     const queryString = filters
-      ? "?" + new URLSearchParams(filters).toString()
+      ? "?" + new URLSearchParams(filters as Record<string, string>).toString()
       : "";
-    return apiRequest<any[]>(`/orders${queryString}`);
+    return apiRequest<unknown[]>(`/orders${queryString}`);
   },
 
-  getOrderById: (id: string) => apiRequest<any>(`/orders/${id}`),
+  getOrderById: (id: string) => apiRequest<unknown>(`/orders/${id}`),
 
   // Transporters
-  getTransporters: () => apiRequest<any[]>("/transporters"),
+  getTransporters: () => apiRequest<unknown[]>("/transporters"),
 
-  getTransporterById: (id: string) => apiRequest<any>(`/transporters/${id}`),
+  getTransporterById: (id: string) =>
+    apiRequest<unknown>(`/transporters/${id}`),
 
   // Users
   getUsers: (role?: string) => {
     const queryString = role ? `?role=${role}` : "";
-    return apiRequest<any[]>(`/users${queryString}`);
+    return apiRequest<unknown[]>(`/users${queryString}`);
   },
 
-  getUserById: (id: string) => apiRequest<any>(`/users/${id}`),
+  getUserById: (id: string) => apiRequest<unknown>(`/users/${id}`),
 
-  createUser: (userData: any) =>
+  createUser: (userData: Record<string, unknown>) =>
     apiRequest("/users", {
       method: "POST",
       body: JSON.stringify(userData),
     }),
 
-  updateUser: (id: string, userData: any) =>
+  updateUser: (id: string, userData: Record<string, unknown>) =>
     apiRequest(`/users/${id}`, {
       method: "PATCH",
       body: JSON.stringify(userData),
     }),
 
   // Prices
-  getPrices: () => apiRequest<any[]>("/prices"),
+  getPrices: () => apiRequest<unknown[]>("/prices"),
 
-  updatePrice: (id: string, priceData: any) =>
+  updatePrice: (id: string, priceData: Record<string, unknown>) =>
     apiRequest(`/prices/${id}`, {
       method: "PATCH",
       body: JSON.stringify(priceData),
     }),
 
   // Assignments
-  assignOrder: (orderId: string, assignmentData: any) =>
+  assignOrder: (orderId: string, assignmentData: Record<string, unknown>) =>
     apiRequest(`/orders/${orderId}/assign`, {
       method: "POST",
       body: JSON.stringify(assignmentData),
@@ -145,12 +149,12 @@ export const api = {
 
   // GPS Tracking
   getGpsData: (orderId: string) =>
-    apiRequest<any>(`/tracking/orders/${orderId}`),
+    apiRequest<unknown>(`/tracking/orders/${orderId}`),
 
   // System Configuration (Admin)
-  getConfigs: () => apiRequest<any>("/system/configs"),
+  getConfigs: () => apiRequest<unknown>("/system/configs"),
 
-  updateConfig: (key: string, value: any) =>
+  updateConfig: (key: string, value: unknown) =>
     apiRequest("/system/configs", {
       method: "PATCH",
       body: JSON.stringify({ key, value }),
@@ -159,7 +163,7 @@ export const api = {
   // Analytics
   getAnalytics: (period?: string) => {
     const queryString = period ? `?period=${period}` : "";
-    return apiRequest<any>(`/analytics${queryString}`);
+    return apiRequest<unknown>(`/analytics${queryString}`);
   },
 };
 

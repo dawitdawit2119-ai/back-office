@@ -41,6 +41,7 @@ export async function POST(request: Request) {
     }
 
     // Remove password from response
+    // eslint-disable-next-line @typescript-eslint/no-unused-vars
     const { password: _, ...userWithoutPassword } = user;
 
     // Generate mock JWT token (in production, use proper JWT library)
@@ -50,7 +51,7 @@ export async function POST(request: Request) {
       user: userWithoutPassword,
       token,
     });
-  } catch (error) {
+  } catch {
     return NextResponse.json(
       { detail: "Internal server error" },
       { status: 500 }

@@ -2,7 +2,6 @@
 
 import { ProtectedRoute } from "@/components/auth/protected-route";
 import {
-  Package,
   Clock,
   CheckCircle2,
   AlertTriangle,
@@ -90,7 +89,7 @@ export const CsPageView = () => {
                   </span>
                 </div>
                 <p className="text-xs text-red-600">
-                  Order #1234 - Transporter hasn't paid commission
+                  Order #1234 - Transporter hasn&apos;t paid commission
                 </p>
                 <button className="mt-3 text-xs text-red-700 font-medium hover:underline">
                   Follow Up →
