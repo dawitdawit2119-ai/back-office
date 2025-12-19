@@ -1,3 +1,9 @@
-export function SignInPage() {
-  return <div>sign in page for the Admin</div>;
+import { SignInView } from "@/app/modules/auth/ui/views/sign-in-view";
+
+export default function SignInPage() {
+  return (
+    <div>
+      <SignInView />
+    </div>
+  );
 }
