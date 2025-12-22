@@ -79,15 +79,15 @@
   --brand-secondary: oklch(0.67 0.08 176); /* #41B3A2 - Medium Teal */
   --brand-accent: oklch(0.88 0.06 156); /* #BDE8CA - Light Mint */
 
-  /* Sidebar using Brand Colors */
-  --sidebar: var(--brand-primary);
-  --sidebar-foreground: oklch(0.985 0 0);
-  --sidebar-primary: var(--brand-secondary);
-  --sidebar-primary-foreground: oklch(0.985 0 0);
-  --sidebar-accent: var(--brand-secondary);
-  --sidebar-accent-foreground: oklch(0.985 0 0);
-  --sidebar-border: oklch(0.35 0.08 173);
-  --sidebar-ring: var(--brand-accent);
+  /* Sidebar - Monochrome */
+  --sidebar: oklch(0.145 0 0); /* Black */
+  --sidebar-foreground: oklch(0.985 0 0); /* White */
+  --sidebar-primary: oklch(0.985 0 0); /* White */
+  --sidebar-primary-foreground: oklch(0.145 0 0); /* Black */
+  --sidebar-accent: oklch(0.269 0 0); /* Dark Gray */
+  --sidebar-accent-foreground: oklch(0.985 0 0); /* White */
+  --sidebar-border: oklch(1 0 0 / 15%);
+  --sidebar-ring: oklch(0.985 0 0);
 }
 
 .dark {
@@ -119,15 +119,15 @@
   --brand-secondary: oklch(0.67 0.08 176); /* #41B3A2 - Medium Teal */
   --brand-accent: oklch(0.88 0.06 156); /* #BDE8CA - Light Mint */
 
-  /* Sidebar using Brand Colors (Dark Mode) */
-  --sidebar: var(--brand-primary);
-  --sidebar-foreground: oklch(0.985 0 0);
-  --sidebar-primary: var(--brand-secondary);
-  --sidebar-primary-foreground: oklch(0.985 0 0);
-  --sidebar-accent: var(--brand-secondary);
-  --sidebar-accent-foreground: oklch(0.985 0 0);
-  --sidebar-border: oklch(0.35 0.08 173);
-  --sidebar-ring: var(--brand-accent);
+  /* Sidebar - Monochrome (Dark Mode) */
+  --sidebar: oklch(0.145 0 0); /* Black */
+  --sidebar-foreground: oklch(0.985 0 0); /* White */
+  --sidebar-primary: oklch(0.985 0 0); /* White */
+  --sidebar-primary-foreground: oklch(0.145 0 0); /* Black */
+  --sidebar-accent: oklch(0.269 0 0); /* Dark Gray */
+  --sidebar-accent-foreground: oklch(0.985 0 0); /* White */
+  --sidebar-border: oklch(1 0 0 / 15%);
+  --sidebar-ring: oklch(0.985 0 0);
 }
 
 @layer base {
