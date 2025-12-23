@@ -1,6 +1,6 @@
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import { Search, RefreshCw, Download, Plus } from "lucide-react";
+import { Search, RefreshCw, Download } from "lucide-react";
 import { cn } from "@/lib/utils";
 
 import { SidebarTrigger } from "@/components/ui/sidebar";

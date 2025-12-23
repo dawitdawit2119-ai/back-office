@@ -12,10 +12,9 @@ interface DashboardCardProps {
     color: string;
     bgColor: string;
   };
-  index: number;
 }
 
-export function DashboardCard({ stat, index }: DashboardCardProps) {
+export function DashboardCard({ stat }: DashboardCardProps) {
   const Icon = stat.icon;
   
   return (

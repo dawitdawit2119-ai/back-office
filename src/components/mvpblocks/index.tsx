@@ -1,7 +1,6 @@
 'use client';
 
 import { useState } from 'react';
-import { SidebarInset } from '@/components/ui/sidebar';
 import { Users, Activity, DollarSign, Eye } from 'lucide-react';
 import { DashboardCard } from '@/components/ui/dashboard-card';
 import { RevenueChart } from '@/components/ui/revenue-chart';
@@ -93,8 +92,8 @@ export function MvpDashboard() {
 
             {/* Stats Cards */}
             <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 sm:gap-4 lg:grid-cols-4">
-              {stats.map((stat, index) => (
-                <DashboardCard key={stat.title} stat={stat} index={index} />
+              {stats.map((stat) => (
+                <DashboardCard key={stat.title} stat={stat} />
               ))}
             </div>
 

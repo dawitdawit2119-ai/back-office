@@ -1,6 +1,6 @@
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
-import { Plus, UserPlus, FileDown, ShieldCheck } from "lucide-react";
+import { UserPlus, FileDown, ShieldCheck } from "lucide-react";
 
 interface QuickActionsProps {
   onAddUser: () => void;

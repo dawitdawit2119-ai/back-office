@@ -1,5 +1,4 @@
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
-import { Badge } from "@/components/ui/button"; // Reusing button as badge for simplicity or use a real badge if it exists
 
 export function SystemStatus() {
   const systems = [

@@ -1,5 +1,6 @@
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
+import { cn } from "@/lib/utils";
 
 const users = [
   { id: 1, name: 'Abebe Bikila', role: 'Admin', status: 'active', lastActive: '2 mins ago' },
@@ -56,9 +57,4 @@ export function UsersTable({ onAddUser }: UsersTableProps) {
       </CardContent>
     </Card>
   );
-}
-
-// Helper function to resolve 'cn'
-function cn(...inputs: any[]) {
-  return inputs.filter(Boolean).join(' ');
 }
