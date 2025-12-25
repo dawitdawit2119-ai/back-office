@@ -1,16 +1,15 @@
-/**
- * API Service Utilities
- * Handles all backend communication with FastAPI
- */
 
-const API_BASE_URL =
-  process.env.NEXT_PUBLIC_API_URL || "http://localhost:8000/api/v1";
+const API_BASE_URL = process.env.NEXT_PUBLIC_API_BASE_URL!;
+
+if (!API_BASE_URL) {
+  throw new Error("NEXT_PUBLIC_API_BASE_URL is not defined");
+}
 
 interface RequestOptions extends RequestInit {
   requireAuth?: boolean;
 }
 
-class ApiError extends Error {
+export class ApiError extends Error {
   constructor(
     public status: number,
     public statusText: string,
@@ -21,9 +20,6 @@ class ApiError extends Error {
   }
 }
 
-/**
- * Generic API request handler
- */
 async function apiRequest<T>(
   endpoint: string,
   options: RequestOptions = {}
@@ -35,136 +31,118 @@ async function apiRequest<T>(
     ...(fetchOptions.headers as Record<string, string>),
   };
 
-  // Add auth token if required
+
   if (requireAuth) {
     const token = localStorage.getItem("token");
     if (token) {
-      headers["Authorization"] = `Bearer ${token}`;
+      headers.Authorization = `Bearer ${token}`;
     }
   }
 
   const url = `${API_BASE_URL}${endpoint}`;
 
+  let response: Response;
+
   try {
-    const response = await fetch(url, {
+    response = await fetch(url, {
       ...fetchOptions,
       headers,
     });
-
-    // Handle non-JSON responses
-    const contentType = response.headers.get("content-type");
-    const isJson = contentType?.includes("application/json");
-
-    if (!response.ok) {
-      const errorMessage = isJson
-        ? (await response.json()).detail || response.statusText
-        : response.statusText;
-      throw new ApiError(response.status, response.statusText, errorMessage);
-    }
-
-    return isJson ? await response.json() : ({} as T);
   } catch (error) {
-    if (error instanceof ApiError) {
-      throw error;
-    }
     throw new Error(
       `Network error: ${
         error instanceof Error ? error.message : "Unknown error"
       }`
     );
   }
+
+  const contentType = response.headers.get("content-type");
+  const isJson = contentType?.includes("application/json");
+
+  if (!response.ok) {
+    const errorBody = isJson ? await response.json() : null;
+    const message =
+      errorBody?.detail ||
+      errorBody?.message ||
+      response.statusText ||
+      "Request failed";
+
+    throw new ApiError(response.status, response.statusText, message);
+  }
+
+  return isJson ? (await response.json()) : ({} as T);
 }
 
-/**
- * API Methods
- */
+
 export const api = {
-  // Auth
-  login: (email: string, password: string) =>
-    apiRequest<{ user: Record<string, unknown>; token: string }>(
-      "/auth/login",
-      {
-        method: "POST",
-        body: JSON.stringify({ email, password }),
-        requireAuth: false,
-      }
-    ),
+
+  login: (
+    email: string,
+    password: string,
+    role: "ADMIN" | "CS"
+  ) =>
+    apiRequest<{
+      access_token: string;
+      refresh_token: string;
+      token_type: "bearer";
+      expires_in: number;
+      role: string;
+    }>("/auth/login", {
+      method: "POST",
+      body: JSON.stringify({ email, password, role }),
+      requireAuth: false,
+    }),
 
   logout: () =>
     apiRequest("/auth/logout", {
       method: "POST",
     }),
 
-  // Orders
-  getOrders: (filters?: Record<string, string | number | boolean>) => {
-    const queryString = filters
-      ? "?" + new URLSearchParams(filters as Record<string, string>).toString()
-      : "";
-    return apiRequest<unknown[]>(`/orders${queryString}`);
-  },
+  me: () =>
+    apiRequest<{
+      user_id: string;
+      role: string;
+    }>("/auth/me"),
 
-  getOrderById: (id: string) => apiRequest<unknown>(`/orders/${id}`),
+  refresh: (refreshToken: string) =>
+    apiRequest<{
+      access_token: string;
+      token_type: "bearer";
+      expires_in: number;
+      role: string;
+    }>("/auth/refresh", {
+      method: "POST",
+      body: JSON.stringify({ refresh_token: refreshToken }),
+      requireAuth: false,
+    }),
 
-  // Transporters
-  getTransporters: () => apiRequest<unknown[]>("/transporters"),
 
-  getTransporterById: (id: string) =>
-    apiRequest<unknown>(`/transporters/${id}`),
-
-  // Users
   getUsers: (role?: string) => {
-    const queryString = role ? `?role=${role}` : "";
-    return apiRequest<unknown[]>(`/users${queryString}`);
+    const qs = role ? `?role=${role}` : "";
+    return apiRequest(`/user${qs}`);
   },
 
-  getUserById: (id: string) => apiRequest<unknown>(`/users/${id}`),
+  getUserById: (id: string) =>
+    apiRequest(`/user/${id}`),
 
-  createUser: (userData: Record<string, unknown>) =>
-    apiRequest("/users", {
+  createUser: (data: Record<string, unknown>) =>
+    apiRequest("/user", {
       method: "POST",
-      body: JSON.stringify(userData),
+      body: JSON.stringify(data),
     }),
 
-  updateUser: (id: string, userData: Record<string, unknown>) =>
-    apiRequest(`/users/${id}`, {
+  updateUser: (id: string, data: Record<string, unknown>) =>
+    apiRequest(`/user/${id}`, {
       method: "PATCH",
-      body: JSON.stringify(userData),
+      body: JSON.stringify(data),
     }),
 
-  // Prices
-  getPrices: () => apiRequest<unknown[]>("/prices"),
 
-  updatePrice: (id: string, priceData: Record<string, unknown>) =>
-    apiRequest(`/prices/${id}`, {
-      method: "PATCH",
-      body: JSON.stringify(priceData),
-    }),
+  getOrganizations: () =>
+    apiRequest("/organization"),
 
-  // Assignments
-  assignOrder: (orderId: string, assignmentData: Record<string, unknown>) =>
-    apiRequest(`/orders/${orderId}/assign`, {
-      method: "POST",
-      body: JSON.stringify(assignmentData),
-    }),
-
-  // GPS Tracking
-  getGpsData: (orderId: string) =>
-    apiRequest<unknown>(`/tracking/orders/${orderId}`),
-
-  // System Configuration (Admin)
-  getConfigs: () => apiRequest<unknown>("/system/configs"),
-
-  updateConfig: (key: string, value: unknown) =>
-    apiRequest("/system/configs", {
-      method: "PATCH",
-      body: JSON.stringify({ key, value }),
-    }),
-
-  // Analytics
-  getAnalytics: (period?: string) => {
-    const queryString = period ? `?period=${period}` : "";
-    return apiRequest<unknown>(`/analytics${queryString}`);
-  },
+  getTrucks: () =>
+    apiRequest("/truck"),
 };
 
-export { ApiError };
+export default api;

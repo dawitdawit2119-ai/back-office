@@ -54,7 +54,8 @@ export const SignInView = () => {
       setPending(true);
       setError(null);
 
-      await login(data.email, data.password);
+
+      await login(data.email, data.password, "admin");
     } catch (err) {
       setError(
         err instanceof Error
@@ -185,7 +186,7 @@ export const SignInView = () => {
                     )}
                   </Button>
 
-                  {/* Demo Box - Stylized as a hint */}
+                  {/* Demo Box */}
                   <div className="rounded-lg border border-dashed border-brand-accent/70 bg-brand-accent/20 p-4">
                     <div className="flex items-center gap-2 mb-2">
                       <ShieldCheck className="h-4 w-4 text-brand-primary" />
@@ -220,16 +221,8 @@ export const SignInView = () => {
 
             {/* Right Side: Visual/Brand */}
             <div className="relative hidden md:flex flex-col items-center justify-center p-12 overflow-hidden bg-brand-secondary">
-              {/* Background Pattern Overlay */}
-              <div
-                className="absolute inset-0 opacity-10"
-                style={{
-                  backgroundImage: `url("data:image/svg+xml,%3Csvg width='60' height='60' viewBox='0 0 60 60' xmlns='http://www.w3.org/2000/svg'%3E%3Cg fill='none' fill-rule='evenodd'%3E%3Cg fill='%23ffffff' fill-opacity='1'%3E%3Cpath d='M36 34v-4h-2v4h-4v2h4v4h2v-4h4v-2h-4zm0-30V0h-2v4h-4v2h4v4h2V6h4V4h-4zM6 34v-4H4v4H0v2h4v4h2v-4h4v-2H6zM6 4V0H4v4H0v2h4v4h2V6h4V4H6z'/%3E%3C/g%3E%3C/g%3E%3C/svg%3E")`,
-                }}
-              />
-
               <div className="relative z-10 flex flex-col items-center justify-center text-center space-y-6 w-full h-full">
-                <div className="bg-white p-8 rounded-3xl backdrop-blur-sm border border-white/20 shadow-2xl">
+                <div className="bg-white p-8 rounded-3xl shadow-2xl">
                   <Image
                     src="/images/welogo.png"
                     alt="WeTruck Logo"
@@ -238,56 +231,13 @@ export const SignInView = () => {
                     className="object-contain"
                   />
                 </div>
-
-                <div className="space-y-2">
-                  <h2 className="text-4xl md:text-5xl font-bold text-white tracking-tight">
-                    Move Forward, Go Wide!
-                  </h2>
-                  <div className="h-1.5 w-16 bg-brand-accent mx-auto rounded-full" />
-                </div>
-
-                <p className="text-white/80 text-base max-w-[280px] leading-relaxed">
-                  The next generation of freight management and logistics
-                  coordination.
-                </p>
-              </div>
-
-              {/* Bottom Accent */}
-              <div className="absolute bottom-8 left-8 right-8 z-10">
-                <div className="flex justify-between items-center text-[10px] text-white/40 uppercase tracking-[0.2em]">
-                  <span className="font-bold text-xl text-white/70">
-                    Logistics
-                  </span>
-                  <span className="text-xl text-white">•</span>
-                  <span className="font-bold text-xl text-white/70">
-                    Efficiency
-                  </span>
-                  <span className="text-xl">•</span>
-                  <span className="font-bold text-xl text-white/70">
-                    Control
-                  </span>
-                </div>
               </div>
             </div>
           </CardContent>
         </Card>
 
-        {/* Footer Links */}
         <p className="text-center text-xs text-gray-400">
           &copy; {new Date().getFullYear()} WeTruck TechEnable Solutions PLC.
-          <a
-            href="#"
-            className="ml-2 hover:text-brand-primary underline underline-offset-4"
-          >
-            Terms
-          </a>
-          <span className="mx-2">•</span>
-          <a
-            href="#"
-            className="hover:text-brand-primary underline underline-offset-4"
-          >
-            Privacy
-          </a>
         </p>
       </div>
     </div>
