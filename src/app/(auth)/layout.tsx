@@ -9,24 +9,20 @@ export default function AuthLayout({
 }: {
   children: React.ReactNode;
 }) {
+  const { isAuthenticated, isLoading, user } = useAuth();
   const router = useRouter();
-  const { isAuthenticated, user, isLoading } = useAuth();
 
   useEffect(() => {
-    // Redirect authenticated users to their dashboard
-    if (!isLoading && isAuthenticated && user) {
-      if (user.role === "admin") {
-        router.push("/dashboard/admin");
-      } else if (user.role === "cs_team") {
-        router.push("/dashboard/cs");
-      }
+    if (isLoading || !isAuthenticated || !user) return;
+    if (user.role === "admin") {
+      router.push("/dashboard/admin");
+    } else if (user.role === "cs") {
+      router.push("/dashboard/cs");
     }
-  }, [isAuthenticated, user, isLoading, router]);
+  }, [isAuthenticated, isLoading, user, router]);
 
-  // Don't render auth pages if already authenticated
-  if (isAuthenticated) {
-    return null;
-  }
+  if (isLoading) return null;
+  if (isAuthenticated) return null;
 
   return <>{children}</>;
 }

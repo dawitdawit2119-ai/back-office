@@ -6,27 +6,23 @@ import { useAuth } from "@/contexts/auth-context";
 
 export default function HomePage() {
   const router = useRouter();
-  const { isAuthenticated, user, isLoading } = useAuth();
+  const { isAuthenticated, isLoading, user } = useAuth();
 
   useEffect(() => {
-    if (!isLoading) {
-      if (isAuthenticated && user) {
-        // Redirect to appropriate dashboard based on role
-        if (user.role === "admin") {
-          router.push("/dashboard/admin");
-        } else if (user.role === "cs_team") {
-          router.push("/dashboard/cs");
-        } else {
-          router.push("/sign-in");
-        }
-      } else {
-        // Not authenticated, redirect to sign-in
-        router.push("/sign-in");
-      }
-    }
-  }, [isAuthenticated, user, isLoading, router]);
+    if (isLoading) return;
 
-  // Show loading state while checking authentication
+    if (!isAuthenticated) {
+      router.push("/sign-in");
+      return;
+    }
+
+    if (user?.role === "admin") {
+      router.push("/dashboard/admin");
+    } else if (user?.role === "cs") {
+      router.push("/dashboard/cs");
+    }
+  }, [isAuthenticated, isLoading, user, router]);
+
   return (
     <div className="min-h-screen flex items-center justify-center bg-background">
       <div className="text-center">
