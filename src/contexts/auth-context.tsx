@@ -13,30 +13,30 @@ import {
   RefreshTokenResponseSchema,
   MeSchema,
 } from "@/lib/zod";
+import api from "@/lib/api";
 import type { AdminAppRole } from "@/lib/zod";
 
-interface AuthUser {
+export interface AuthUser {
   id: number;
-  role: AdminAppRole;
+  username: string;
+  email: string;
+  first_name: string | null;
+  last_name: string | null;
+  full_name: string;
+  role: AdminAppRole; // mapped from user_type
 }
 
 interface AuthContextType {
   user: AuthUser | null;
   isAuthenticated: boolean;
   isLoading: boolean;
-  login: (
-    email: string,
-    password: string,
-    role: AdminAppRole
-  ) => Promise<void>;
-  logout: () => void;
+  login: (email: string, password: string, role: AdminAppRole) => Promise<void>;
+  logout: () => Promise<void>;
 }
 
 const AuthContext = createContext<AuthContextType | undefined>(undefined);
 
-
 const API_BASE = process.env.NEXT_PUBLIC_API_BASE_URL!;
-
 if (!API_BASE) {
   throw new Error("NEXT_PUBLIC_API_BASE_URL is not defined");
 }
@@ -46,8 +46,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
   const [isLoading, setIsLoading] = useState(true);
   const router = useRouter();
 
-  //Token helpers
-
+  /* ---------------- TOKEN HELPERS ---------------- */
 
   const getAccessToken = () => sessionStorage.getItem("access_token");
   const getRefreshToken = () => localStorage.getItem("refresh_token");
@@ -62,8 +61,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     setUser(null);
   };
 
-  // Refresh token
-
+  /* ---------------- REFRESH TOKEN ---------------- */
 
   const refreshToken = useCallback(async (): Promise<boolean> => {
     const refresh = getRefreshToken();
@@ -86,7 +84,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     }
   }, []);
 
-
+  /* ---------------- BOOTSTRAP (/auth/me) ---------------- */
 
   useEffect(() => {
     let cancelled = false;
@@ -107,19 +105,25 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
 
         if (res.ok) {
           const parsed = MeSchema.parse(await res.json());
+
           if (!cancelled) {
             setUser({
               id: parsed.id,
+              username: parsed.username,
+              email: parsed.email,
+              first_name: parsed.first_name,
+              last_name: parsed.last_name,
+              full_name: parsed.full_name,
               role: parsed.user_type,
             });
           }
           return;
         }
 
-        // Try refresh once
+        // try refresh once
         const refreshed = await refreshToken();
         if (refreshed && !cancelled) {
-          bootstrap();
+          await bootstrap();
           return;
         }
 
@@ -132,13 +136,12 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     };
 
     bootstrap();
-
     return () => {
       cancelled = true;
     };
   }, [refreshToken]);
 
-  // Login
+  /* ---------------- LOGIN ---------------- */
 
   const login = async (
     email: string,
@@ -152,42 +155,57 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ email, password, role }),
       });
-  
+
       if (!res.ok) {
         throw new Error("Invalid credentials");
       }
-  
+
       const parsed = LoginResponseSchema.parse(await res.json());
-  
+
       setAccessToken(parsed.access_token);
       localStorage.setItem("refresh_token", parsed.refresh_token);
-  
-      const userRole = parsed.role;
-  
-      setUser({
-        id: -1,
-        role: userRole,
+
+      // 🔥 IMPORTANT: load real user data
+      const meRes = await fetch(`${API_BASE}/auth/me`, {
+        headers: {
+          Authorization: `Bearer ${parsed.access_token}`,
+        },
       });
-  
-      // ✅ ROLE-BASED REDIRECT
-      if (userRole === "admin") {
+
+      const me = MeSchema.parse(await meRes.json());
+
+      setUser({
+        id: me.id,
+        username: me.username,
+        email: me.email,
+        first_name: me.first_name,
+        last_name: me.last_name,
+        full_name: me.full_name,
+        role: me.user_type,
+      });
+
+      // Role-based redirect
+      if (me.user_type === "admin") {
         router.push("/dashboard/admin");
-      } else if (userRole === "cs") {
-        router.push("/dashboard/cs");
       } else {
-        router.push("/sign-in");
+        router.push("/dashboard/cs");
       }
     } finally {
       setIsLoading(false);
     }
   };
-  
 
+  /* ---------------- LOGOUT ---------------- */
 
-// logout
-  const logout = () => {
-    clearSession();
-    router.push("/sign-in");
+  const logout = async () => {
+    try {
+      await api.logout();
+    } catch {
+      // ignore
+    } finally {
+      clearSession();
+      router.push("/sign-in");
+    }
   };
 
   return (
@@ -204,7 +222,9 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     </AuthContext.Provider>
   );
 }
-// hook
+
+/* ---------------- HOOK ---------------- */
+
 export function useAuth() {
   const ctx = useContext(AuthContext);
   if (!ctx) {
