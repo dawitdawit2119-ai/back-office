@@ -5,7 +5,7 @@ import { MvpDashboard } from "@/components/mvpblocks";
 
 export const CsPageView = () => {
   return (
-    <ProtectedRoute allowedRoles={["cs_team"]}>
+    <ProtectedRoute allowedRoles={["cs"]}>
         <MvpDashboard />
     </ProtectedRoute>
   );
