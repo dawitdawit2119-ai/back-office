@@ -2,64 +2,43 @@
 
 import { useEffect } from "react";
 import { useRouter } from "next/navigation";
-import { useAuth, UserRole } from "@/contexts/auth-context";
+import { useAuth } from "@/contexts/auth-context";
+import type { AdminAppRole } from "@/lib/zod";
 
 interface ProtectedRouteProps {
   children: React.ReactNode;
-  allowedRoles?: UserRole[];
+  allowedRoles?: AdminAppRole[];
 }
 
 export function ProtectedRoute({
   children,
   allowedRoles,
 }: ProtectedRouteProps) {
-  const { user, isLoading, isAuthenticated } = useAuth();
+  const { user, isAuthenticated, isLoading } = useAuth();
   const router = useRouter();
 
   useEffect(() => {
-    if (!isLoading) {
-      // Not authenticated - redirect to login
-      if (!isAuthenticated) {
-        router.push("/sign-in");
-        return;
-      }
-
-      // Check role permissions
-      if (allowedRoles && user && !allowedRoles.includes(user.role)) {
-        // Redirect to appropriate dashboard based on user's role
-        if (user.role === "admin") {
-          router.push("/dashboard/admin");
-        } else if (user.role === "cs_team") {
-          router.push("/dashboard/cs");
-        } else {
-          router.push("/sign-in");
-        }
-      }
+    // If auth check finished and user is not logged in → go to sign-in
+    if (!isLoading && !isAuthenticated) {
+      router.push("/sign-in");
     }
-  }, [isLoading, isAuthenticated, user, allowedRoles, router]);
+  }, [isLoading, isAuthenticated, router]);
 
-  // Show loading state
+  // While checking auth → show nothing (or loader if you want)
   if (isLoading) {
-    return (
-      <div className="min-h-screen flex items-center justify-center bg-background">
-        <div className="text-center">
-          <div className="w-16 h-16 border-4 border-brand-primary border-t-transparent rounded-full animate-spin mx-auto mb-4" />
-          <p className="text-muted-foreground">Loading...</p>
-        </div>
-      </div>
-    );
+    return null;
   }
 
-  // Not authenticated
+  // Not authenticated → nothing (redirect already triggered)
   if (!isAuthenticated) {
     return null;
   }
 
-  // Check role authorization
+  // Role not allowed → block access (can replace with 403 page later)
   if (allowedRoles && user && !allowedRoles.includes(user.role)) {
     return null;
   }
 
+  // Authorized → render page
   return <>{children}</>;
 }
-

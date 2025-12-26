@@ -9,15 +9,20 @@ export default function AuthLayout({
 }: {
   children: React.ReactNode;
 }) {
-  const { isAuthenticated, isLoading } = useAuth();
+  const { isAuthenticated, isLoading, user } = useAuth();
   const router = useRouter();
 
   useEffect(() => {
-    if (!isLoading && isAuthenticated) {
-      router.push("/users");
+    if (isLoading || !isAuthenticated || !user) return;
+    if (user.role === "admin") {
+      router.push("/dashboard/admin");
+    } else if (user.role === "cs") {
+      router.push("/dashboard/cs");
     }
-  }, [isAuthenticated, isLoading, router]);
+  }, [isAuthenticated, isLoading, user, router]);
 
+  if (isLoading) return null;
   if (isAuthenticated) return null;
+
   return <>{children}</>;
 }

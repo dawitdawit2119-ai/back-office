@@ -30,10 +30,12 @@ import Image from "next/image";
 
 const formSchema = z.object({
   email: z.string().email("Please enter a valid business email"),
-  password: z
-    .string()
-    .min(6, { message: "Password must be at least 6 characters" }),
+  password: z.string().min(6, {
+    message: "Password must be at least 6 characters",
+  }),
+  role: z.enum(["admin", "cs"]),
 });
+
 
 export const SignInView = () => {
   const { login } = useAuth();
@@ -46,16 +48,17 @@ export const SignInView = () => {
     defaultValues: {
       email: "",
       password: "",
+      role: "admin", // default
     },
   });
+  
 
   const onSubmit = async (data: z.infer<typeof formSchema>) => {
     try {
       setPending(true);
       setError(null);
-
-
-      await login(data.email, data.password, "admin");
+  
+      await login(data.email, data.password, data.role);
     } catch (err) {
       setError(
         err instanceof Error
@@ -66,6 +69,7 @@ export const SignInView = () => {
       setPending(false);
     }
   };
+  
 
   return (
     <div className="min-h-screen flex items-center justify-center bg-background px-4 py-8">
@@ -170,6 +174,43 @@ export const SignInView = () => {
                       </div>
                     </Alert>
                   )}
+<FormField
+  control={form.control}
+  name="role"
+  render={({ field }) => (
+    <FormItem>
+      <FormLabel className="text-xs font-semibold uppercase tracking-wider text-gray-500">
+        Login As
+      </FormLabel>
+      <FormControl>
+        <div className="flex gap-4 mt-1">
+          <label className="flex items-center gap-2 cursor-pointer text-sm">
+            <input
+              type="radio"
+              value="admin"
+              checked={field.value === "admin"}
+              onChange={() => field.onChange("admin")}
+              className="accent-brand-primary"
+            />
+            Admin
+          </label>
+
+          <label className="flex items-center gap-2 cursor-pointer text-sm">
+            <input
+              type="radio"
+              value="cs"
+              checked={field.value === "cs"}
+              onChange={() => field.onChange("cs")}
+              className="accent-brand-primary"
+            />
+            CS
+          </label>
+        </div>
+      </FormControl>
+      <FormMessage className="text-xs" />
+    </FormItem>
+  )}
+/>
 
                   <Button
                     type="submit"
@@ -186,35 +227,6 @@ export const SignInView = () => {
                     )}
                   </Button>
 
-                  {/* Demo Box */}
-                  <div className="rounded-lg border border-dashed border-brand-accent/70 bg-brand-accent/20 p-4">
-                    <div className="flex items-center gap-2 mb-2">
-                      <ShieldCheck className="h-4 w-4 text-brand-primary" />
-                      <span className="text-[10px] font-bold uppercase tracking-widest text-brand-primary">
-                        Development Access
-                      </span>
-                    </div>
-                    <div className="grid grid-cols-2 gap-2 text-[11px] text-brand-primary">
-                      <div>
-                        <p className="font-semibold opacity-70 italic">
-                          Admin User
-                        </p>
-                        <p>admin@wetruck.com</p>
-                        <p className="text-[10px] opacity-60">
-                          Password: admin123
-                        </p>
-                      </div>
-                      <div>
-                        <p className="font-semibold opacity-70 italic">
-                          CS User
-                        </p>
-                        <p>cs@wetruck.com</p>
-                        <p className="text-[10px] opacity-60">
-                          Password: cs1234
-                        </p>
-                      </div>
-                    </div>
-                  </div>
                 </form>
               </Form>
             </div>

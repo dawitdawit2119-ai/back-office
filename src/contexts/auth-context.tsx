@@ -140,7 +140,6 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
 
   // Login
 
-
   const login = async (
     email: string,
     password: string,
@@ -153,27 +152,36 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ email, password, role }),
       });
-
+  
       if (!res.ok) {
         throw new Error("Invalid credentials");
       }
-
+  
       const parsed = LoginResponseSchema.parse(await res.json());
-
+  
       setAccessToken(parsed.access_token);
       localStorage.setItem("refresh_token", parsed.refresh_token);
-
+  
+      const userRole = parsed.role;
   
       setUser({
         id: -1,
-        role: parsed.role,
+        role: userRole,
       });
-
-      router.push("/users");
+  
+      // ✅ ROLE-BASED REDIRECT
+      if (userRole === "admin") {
+        router.push("/dashboard/admin");
+      } else if (userRole === "cs") {
+        router.push("/dashboard/cs");
+      } else {
+        router.push("/sign-in");
+      }
     } finally {
       setIsLoading(false);
     }
   };
+  
 
 
 // logout

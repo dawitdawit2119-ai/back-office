@@ -6,17 +6,22 @@ import { useAuth } from "@/contexts/auth-context";
 
 export default function HomePage() {
   const router = useRouter();
-  const { isAuthenticated, isLoading } = useAuth();
+  const { isAuthenticated, isLoading, user } = useAuth();
 
   useEffect(() => {
     if (isLoading) return;
 
-    if (isAuthenticated) {
-      router.push("/users");
-    } else {
+    if (!isAuthenticated) {
       router.push("/sign-in");
+      return;
     }
-  }, [isAuthenticated, isLoading, router]);
+
+    if (user?.role === "admin") {
+      router.push("/dashboard/admin");
+    } else if (user?.role === "cs") {
+      router.push("/dashboard/cs");
+    }
+  }, [isAuthenticated, isLoading, user, router]);
 
   return (
     <div className="min-h-screen flex items-center justify-center bg-background">
