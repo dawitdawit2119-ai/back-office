@@ -7,7 +7,7 @@ import type { AdminAppRole } from "@/lib/zod";
 
 interface ProtectedRouteProps {
   children: React.ReactNode;
-  allowedRoles?: AdminAppRole[];
+  allowedRoles?: readonly AdminAppRole[];
 }
 
 export function ProtectedRoute({
@@ -18,27 +18,28 @@ export function ProtectedRoute({
   const router = useRouter();
 
   useEffect(() => {
-    // If auth check finished and user is not logged in → go to sign-in
-    if (!isLoading && !isAuthenticated) {
-      router.push("/sign-in");
+    if (isLoading) return;
+
+    if (!isAuthenticated || !user) {
+      router.replace("/sign-in");
+      return;
     }
-  }, [isLoading, isAuthenticated, router]);
+    console.log("ROLE DEBUG →", {
+      userRole: user?.role,
+      userRoleType: typeof user?.role,
+      allowedRoles,
+      match: allowedRoles?.includes(user?.role as any),
+    });
+    if (allowedRoles && !allowedRoles.includes(user.role as any)) {
+      router.replace("/unauthorized");
+    }
+  }, [isLoading, isAuthenticated, user, allowedRoles, router]);
 
-  // While checking auth → show nothing (or loader if you want)
-  if (isLoading) {
+  if (isLoading || !user) return null;
+
+  if (allowedRoles && !allowedRoles.includes(user.role as any)) {
     return null;
   }
 
-  // Not authenticated → nothing (redirect already triggered)
-  if (!isAuthenticated) {
-    return null;
-  }
-
-  // Role not allowed → block access (can replace with 403 page later)
-  if (allowedRoles && user && !allowedRoles.includes(user.role)) {
-    return null;
-  }
-
-  // Authorized → render page
   return <>{children}</>;
 }

@@ -23,7 +23,7 @@ export interface AuthUser {
   first_name: string | null;
   last_name: string | null;
   full_name: string;
-  role: AdminAppRole; // mapped from user_type
+  role: AdminAppRole; 
 }
 
 interface AuthContextType {
