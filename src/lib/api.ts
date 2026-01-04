@@ -50,8 +50,7 @@ async function apiRequest<T>(
     });
   } catch (error) {
     throw new Error(
-      `Network error: ${
-        error instanceof Error ? error.message : "Unknown error"
+      `Network error: ${error instanceof Error ? error.message : "Unknown error"
       }`
     );
   }
@@ -116,6 +115,19 @@ export const api = {
       requireAuth: false,
     }),
 
+  /**
+   * Reset password for authenticated user
+   * @param currentPassword - User's current password
+   * @param newPassword - User's new password
+   */
+  resetPassword: (currentPassword: string, newPassword: string) =>
+    apiRequest<{ message: string }>("/auth/password-reset", {
+      method: "POST",
+      body: JSON.stringify({
+        current_password: currentPassword,
+        new_password: newPassword,
+      }),
+    }),
 
   getUsers: (role?: string) => {
     const qs = role ? `?role=${role}` : "";
