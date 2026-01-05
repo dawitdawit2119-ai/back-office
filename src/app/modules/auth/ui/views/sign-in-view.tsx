@@ -27,6 +27,7 @@ import { Button } from "@/components/ui/button";
 import { useAuth } from "@/contexts/auth-context";
 import { useState } from "react";
 import Image from "next/image";
+import Link from "next/link";
 
 const formSchema = z.object({
   email: z.string().email("Please enter a valid business email"),
@@ -125,12 +126,12 @@ export const SignInView = () => {
                             <FormLabel className="text-xs font-semibold uppercase tracking-wider text-gray-500">
                               Password
                             </FormLabel>
-                            <a
-                              href="#"
-                              className="text-xs text-brand-secondary hover:text-brand-primary hover:underline"
-                            >
-                              Forgot?
-                            </a>
+                            <Link
+  href="/forgot-password"
+  className="text-xs text-amber-600 hover:underline"
+>
+  Forgot?
+</Link>
                           </div>
                           <FormControl>
                             <div className="relative">
