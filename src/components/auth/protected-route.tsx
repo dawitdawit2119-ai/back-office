@@ -2,64 +2,44 @@
 
 import { useEffect } from "react";
 import { useRouter } from "next/navigation";
-import { useAuth, UserRole } from "@/contexts/auth-context";
+import { useAuth } from "@/contexts/auth-context";
+import type { AdminAppRole } from "@/lib/zod";
 
 interface ProtectedRouteProps {
   children: React.ReactNode;
-  allowedRoles?: UserRole[];
+  allowedRoles?: readonly AdminAppRole[];
 }
 
 export function ProtectedRoute({
   children,
   allowedRoles,
 }: ProtectedRouteProps) {
-  const { user, isLoading, isAuthenticated } = useAuth();
+  const { user, isAuthenticated, isLoading } = useAuth();
   const router = useRouter();
 
   useEffect(() => {
-    if (!isLoading) {
-      // Not authenticated - redirect to login
-      if (!isAuthenticated) {
-        router.push("/sign-in");
-        return;
-      }
+    if (isLoading) return;
 
-      // Check role permissions
-      if (allowedRoles && user && !allowedRoles.includes(user.role)) {
-        // Redirect to appropriate dashboard based on user's role
-        if (user.role === "admin") {
-          router.push("/dashboard/admin");
-        } else if (user.role === "cs_team") {
-          router.push("/dashboard/cs");
-        } else {
-          router.push("/sign-in");
-        }
-      }
+    if (!isAuthenticated || !user) {
+      router.replace("/sign-in");
+      return;
+    }
+    console.log("ROLE DEBUG →", {
+      userRole: user?.role,
+      userRoleType: typeof user?.role,
+      allowedRoles,
+      match: allowedRoles?.includes(user?.role as any),
+    });
+    if (allowedRoles && !allowedRoles.includes(user.role as any)) {
+      router.replace("/unauthorized");
     }
   }, [isLoading, isAuthenticated, user, allowedRoles, router]);
 
-  // Show loading state
-  if (isLoading) {
-    return (
-      <div className="min-h-screen flex items-center justify-center bg-background">
-        <div className="text-center">
-          <div className="w-16 h-16 border-4 border-brand-primary border-t-transparent rounded-full animate-spin mx-auto mb-4" />
-          <p className="text-muted-foreground">Loading...</p>
-        </div>
-      </div>
-    );
-  }
+  if (isLoading || !user) return null;
 
-  // Not authenticated
-  if (!isAuthenticated) {
-    return null;
-  }
-
-  // Check role authorization
-  if (allowedRoles && user && !allowedRoles.includes(user.role)) {
+  if (allowedRoles && !allowedRoles.includes(user.role as any)) {
     return null;
   }
 
   return <>{children}</>;
 }
-

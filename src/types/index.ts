@@ -3,7 +3,7 @@
  */
 
 // User Types
-export type UserRole = "admin" | "cs_team" | "shipper" | "transporter";
+export type UserRole = "admin" | "cs" | "shipper" | "transporter";
 
 export interface User {
   id: string;

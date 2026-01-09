@@ -1,19 +1,14 @@
-/**
- * API Service Utilities
- * Handles all backend communication with FastAPI
- */
+const API_BASE_URL = process.env.NEXT_PUBLIC_API_BASE_URL;
 
-const API_BASE_URL =
-  process.env.NEXT_PUBLIC_API_URL || "http://localhost:8000/api/v1";
-
-interface RequestOptions extends RequestInit {
-  requireAuth?: boolean;
+if (!API_BASE_URL) {
+  throw new Error("NEXT_PUBLIC_API_BASE_URL is not defined");
 }
 
-class ApiError extends Error {
+/* -------------------------------- Types -------------------------------- */
+
+export class ApiError extends Error {
   constructor(
     public status: number,
-    public statusText: string,
     message: string
   ) {
     super(message);
@@ -21,12 +16,48 @@ class ApiError extends Error {
   }
 }
 
-/**
- * Generic API request handler
- */
+interface RequestOptions extends RequestInit {
+  /**
+   * Whether this endpoint requires authentication.
+   * Forgot/reset password, login, refresh = false
+   */
+  requireAuth?: boolean;
+}
+
+/* ----------------------------- Auth helpers ----------------------------- */
+
+async function logout() {
+  if (typeof window !== "undefined") {
+    localStorage.removeItem("wetruck_user");
+
+    if (!window.location.pathname.includes("/sign-in")) {
+      window.location.href = "/sign-in";
+    }
+  }
+}
+
+async function tryRefreshToken(): Promise<boolean> {
+  try {
+    const res = await fetch(`${API_BASE_URL}/auth/refresh`, {
+      method: "POST",
+      credentials: "include",
+      headers: {
+        "Content-Type": "application/json",
+      },
+    });
+
+    return res.ok;
+  } catch {
+    return false;
+  }
+}
+
+/* ------------------------------ Core request ----------------------------- */
+
 async function apiRequest<T>(
   endpoint: string,
-  options: RequestOptions = {}
+  options: RequestOptions = {},
+  isRetry = false
 ): Promise<T> {
   const { requireAuth = true, ...fetchOptions } = options;
 
@@ -35,136 +66,113 @@ async function apiRequest<T>(
     ...(fetchOptions.headers as Record<string, string>),
   };
 
-  // Add auth token if required
-  if (requireAuth) {
-    const token = localStorage.getItem("token");
-    if (token) {
-      headers["Authorization"] = `Bearer ${token}`;
+  const response = await fetch(`${API_BASE_URL}${endpoint}`, {
+    ...fetchOptions,
+    headers,
+    credentials: "include", // ✅ COOKIE-BASED AUTH
+  });
+
+  // Handle expired session
+  if (response.status === 401 && requireAuth && !isRetry) {
+    const refreshed = await tryRefreshToken();
+
+    if (refreshed) {
+      return apiRequest<T>(endpoint, options, true);
     }
+
+    await logout();
+    throw new ApiError(401, "Session expired");
   }
 
-  const url = `${API_BASE_URL}${endpoint}`;
+  const contentType = response.headers.get("content-type");
+  const isJson = contentType?.includes("application/json");
+  const body = isJson ? await response.json() : null;
 
-  try {
-    const response = await fetch(url, {
-      ...fetchOptions,
-      headers,
-    });
-
-    // Handle non-JSON responses
-    const contentType = response.headers.get("content-type");
-    const isJson = contentType?.includes("application/json");
-
-    if (!response.ok) {
-      const errorMessage = isJson
-        ? (await response.json()).detail || response.statusText
-        : response.statusText;
-      throw new ApiError(response.status, response.statusText, errorMessage);
-    }
-
-    return isJson ? await response.json() : ({} as T);
-  } catch (error) {
-    if (error instanceof ApiError) {
-      throw error;
-    }
-    throw new Error(
-      `Network error: ${
-        error instanceof Error ? error.message : "Unknown error"
-      }`
+  if (!response.ok) {
+    throw new ApiError(
+      response.status,
+      body?.detail || body?.message || "Request failed"
     );
   }
+
+  return body as T;
 }
 
-/**
- * API Methods
- */
+/* -------------------------------- API -------------------------------- */
+
 export const api = {
-  // Auth
-  login: (email: string, password: string) =>
-    apiRequest<{ user: Record<string, unknown>; token: string }>(
-      "/auth/login",
-      {
-        method: "POST",
-        body: JSON.stringify({ email, password }),
-        requireAuth: false,
-      }
-    ),
+  /* ------------------------------ Auth ------------------------------ */
+
+  login: (
+    email: string,
+    password: string,
+    role: "ADMIN" | "CS"
+  ) =>
+    apiRequest<{
+      expires_in: number;
+      role: string;
+    }>("/auth/login", {
+      method: "POST",
+      body: JSON.stringify({ email, password, role }),
+      requireAuth: false,
+    }),
 
   logout: () =>
     apiRequest("/auth/logout", {
       method: "POST",
     }),
 
-  // Orders
-  getOrders: (filters?: Record<string, string | number | boolean>) => {
-    const queryString = filters
-      ? "?" + new URLSearchParams(filters as Record<string, string>).toString()
-      : "";
-    return apiRequest<unknown[]>(`/orders${queryString}`);
-  },
+  me: () =>
+    apiRequest<{
+      user_id: string;
+      role: string;
+    }>("/auth/me"),
 
-  getOrderById: (id: string) => apiRequest<unknown>(`/orders/${id}`),
+  /* ------------------------- Forgot / Reset Password ------------------------- */
 
-  // Transporters
-  getTransporters: () => apiRequest<unknown[]>("/transporters"),
+  requestPasswordReset: (email: string) =>
+    apiRequest<{ message: string }>("/auth/password-reset/request", {
+      method: "POST",
+      body: JSON.stringify({ email }),
+      requireAuth: false,
+    }),
 
-  getTransporterById: (id: string) =>
-    apiRequest<unknown>(`/transporters/${id}`),
+  confirmPasswordReset: (code: string, new_password: string) =>
+    apiRequest<{ message: string }>("/auth/password-reset/confirm", {
+      method: "POST",
+      body: JSON.stringify({ code, new_password }),
+      requireAuth: false,
+    }),
 
-  // Users
+  /* ------------------------------ Users ------------------------------ */
+
   getUsers: (role?: string) => {
-    const queryString = role ? `?role=${role}` : "";
-    return apiRequest<unknown[]>(`/users${queryString}`);
+    const qs = role ? `?role=${role}` : "";
+    return apiRequest(`/user${qs}`);
   },
 
-  getUserById: (id: string) => apiRequest<unknown>(`/users/${id}`),
+  getUserById: (id: string) =>
+    apiRequest(`/user/${id}`),
 
-  createUser: (userData: Record<string, unknown>) =>
-    apiRequest("/users", {
+  createUser: (data: Record<string, unknown>) =>
+    apiRequest("/user", {
       method: "POST",
-      body: JSON.stringify(userData),
+      body: JSON.stringify(data),
     }),
 
-  updateUser: (id: string, userData: Record<string, unknown>) =>
-    apiRequest(`/users/${id}`, {
+  updateUser: (id: string, data: Record<string, unknown>) =>
+    apiRequest(`/user/${id}`, {
       method: "PATCH",
-      body: JSON.stringify(userData),
+      body: JSON.stringify(data),
     }),
 
-  // Prices
-  getPrices: () => apiRequest<unknown[]>("/prices"),
+  /* ------------------------------ Other ------------------------------ */
 
-  updatePrice: (id: string, priceData: Record<string, unknown>) =>
-    apiRequest(`/prices/${id}`, {
-      method: "PATCH",
-      body: JSON.stringify(priceData),
-    }),
+  getOrganizations: () =>
+    apiRequest("/organization"),
 
-  // Assignments
-  assignOrder: (orderId: string, assignmentData: Record<string, unknown>) =>
-    apiRequest(`/orders/${orderId}/assign`, {
-      method: "POST",
-      body: JSON.stringify(assignmentData),
-    }),
-
-  // GPS Tracking
-  getGpsData: (orderId: string) =>
-    apiRequest<unknown>(`/tracking/orders/${orderId}`),
-
-  // System Configuration (Admin)
-  getConfigs: () => apiRequest<unknown>("/system/configs"),
-
-  updateConfig: (key: string, value: unknown) =>
-    apiRequest("/system/configs", {
-      method: "PATCH",
-      body: JSON.stringify({ key, value }),
-    }),
-
-  // Analytics
-  getAnalytics: (period?: string) => {
-    const queryString = period ? `?period=${period}` : "";
-    return apiRequest<unknown>(`/analytics${queryString}`);
-  },
+  getTrucks: () =>
+    apiRequest("/truck"),
 };
 
-export { ApiError };
+export default api;

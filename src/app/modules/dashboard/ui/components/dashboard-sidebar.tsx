@@ -18,6 +18,7 @@ import {
   ShieldCheck,
   LogOut,
   AlertTriangle,
+  Lock,
 } from "lucide-react";
 import { useAuth } from "@/contexts/auth-context";
 import {
@@ -41,6 +42,7 @@ import {
   DialogTitle,
 } from "@/components/ui/dialog";
 import { Button } from "@/components/ui/button";
+import { PasswordResetDialog } from "@/components/profile/password-reset-dialog";
 import Image from "next/image";
 
 // Admin Menu Items
@@ -140,6 +142,7 @@ export function DashboardSidebar() {
   const { user, logout } = useAuth();
   const pathname = usePathname();
   const [showLogoutDialog, setShowLogoutDialog] = useState(false);
+  const [showPasswordDialog, setShowPasswordDialog] = useState(false);
 
   const menuItems = user?.role === "admin" ? adminMenuItems : csMenuItems;
   const roleLabel = user?.role === "admin" ? "Admin Portal" : "CS Team Portal";
@@ -228,24 +231,35 @@ export function DashboardSidebar() {
           {/* User Info */}
           <div className="flex items-center gap-3 px-2">
             <div className="flex items-center justify-center w-9 h-9 rounded-full bg-brand-secondary text-white font-semibold text-sm">
-              {user?.name
-                ? user.name
-                    .split(" ")
-                    .map((n) => n[0])
-                    .join("")
-                    .toUpperCase()
-                    .slice(0, 2)
+              {user?.full_name
+                ? user.full_name
+                  .split(" ")
+                  .map((n: string) => n[0])
+                  .join("")
+                  .toUpperCase()
+                  .slice(0, 2)
                 : "U"}
             </div>
+
             <div className="flex-1 min-w-0">
               <p className="text-sm font-medium text-sidebar-foreground truncate">
-                {user?.name || "User"}
+                {user?.full_name || "User"}
               </p>
               <p className="text-xs text-sidebar-foreground/60 truncate">
                 {user?.email || ""}
               </p>
             </div>
           </div>
+
+
+          {/* Change Password Button */}
+          <button
+            onClick={() => setShowPasswordDialog(true)}
+            className="w-full flex items-center justify-center gap-2 px-3 py-2.5 rounded-lg bg-sidebar-accent hover:bg-brand-secondary/20 hover:text-brand-primary text-sidebar-accent-foreground transition-colors"
+          >
+            <Lock className="w-4 h-4" />
+            <span className="text-sm font-medium">Change Password</span>
+          </button>
 
           {/* Logout Button */}
           <button
@@ -257,6 +271,12 @@ export function DashboardSidebar() {
           </button>
         </div>
       </SidebarFooter>
+
+      {/* Password Reset Dialog */}
+      <PasswordResetDialog
+        open={showPasswordDialog}
+        onOpenChange={setShowPasswordDialog}
+      />
 
       {/* Logout Confirmation Dialog */}
       <Dialog open={showLogoutDialog} onOpenChange={setShowLogoutDialog}>

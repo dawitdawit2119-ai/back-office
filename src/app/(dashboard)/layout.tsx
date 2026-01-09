@@ -10,7 +10,7 @@ export default function DashboardLayout({
   children: React.ReactNode;
 }) {
   return (
-    <ProtectedRoute allowedRoles={["admin", "cs_team"]}>
+    <ProtectedRoute allowedRoles={["admin", "cs"]}>
       <SidebarProvider>
         <div className="flex min-h-screen w-full">
           <DashboardSidebar />
