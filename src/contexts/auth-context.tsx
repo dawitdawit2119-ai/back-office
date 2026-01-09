@@ -30,16 +30,35 @@ interface AuthContextType {
   user: AuthUser | null;
   isAuthenticated: boolean;
   isLoading: boolean;
-  login: (email: string, password: string, role: AdminAppRole) => Promise<void>;
+  login: (
+    email: string,
+    password: string,
+    role: AdminAppRole,
+    captchaId?: string,
+    captchaSolution?: string
+  ) => Promise<void>;
   logout: () => Promise<void>;
 }
 
 const AuthContext = createContext<AuthContextType | undefined>(undefined);
 
-const API_BASE = process.env.NEXT_PUBLIC_API_BASE_URL!;
-if (!API_BASE) {
-  throw new Error("NEXT_PUBLIC_API_BASE_URL is not defined");
-}
+// Get API_BASE_URL from environment variable, with fallback for development
+const API_BASE =
+  process.env.NEXT_PUBLIC_API_BASE_URL ||
+  (process.env.NODE_ENV === "development"
+    ? (() => {
+        console.warn(
+          "⚠️ NEXT_PUBLIC_API_BASE_URL is not defined. Using default: http://localhost:8000\n" +
+          "Please create a .env.local file with:\n" +
+          "NEXT_PUBLIC_API_BASE_URL=http://localhost:8000"
+        );
+        return "http://localhost:8000";
+      })()
+    : (() => {
+        throw new Error(
+          "NEXT_PUBLIC_API_BASE_URL is not defined. Please set this environment variable."
+        );
+      })());
 
 export function AuthProvider({ children }: { children: React.ReactNode }) {
   const [user, setUser] = useState<AuthUser | null>(null);
@@ -146,18 +165,55 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
   const login = async (
     email: string,
     password: string,
-    role: AdminAppRole
+    role: AdminAppRole,
+    captchaId?: string,
+    captchaSolution?: string
   ) => {
-    setIsLoading(true);
+    // Don't set global isLoading during login - let the component handle its own loading state
+    // setIsLoading(true); 
     try {
       const res = await fetch(`${API_BASE}/auth/login`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ email, password, role }),
+        body: JSON.stringify({
+          email,
+          password,
+          role,
+          captcha_id: captchaId,
+          captcha_solution: captchaSolution,
+        }),
       });
 
       if (!res.ok) {
-        throw new Error("Invalid credentials");
+        // Try to parse error response
+        let errorMessage = "Invalid credentials";
+        try {
+          const errorData = await res.json();
+          // Handle different error formats
+          if (errorData.detail) {
+            errorMessage = errorData.detail;
+          } else if (errorData.message) {
+            errorMessage = errorData.message;
+          } else if (typeof errorData === "string") {
+            errorMessage = errorData;
+          }
+        } catch {
+          // If JSON parsing fails, use status-based messages
+          if (res.status === 401) {
+            errorMessage = "Invalid email or password";
+          } else if (res.status === 400) {
+            errorMessage = "Invalid request. Please check your input";
+          } else if (res.status === 403) {
+            errorMessage = "Access denied";
+          } else if (res.status === 429) {
+            errorMessage = "Too many login attempts. Please try again later";
+          } else if (res.status >= 500) {
+            errorMessage = "Server error. Please try again later";
+          } else {
+            errorMessage = `Login failed (${res.status})`;
+          }
+        }
+        throw new Error(errorMessage);
       }
 
       const parsed = LoginResponseSchema.parse(await res.json());
@@ -184,15 +240,17 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
         role: me.user_type,
       });
 
-      // Role-based redirect
+      // Role-based redirect - only redirect on success
       if (me.user_type === "admin") {
         router.push("/dashboard/admin");
       } else {
         router.push("/dashboard/cs");
       }
-    } finally {
-      setIsLoading(false);
+    } catch (error) {
+      // Re-throw error so sign-in view can handle it and show it to the user
+      throw error;
     }
+    // Don't set isLoading(false) here - component handles its own loading state
   };
 
   /* ---------------- LOGOUT ---------------- */

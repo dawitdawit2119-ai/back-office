@@ -1,8 +1,20 @@
-const API_BASE_URL = process.env.NEXT_PUBLIC_API_BASE_URL;
-
-if (!API_BASE_URL) {
-  throw new Error("NEXT_PUBLIC_API_BASE_URL is not defined");
-}
+// Get API base URL from environment variable, with fallback for development
+const API_BASE_URL =
+  process.env.NEXT_PUBLIC_API_BASE_URL ||
+  (process.env.NODE_ENV === "development"
+    ? (() => {
+        console.warn(
+          "⚠️ NEXT_PUBLIC_API_BASE_URL is not defined. Using default: http://localhost:8000\n" +
+          "Please create a .env.local file with:\n" +
+          "NEXT_PUBLIC_API_BASE_URL=http://localhost:8000"
+        );
+        return "http://localhost:8000";
+      })()
+    : (() => {
+        throw new Error(
+          "NEXT_PUBLIC_API_BASE_URL is not defined. Please set this environment variable."
+        );
+      })());
 
 /* -------------------------------- Types -------------------------------- */
 
@@ -106,14 +118,22 @@ export const api = {
   login: (
     email: string,
     password: string,
-    role: "ADMIN" | "CS"
+    role: "ADMIN" | "CS",
+    captchaId?: string,
+    captchaSolution?: string
   ) =>
     apiRequest<{
       expires_in: number;
       role: string;
     }>("/auth/login", {
       method: "POST",
-      body: JSON.stringify({ email, password, role }),
+      body: JSON.stringify({
+        email,
+        password,
+        role,
+        captcha_id: captchaId,
+        captcha_solution: captchaSolution,
+      }),
       requireAuth: false,
     }),
 
