@@ -13,16 +13,23 @@ export default function AuthLayout({
   const router = useRouter();
 
   useEffect(() => {
+    // Only redirect if authenticated and not loading (initial load check)
+    // Don't redirect during login attempts - let the sign-in view handle that
     if (isLoading || !isAuthenticated || !user) return;
-    if (user.role === "admin") {
-      router.push("/dashboard/admin");
-    } else if (user.role === "cs") {
-      router.push("/dashboard/cs");
+
+    // Only redirect if we're on an auth page and user is authenticated
+    if (isAuthenticated && user) {
+      if (user.role === "admin") {
+        router.push("/dashboard/admin");
+      } else if (user.role === "cs") {
+        router.push("/dashboard/cs");
+      }
     }
   }, [isAuthenticated, isLoading, user, router]);
 
-  if (isLoading) return null;
-  if (isAuthenticated) return null;
+  // Don't hide the page during initial loading - show it
+  // Only hide if user is already authenticated (will redirect)
+  if (isAuthenticated && !isLoading) return null;
 
   return <>{children}</>;
 }

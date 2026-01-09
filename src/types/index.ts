@@ -12,6 +12,7 @@ export interface User {
   role: UserRole;
   phone?: string;
   employeeId?: string;
+  status?: "active" | "suspended" | "inactive";
   createdAt?: string;
   updatedAt?: string;
 }
