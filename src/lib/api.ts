@@ -1,18 +1,14 @@
-
-const API_BASE_URL = process.env.NEXT_PUBLIC_API_BASE_URL!;
+const API_BASE_URL = process.env.NEXT_PUBLIC_API_BASE_URL;
 
 if (!API_BASE_URL) {
   throw new Error("NEXT_PUBLIC_API_BASE_URL is not defined");
 }
 
-interface RequestOptions extends RequestInit {
-  requireAuth?: boolean;
-}
+/* -------------------------------- Types -------------------------------- */
 
 export class ApiError extends Error {
   constructor(
     public status: number,
-    public statusText: string,
     message: string
   ) {
     super(message);
@@ -20,9 +16,48 @@ export class ApiError extends Error {
   }
 }
 
+interface RequestOptions extends RequestInit {
+  /**
+   * Whether this endpoint requires authentication.
+   * Forgot/reset password, login, refresh = false
+   */
+  requireAuth?: boolean;
+}
+
+/* ----------------------------- Auth helpers ----------------------------- */
+
+async function logout() {
+  if (typeof window !== "undefined") {
+    localStorage.removeItem("wetruck_user");
+
+    if (!window.location.pathname.includes("/sign-in")) {
+      window.location.href = "/sign-in";
+    }
+  }
+}
+
+async function tryRefreshToken(): Promise<boolean> {
+  try {
+    const res = await fetch(`${API_BASE_URL}/auth/refresh`, {
+      method: "POST",
+      credentials: "include",
+      headers: {
+        "Content-Type": "application/json",
+      },
+    });
+
+    return res.ok;
+  } catch {
+    return false;
+  }
+}
+
+/* ------------------------------ Core request ----------------------------- */
+
 async function apiRequest<T>(
   endpoint: string,
-  options: RequestOptions = {}
+  options: RequestOptions = {},
+  isRetry = false
 ): Promise<T> {
   const { requireAuth = true, ...fetchOptions } = options;
 
@@ -31,49 +66,42 @@ async function apiRequest<T>(
     ...(fetchOptions.headers as Record<string, string>),
   };
 
+  const response = await fetch(`${API_BASE_URL}${endpoint}`, {
+    ...fetchOptions,
+    headers,
+    credentials: "include", // ✅ COOKIE-BASED AUTH
+  });
 
-  if (requireAuth) {
-    const token = localStorage.getItem("token");
-    if (token) {
-      headers.Authorization = `Bearer ${token}`;
+  // Handle expired session
+  if (response.status === 401 && requireAuth && !isRetry) {
+    const refreshed = await tryRefreshToken();
+
+    if (refreshed) {
+      return apiRequest<T>(endpoint, options, true);
     }
-  }
 
-  const url = `${API_BASE_URL}${endpoint}`;
-
-  let response: Response;
-
-  try {
-    response = await fetch(url, {
-      ...fetchOptions,
-      headers,
-    });
-  } catch (error) {
-    throw new Error(
-      `Network error: ${error instanceof Error ? error.message : "Unknown error"
-      }`
-    );
+    await logout();
+    throw new ApiError(401, "Session expired");
   }
 
   const contentType = response.headers.get("content-type");
   const isJson = contentType?.includes("application/json");
+  const body = isJson ? await response.json() : null;
 
   if (!response.ok) {
-    const errorBody = isJson ? await response.json() : null;
-    const message =
-      errorBody?.detail ||
-      errorBody?.message ||
-      response.statusText ||
-      "Request failed";
-
-    throw new ApiError(response.status, response.statusText, message);
+    throw new ApiError(
+      response.status,
+      body?.detail || body?.message || "Request failed"
+    );
   }
 
-  return isJson ? (await response.json()) : ({} as T);
+  return body as T;
 }
 
+/* -------------------------------- API -------------------------------- */
 
 export const api = {
+  /* ------------------------------ Auth ------------------------------ */
 
   login: (
     email: string,
@@ -81,9 +109,6 @@ export const api = {
     role: "ADMIN" | "CS"
   ) =>
     apiRequest<{
-      access_token: string;
-      refresh_token: string;
-      token_type: "bearer";
       expires_in: number;
       role: string;
     }>("/auth/login", {
@@ -103,31 +128,23 @@ export const api = {
       role: string;
     }>("/auth/me"),
 
-  refresh: (refreshToken: string) =>
-    apiRequest<{
-      access_token: string;
-      token_type: "bearer";
-      expires_in: number;
-      role: string;
-    }>("/auth/refresh", {
+  /* ------------------------- Forgot / Reset Password ------------------------- */
+
+  requestPasswordReset: (email: string) =>
+    apiRequest<{ message: string }>("/auth/password-reset/request", {
       method: "POST",
-      body: JSON.stringify({ refresh_token: refreshToken }),
+      body: JSON.stringify({ email }),
       requireAuth: false,
     }),
 
-  /**
-   * Reset password for authenticated user
-   * @param currentPassword - User's current password
-   * @param newPassword - User's new password
-   */
-  resetPassword: (currentPassword: string, newPassword: string) =>
-    apiRequest<{ message: string }>("/auth/password-reset", {
+  confirmPasswordReset: (code: string, new_password: string) =>
+    apiRequest<{ message: string }>("/auth/password-reset/confirm", {
       method: "POST",
-      body: JSON.stringify({
-        current_password: currentPassword,
-        new_password: newPassword,
-      }),
+      body: JSON.stringify({ code, new_password }),
+      requireAuth: false,
     }),
+
+  /* ------------------------------ Users ------------------------------ */
 
   getUsers: (role?: string) => {
     const qs = role ? `?role=${role}` : "";
@@ -149,6 +166,7 @@ export const api = {
       body: JSON.stringify(data),
     }),
 
+  /* ------------------------------ Other ------------------------------ */
 
   getOrganizations: () =>
     apiRequest("/organization"),
