@@ -113,7 +113,7 @@ const csMenuItems = [
   },
   {
     title: "Transporter Assignment",
-    url: "/dashboard/cs/assignments",
+    url: "/dashboard/cs/assign-transporter",
     icon: Truck,
   },
   {
@@ -182,17 +182,17 @@ export function DashboardSidebar() {
               {menuItems.map((item) => {
                 const isActive = pathname === item.url;
                 return (
-                  <SidebarMenuItem key={item.title}>
+                <SidebarMenuItem key={item.title}>
                     <SidebarMenuButton asChild isActive={isActive}>
                       <Link
-                        href={item.url}
-                        className="flex items-center gap-3 px-4 py-3 rounded-lg text-sidebar-foreground hover:bg-sidebar-accent hover:text-sidebar-accent-foreground transition-colors"
-                      >
-                        <item.icon className="w-5 h-5" />
-                        <span className="text-sm font-medium">{item.title}</span>
+                      href={item.url}
+                      className="flex items-center gap-3 px-4 py-3 rounded-lg text-sidebar-foreground hover:bg-sidebar-accent hover:text-sidebar-accent-foreground transition-colors"
+                    >
+                      <item.icon className="w-5 h-5" />
+                      <span className="text-sm font-medium">{item.title}</span>
                       </Link>
-                    </SidebarMenuButton>
-                  </SidebarMenuItem>
+                  </SidebarMenuButton>
+                </SidebarMenuItem>
                 );
               })}
             </SidebarMenu>
@@ -233,11 +233,11 @@ export function DashboardSidebar() {
             <div className="flex items-center justify-center w-9 h-9 rounded-full bg-brand-secondary text-white font-semibold text-sm">
               {user?.full_name
                 ? user.full_name
-                  .split(" ")
+                    .split(" ")
                   .map((n: string) => n[0])
-                  .join("")
-                  .toUpperCase()
-                  .slice(0, 2)
+                    .join("")
+                    .toUpperCase()
+                    .slice(0, 2)
                 : "U"}
             </div>
 

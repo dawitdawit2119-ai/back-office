@@ -5,8 +5,8 @@ const API_BASE_URL =
     ? (() => {
         console.warn(
           "⚠️ NEXT_PUBLIC_API_BASE_URL is not defined. Using default: http://localhost:8000\n" +
-          "Please create a .env.local file with:\n" +
-          "NEXT_PUBLIC_API_BASE_URL=http://localhost:8000"
+            "Please create a .env.local file with:\n" +
+            "NEXT_PUBLIC_API_BASE_URL=http://localhost:8000"
         );
         return "http://localhost:8000";
       })()
@@ -19,10 +19,7 @@ const API_BASE_URL =
 /* -------------------------------- Types -------------------------------- */
 
 export class ApiError extends Error {
-  constructor(
-    public status: number,
-    message: string
-  ) {
+  constructor(public status: number, message: string) {
     super(message);
     this.name = "ApiError";
   }
@@ -50,23 +47,50 @@ async function logout() {
 
 async function tryRefreshToken(): Promise<boolean> {
   try {
+    const refreshToken =
+      typeof window !== "undefined"
+        ? localStorage.getItem("refresh_token")
+        : null;
+
+    const headers: Record<string, string> = {
+      "Content-Type": "application/json",
+    };
+
+    // Include refresh token in header if available
+    if (refreshToken) {
+      headers["Authorization"] = `Bearer ${refreshToken}`;
+    }
+
     const res = await fetch(`${API_BASE_URL}/auth/refresh`, {
       method: "POST",
       credentials: "include",
-      headers: {
-        "Content-Type": "application/json",
-      },
+      headers,
     });
 
-    return res.ok;
+    if (res.ok) {
+      // If the response includes a new access token, store it
+      const data = await res.json();
+      if (data.access_token && typeof window !== "undefined") {
+        sessionStorage.setItem("access_token", data.access_token);
+      }
+      return true;
+    }
+    return false;
   } catch {
     return false;
   }
 }
 
+/* ----------------------------- Token helpers ----------------------------- */
+
+function getAccessToken(): string | null {
+  if (typeof window === "undefined") return null;
+  return sessionStorage.getItem("access_token");
+}
+
 /* ------------------------------ Core request ----------------------------- */
 
-async function apiRequest<T>(
+export async function apiRequest<T>(
   endpoint: string,
   options: RequestOptions = {},
   isRetry = false
@@ -78,10 +102,18 @@ async function apiRequest<T>(
     ...(fetchOptions.headers as Record<string, string>),
   };
 
+  // Add Authorization header if we have a token and auth is required
+  if (requireAuth) {
+    const token = getAccessToken();
+    if (token) {
+      headers["Authorization"] = `Bearer ${token}`;
+    }
+  }
+
   const response = await fetch(`${API_BASE_URL}${endpoint}`, {
     ...fetchOptions,
     headers,
-    credentials: "include", // ✅ COOKIE-BASED AUTH
+    credentials: "include", // Also include cookies as fallback
   });
 
   // Handle expired session
@@ -171,8 +203,7 @@ export const api = {
     return apiRequest(`/user${qs}`);
   },
 
-  getUserById: (id: string) =>
-    apiRequest(`/user/${id}`),
+  getUserById: (id: string) => apiRequest(`/user/${id}`),
 
   createUser: (data: Record<string, unknown>) =>
     apiRequest("/user", {
@@ -188,11 +219,9 @@ export const api = {
 
   /* ------------------------------ Other ------------------------------ */
 
-  getOrganizations: () =>
-    apiRequest("/organization"),
+  getOrganizations: () => apiRequest("/organization"),
 
-  getTrucks: () =>
-    apiRequest("/truck"),
+  getTrucks: () => apiRequest("/truck"),
 };
 
 export default api;
