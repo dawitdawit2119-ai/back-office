@@ -68,6 +68,13 @@ export function AssignmentBar({
       0
     );
 
+    // Skip calculation if basePrice is missing
+    if (selectedTransporter.basePrice === undefined) {
+      setAutoPriceInfo("");
+      // Don't clear manual price if user entered one, or maybe alert them to enter manually
+      return;
+    }
+
     let calculatedPrice =
       selectedTransporter.basePrice * selectedContainers.length;
 
@@ -114,15 +121,18 @@ export function AssignmentBar({
       0
     );
 
-    if (
-      totalWeight < selectedTransporter.minWeight ||
-      totalWeight > selectedTransporter.maxWeight
-    ) {
-      showError(
-        "Weight Out of Range",
-        `Total weight (${totalWeight}t) is outside transporter range (${selectedTransporter.minWeight}–${selectedTransporter.maxWeight}t).`
-      );
-      return;
+    // Only validate weight if transporter has limits defined
+    if (selectedTransporter.minWeight !== undefined && selectedTransporter.maxWeight !== undefined) {
+      if (
+        totalWeight < selectedTransporter.minWeight ||
+        totalWeight > selectedTransporter.maxWeight
+      ) {
+        showError(
+          "Weight Out of Range",
+          `Total weight (${totalWeight}t) is outside transporter range (${selectedTransporter.minWeight}–${selectedTransporter.maxWeight}t).`
+        );
+        return;
+      }
     }
 
     onConfirm({

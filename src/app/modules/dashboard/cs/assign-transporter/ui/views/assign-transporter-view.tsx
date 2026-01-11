@@ -32,11 +32,8 @@ import {
   ChevronRight,
 } from "lucide-react";
 import Link from "next/link";
-import { useShipItems } from "../../server/hooks/use-ship-items";
-import {
-  mapShipItemToShipment,
-  type MappedShipment,
-} from "../../server/mappers";
+import { useShips } from "../../server/hooks/use-ships";
+import type { Ship } from "../../server/types";
 
 export const AssignTransporterView = () => {
   const [searchQuery, setSearchQuery] = useState("");
@@ -46,70 +43,48 @@ export const AssignTransporterView = () => {
   const [page, setPage] = useState(1);
   const [perPage, setPerPage] = useState(10);
 
-  // Fetch ship items from API
+  // Fetch ships from API with filters
   const {
-    data: shipItemsData,
+    data: shipsData,
     isLoading,
     isError,
     error,
-  } = useShipItems({
+  } = useShips({
     page,
     per_page: perPage,
-    status: statusFilter !== "all" ? statusFilter : null,
+    status: statusFilter,
+    origin: originFilter,
+    destination: destinationFilter,
+    search: searchQuery,
   });
 
-  // Transform ship items to shipments
-  const shipments = useMemo(() => {
-    if (!shipItemsData?.items) return [];
-    return shipItemsData.items.map(mapShipItemToShipment);
-  }, [shipItemsData]);
+  // Use ships directly from API response
+  const ships = shipsData?.items || [];
 
-  // Get unique origins and destinations for filters
+  // No client side filtering needed anymore
+  const filteredShips = ships;
+
+  // Get unique origins and destinations from current data just for UI
+  // Ideally this should come from a separate "facets" endpoint or similar
   const uniqueOrigins = useMemo(() => {
-    const origins = new Set(shipments.map((s: MappedShipment) => s.origin));
+    const origins = new Set(ships.map((s: Ship) => s.origin));
     return Array.from(origins).sort() as string[];
-  }, [shipments]);
+  }, [ships]);
 
   const uniqueDestinations = useMemo(() => {
     const destinations = new Set(
-      shipments.map((s: MappedShipment) => s.destination)
+      ships.map((s: Ship) => s.destination)
     );
     return Array.from(destinations).sort() as string[];
-  }, [shipments]);
+  }, [ships]);
 
-  const filteredShipments = useMemo(() => {
-    return shipments.filter((shipment: MappedShipment) => {
-      // Search filter
-      const matchesSearch =
-        searchQuery === "" ||
-        shipment.shipmentNumber
-          .toLowerCase()
-          .includes(searchQuery.toLowerCase()) ||
-        shipment.origin.toLowerCase().includes(searchQuery.toLowerCase()) ||
-        shipment.destination.toLowerCase().includes(searchQuery.toLowerCase());
-
-      // Status filter
-      const matchesStatus =
-        statusFilter === "all" || shipment.status === statusFilter;
-
-      // Origin filter (client-side since API might not have it)
-      const matchesOrigin =
-        originFilter === "all" || shipment.origin === originFilter;
-
-      // Destination filter (client-side since API might not have it)
-      const matchesDestination =
-        destinationFilter === "all" ||
-        shipment.destination === destinationFilter;
-
-      return matchesSearch && matchesStatus && matchesOrigin && matchesDestination;
-    });
-  }, [searchQuery, statusFilter, originFilter, destinationFilter, shipments]);
-
-  // Pagination for filtered results
-  const totalPages = Math.ceil(filteredShipments.length / perPage);
+  // Pagination details from API
+  const totalPages = shipsData?.pages || 1;
+  const totalItems = shipsData?.total || 0;
   const startIndex = (page - 1) * perPage;
-  const endIndex = startIndex + perPage;
-  const paginatedShipments = filteredShipments.slice(startIndex, endIndex);
+  const endIndex = startIndex + ships.length;
+  // Ships for display is just what we fetched
+  const paginatedShips = ships;
 
   // Reset to page 1 when filters change
   const handleFilterChange = () => {
@@ -131,7 +106,7 @@ export const AssignTransporterView = () => {
               Transporter Assignment
             </h1>
             <p className="text-sm text-zinc-500 dark:text-zinc-400">
-              Review shipments and assign transporters for price confirmation
+              Review ships and assign transporters for price confirmation
             </p>
           </div>
         </div>
@@ -141,7 +116,7 @@ export const AssignTransporterView = () => {
           <div className="relative flex-1">
             <Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-zinc-400" />
             <Input
-              placeholder="Search by shipment number, origin, or destination..."
+              placeholder="Search by ship number, origin, or destination..."
               value={searchQuery}
               onChange={(e) => {
                 setSearchQuery(e.target.value);
@@ -218,7 +193,7 @@ export const AssignTransporterView = () => {
               <div className="text-center">
                 <Loader2 className="mx-auto h-8 w-8 animate-spin text-zinc-400" />
                 <p className="mt-4 text-sm text-zinc-500">
-                  Loading shipments...
+                  Loading ships...
                 </p>
               </div>
             </CardContent>
@@ -229,18 +204,18 @@ export const AssignTransporterView = () => {
               <div className="text-center">
                 <Package className="mx-auto h-12 w-12 text-zinc-400" />
                 <p className="mt-4 text-sm text-red-500">
-                  Error loading shipments:{" "}
+                  Error loading ships:{" "}
                   {error instanceof Error ? error.message : "Unknown error"}
                 </p>
               </div>
             </CardContent>
           </Card>
-        ) : filteredShipments.length === 0 ? (
+        ) : filteredShips.length === 0 ? (
           <Card>
             <CardContent className="py-12">
               <div className="text-center">
                 <Package className="mx-auto h-12 w-12 text-zinc-400" />
-                <p className="mt-4 text-sm text-zinc-500">No shipments found</p>
+                <p className="mt-4 text-sm text-zinc-500">No ships found</p>
               </div>
             </CardContent>
           </Card>
@@ -253,7 +228,7 @@ export const AssignTransporterView = () => {
                   <TableHeader className="sticky top-0 bg-white dark:bg-zinc-900 z-10">
                     <TableRow>
                       <TableHead className="font-semibold text-zinc-400 uppercase text-[10px] tracking-widest bg-white dark:bg-zinc-900">
-                        Shipment Number
+                        Shipment ID
                       </TableHead>
                       <TableHead className="font-semibold text-zinc-400 uppercase text-[10px] tracking-widest bg-white dark:bg-zinc-900">
                         Origin
@@ -268,9 +243,6 @@ export const AssignTransporterView = () => {
                         Arrival Date
                       </TableHead>
                       <TableHead className="font-semibold text-zinc-400 uppercase text-[10px] tracking-widest bg-white dark:bg-zinc-900">
-                        Containers
-                      </TableHead>
-                      <TableHead className="font-semibold text-zinc-400 uppercase text-[10px] tracking-widest bg-white dark:bg-zinc-900">
                         Status
                       </TableHead>
                       <TableHead className="font-semibold text-zinc-400 uppercase text-[10px] tracking-widest text-right bg-white dark:bg-zinc-900">
@@ -279,24 +251,24 @@ export const AssignTransporterView = () => {
                     </TableRow>
                   </TableHeader>
                   <TableBody>
-                    {paginatedShipments.map((shipment: MappedShipment) => (
-                      <TableRow key={shipment.id}>
+                    {paginatedShips.map((ship: Ship) => (
+                      <TableRow key={ship.id}>
                         <TableCell className="font-medium text-zinc-900 dark:text-zinc-100">
-                          {shipment.shipmentNumber}
+                          {ship.id}
                         </TableCell>
                         <TableCell className="text-sm font-medium text-zinc-900 dark:text-zinc-100">
-                          {shipment.origin}
+                          {ship.origin}
                         </TableCell>
                         <TableCell className="text-sm font-medium text-zinc-900 dark:text-zinc-100">
-                          {shipment.destination}
+                          {ship.destination}
                         </TableCell>
                         <TableCell className="text-zinc-600 dark:text-zinc-400">
                           <div className="flex items-center gap-2">
                             <Calendar className="h-3 w-3" />
                             <span className="text-sm">
-                              {new Date(
-                                shipment.departureDate
-                              ).toLocaleDateString()}
+                              {(ship.departure_date || ship.pickup_date) ? new Date(
+                                ship.departure_date || ship.pickup_date || ""
+                              ).toLocaleDateString() : "N/A"}
                             </span>
                           </div>
                         </TableCell>
@@ -304,18 +276,9 @@ export const AssignTransporterView = () => {
                           <div className="flex items-center gap-2">
                             <Calendar className="h-3 w-3" />
                             <span className="text-sm">
-                              {new Date(
-                                shipment.arrivalDate
-                              ).toLocaleDateString()}
-                            </span>
-                          </div>
-                        </TableCell>
-                        <TableCell>
-                          <div className="flex items-center gap-2">
-                            <Package className="h-3 w-3 text-zinc-400" />
-                            <span className="text-sm text-zinc-600 dark:text-zinc-400">
-                              {shipment.assignedContainers}/
-                              {shipment.totalContainers}
+                              {(ship.arrival_date || ship.delivery_date) ? new Date(
+                                ship.arrival_date || ship.delivery_date || ""
+                              ).toLocaleDateString() : "N/A"}
                             </span>
                           </div>
                         </TableCell>
@@ -323,24 +286,26 @@ export const AssignTransporterView = () => {
                           <Badge
                             variant="outline"
                             className={
-                              shipment.status === "price_requested"
+                              ship.status === "price_requested"
                                 ? "bg-yellow-50 text-yellow-700 border-yellow-200 dark:bg-yellow-900/20 dark:text-yellow-400 dark:border-yellow-800"
-                                : shipment.status === "priced"
-                                ? "bg-blue-50 text-blue-700 border-blue-200 dark:bg-blue-900/20 dark:text-blue-400 dark:border-blue-800"
-                                : shipment.status === "assigned"
-                                ? "bg-green-50 text-green-700 border-green-200 dark:bg-green-900/20 dark:text-green-400 dark:border-green-800"
-                                : "bg-gray-50 text-gray-700 border-gray-200 dark:bg-gray-900/20 dark:text-gray-400 dark:border-gray-800"
+                                : ship.status === "priced"
+                                  ? "bg-blue-50 text-blue-700 border-blue-200 dark:bg-blue-900/20 dark:text-blue-400 dark:border-blue-800"
+                                  : ship.status === "assigned"
+                                    ? "bg-green-50 text-green-700 border-green-200 dark:bg-green-900/20 dark:text-green-400 dark:border-green-800"
+                                    : "bg-gray-50 text-gray-700 border-gray-200 dark:bg-gray-900/20 dark:text-gray-400 dark:border-gray-800"
                             }
                           >
-                            {shipment.status === "price_requested" && "Price Requested"}
-                            {shipment.status === "priced" && "Priced"}
-                            {shipment.status === "assigned" && "Assigned"}
-                            {shipment.status === "in_transit" && "In Transit"}
+                            {ship.status === "price_requested" && "Price Requested"}
+                            {ship.status === "priced" && "Priced"}
+                            {ship.status === "assigned" && "Assigned"}
+                            {ship.status === "in_transit" && "In Transit"}
+                            {!["price_requested", "priced", "assigned", "in_transit"].includes(ship.status) &&
+                              ship.status.replace(/_/g, " ").replace(/\b\w/g, l => l.toUpperCase())}
                           </Badge>
                         </TableCell>
                         <TableCell className="text-right">
                           <Link
-                            href={`/dashboard/cs/assign-transporter/${shipment.id}`}
+                            href={`/dashboard/cs/assign-transporter/${ship.id}`}
                           >
                             <Button size="sm" variant="default">
                               Review & Assign
@@ -353,94 +318,94 @@ export const AssignTransporterView = () => {
                   </TableBody>
                 </Table>
               </div>
-              
+
               {/* Pagination */}
-              {filteredShipments.length > 0 && (
+              {filteredShips.length > 0 && (
                 <div className="flex items-center justify-between border-t border-zinc-200 dark:border-zinc-800 bg-white dark:bg-zinc-900 px-4 py-3">
-                <div className="flex items-center gap-4">
-                  <div className="text-sm text-zinc-600 dark:text-zinc-400">
-                    Showing {startIndex + 1} to {Math.min(endIndex, filteredShipments.length)} of{" "}
-                    {filteredShipments.length} shipment{filteredShipments.length !== 1 ? "s" : ""}
+                  <div className="flex items-center gap-4">
+                    <div className="text-sm text-zinc-600 dark:text-zinc-400">
+                      Showing {startIndex + 1} to {endIndex} of{" "}
+                      {totalItems} ship{totalItems !== 1 ? "s" : ""}
+                    </div>
+                    <div className="flex items-center gap-2">
+                      <span className="text-sm text-zinc-600 dark:text-zinc-400">Rows per page:</span>
+                      <Select value={perPage.toString()} onValueChange={handlePerPageChange}>
+                        <SelectTrigger className="w-[70px] h-8">
+                          <SelectValue />
+                        </SelectTrigger>
+                        <SelectContent>
+                          <SelectItem value="5">5</SelectItem>
+                          <SelectItem value="10">10</SelectItem>
+                          <SelectItem value="20">20</SelectItem>
+                          <SelectItem value="50">50</SelectItem>
+                          <SelectItem value="100">100</SelectItem>
+                        </SelectContent>
+                      </Select>
+                    </div>
                   </div>
                   <div className="flex items-center gap-2">
-                    <span className="text-sm text-zinc-600 dark:text-zinc-400">Rows per page:</span>
-                    <Select value={perPage.toString()} onValueChange={handlePerPageChange}>
-                      <SelectTrigger className="w-[70px] h-8">
-                        <SelectValue />
-                      </SelectTrigger>
-                      <SelectContent>
-                        <SelectItem value="5">5</SelectItem>
-                        <SelectItem value="10">10</SelectItem>
-                        <SelectItem value="20">20</SelectItem>
-                        <SelectItem value="50">50</SelectItem>
-                        <SelectItem value="100">100</SelectItem>
-                      </SelectContent>
-                    </Select>
-                  </div>
-                </div>
-                <div className="flex items-center gap-2">
-                  <Button
-                    variant="outline"
-                    size="sm"
-                    onClick={() => setPage((p) => Math.max(1, p - 1))}
-                    disabled={page === 1}
-                  >
-                    <ChevronLeft className="h-4 w-4" />
-                    Previous
-                  </Button>
-                  {totalPages > 1 && (
-                    <div className="flex items-center gap-1">
-                      {Array.from({ length: totalPages }, (_, i) => i + 1).map(
-                        (pageNum) => {
-                          // Show first page, last page, current page, and pages around current
-                          if (
-                            pageNum === 1 ||
-                            pageNum === totalPages ||
-                            (pageNum >= page - 1 && pageNum <= page + 1)
-                          ) {
-                            return (
-                              <Button
-                                key={pageNum}
-                                variant={pageNum === page ? "default" : "outline"}
-                                size="sm"
-                                onClick={() => setPage(pageNum)}
-                                className="min-w-[2.5rem]"
-                              >
-                                {pageNum}
-                              </Button>
-                            );
-                          } else if (
-                            pageNum === page - 2 ||
-                            pageNum === page + 2
-                          ) {
-                            return (
-                              <span key={pageNum} className="px-2 text-zinc-400">
-                                ...
-                              </span>
-                            );
+                    <Button
+                      variant="outline"
+                      size="sm"
+                      onClick={() => setPage((p) => Math.max(1, p - 1))}
+                      disabled={page === 1}
+                    >
+                      <ChevronLeft className="h-4 w-4" />
+                      Previous
+                    </Button>
+                    {totalPages > 1 && (
+                      <div className="flex items-center gap-1">
+                        {Array.from({ length: totalPages }, (_, i) => i + 1).map(
+                          (pageNum) => {
+                            // Show first page, last page, current page, and pages around current
+                            if (
+                              pageNum === 1 ||
+                              pageNum === totalPages ||
+                              (pageNum >= page - 1 && pageNum <= page + 1)
+                            ) {
+                              return (
+                                <Button
+                                  key={pageNum}
+                                  variant={pageNum === page ? "default" : "outline"}
+                                  size="sm"
+                                  onClick={() => setPage(pageNum)}
+                                  className="min-w-[2.5rem]"
+                                >
+                                  {pageNum}
+                                </Button>
+                              );
+                            } else if (
+                              pageNum === page - 2 ||
+                              pageNum === page + 2
+                            ) {
+                              return (
+                                <span key={pageNum} className="px-2 text-zinc-400">
+                                  ...
+                                </span>
+                              );
+                            }
+                            return null;
                           }
-                          return null;
-                        }
-                      )}
-                    </div>
-                  )}
-                  <Button
-                    variant="outline"
-                    size="sm"
-                    onClick={() => setPage((p) => Math.min(totalPages, p + 1))}
-                    disabled={page === totalPages}
-                  >
-                    Next
-                    <ChevronRight className="h-4 w-4" />
-                  </Button>
-                </div>
+                        )}
+                      </div>
+                    )}
+                    <Button
+                      variant="outline"
+                      size="sm"
+                      onClick={() => setPage((p) => Math.min(totalPages, p + 1))}
+                      disabled={page === totalPages}
+                    >
+                      Next
+                      <ChevronRight className="h-4 w-4" />
+                    </Button>
+                  </div>
                 </div>
               )}
             </div>
           </>
         )}
       </div>
-    </ProtectedRoute>
+    </ProtectedRoute >
   );
 };
 

@@ -31,3 +31,140 @@ export interface ShipItemListParams {
   status?: string | null;
 }
 
+// Ship types for /cs/ship endpoint
+export interface Facility {
+  country: string;
+  region: string;
+  name: string;
+  address: string;
+  contact_name: string;
+  contact_phone_number: string;
+  contact_email: string;
+}
+
+export interface ShipmentDetailsInfo {
+  bill_of_lading_number: string;
+  pickup_number: string;
+  delivery_number: string;
+}
+
+// Ship types for /cs/ship endpoint
+export interface ShipmentDetail {
+  id: number;
+  shipper_id: number;
+  origin: string;
+  destination: string;
+  pickup_date: string;
+  delivery_date: string;
+  pickup_facility: Facility;
+  delivery_facility: Facility;
+  shipment_details: ShipmentDetailsInfo;
+  status: string;
+  ship_number?: string; // Optional as it wasn't in the provided JSON but might be useful if available or derived
+}
+
+// Ship types for /cs/ship endpoint
+export interface Ship {
+  id: number;
+  origin: string;
+  destination: string;
+  departure_date?: string;
+  arrival_date?: string;
+  pickup_date?: string;
+  delivery_date?: string;
+  ship_number: string;
+  status: string;
+  total_containers?: number;
+  assigned_containers?: number;
+  created_at: string;
+  updated_at: string;
+}
+
+export interface ShipListResponse {
+  status: boolean;
+  message: string;
+  total: number;
+  page: number;
+  per_page: number;
+  pages: number;
+  items: Ship[];
+}
+
+export interface ShipListParams {
+  page?: number;
+  per_page?: number;
+  status?: string | null;
+  search?: string;
+  origin?: string | null;
+  destination?: string | null;
+}
+
+export interface SuggestedTransporter {
+  id: number;
+  name: string;
+  phone: string;
+  email: string;
+  containers_covered: number;
+}
+
+export interface SuggestedTransportersResponse {
+  status: boolean;
+  message: string;
+  total: number;
+  page: number;
+  per_page: number;
+  pages: number;
+  items: SuggestedTransporter[];
+}
+
+export interface ContainerDetails {
+  commodity: string[];
+  instruction: string;
+}
+
+export interface ReturnLocationInfo {
+  country: string;
+  city: string;
+  port: string;
+  address: string;
+}
+
+export interface ApiContainer {
+  id: number;
+  container_number: string;
+  container_size: string;
+  container_type: string;
+  gross_weight: number;
+  gross_weight_unit: string;
+  tare_weight: number;
+  container_details: ContainerDetails;
+  return_location_info: ReturnLocationInfo;
+  sequencing_priority: number;
+  recommended_truck_type: string;
+  recommended_axle_type: string | null;
+  is_returning: boolean;
+  status: string;
+  ship_id: number;
+}
+
+export interface ContainerResponse {
+  status: boolean;
+  message: string;
+  total: number;
+  page: number;
+  per_page: number;
+  pages: number;
+  items: ApiContainer[];
+}
+export interface AssignmentRequest {
+  ship_id: number;
+  transporter_id: number;
+  container_ids: number[];
+  computed_price: number;
+}
+
+export interface AssignmentResponse {
+  status: boolean;
+  message: string;
+  data: ShipItem;
+}

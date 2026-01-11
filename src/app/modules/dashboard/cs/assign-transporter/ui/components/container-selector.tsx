@@ -13,6 +13,7 @@ import { cn } from "@/lib/utils";
 
 export interface Container {
   id: string;
+  numericId?: number; // Added for API submission
   type: string;
   weight: number;
   contents: string;
@@ -74,9 +75,8 @@ export function ContainerSelector({
         >
           <span>
             {selectedContainers.length > 0
-              ? `${selectedContainers.length} container${
-                  selectedContainers.length > 1 ? "s" : ""
-                } selected`
+              ? `${selectedContainers.length} container${selectedContainers.length > 1 ? "s" : ""
+              } selected`
               : `Select containers (max ${maxSelection})`}
           </span>
           <ChevronDown className="h-4 w-4 opacity-50" />
@@ -95,7 +95,7 @@ export function ContainerSelector({
                 className={cn(
                   "flex items-center gap-3 p-3 hover:bg-zinc-50 dark:hover:bg-zinc-800 cursor-pointer",
                   selectedContainers.includes(container.id) &&
-                    "bg-zinc-50 dark:bg-zinc-800"
+                  "bg-zinc-50 dark:bg-zinc-800"
                 )}
                 onClick={() => toggleContainer(container.id)}
               >

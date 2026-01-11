@@ -10,10 +10,14 @@ import { Button } from "@/components/ui/button";
 import { ChevronDown, Truck } from "lucide-react";
 
 export interface Transporter {
+  id?: number;
   name: string;
-  basePrice: number;
-  minWeight: number;
-  maxWeight: number;
+  email?: string;
+  phone?: string;
+  containersCovered?: number;
+  basePrice?: number; // Optional as not coming from suggestions anymore
+  minWeight?: number; // Optional
+  maxWeight?: number; // Optional
 }
 
 interface TransporterSelectorProps {
@@ -69,8 +73,14 @@ export function TransporterSelector({
                     {transporter.name}
                   </div>
                   <div className="text-xs text-zinc-500">
-                    ${transporter.basePrice.toLocaleString()} •{" "}
-                    {transporter.minWeight}–{transporter.maxWeight}t
+                    <div className="text-xs text-zinc-500">
+                      {transporter.email || "No email"}
+                      {(transporter.basePrice !== undefined) && (
+                        <>
+                          {" • "}${transporter.basePrice.toLocaleString()}
+                        </>
+                      )}
+                    </div>
                   </div>
                 </div>
               </div>
@@ -79,8 +89,10 @@ export function TransporterSelector({
         </div>
         {selectedTransporter && (
           <div className="border-t border-zinc-200 dark:border-zinc-800 p-3 text-xs text-zinc-600 dark:text-zinc-400">
-            ${selectedTransporter.basePrice.toLocaleString()} •{" "}
-            {selectedTransporter.minWeight}–{selectedTransporter.maxWeight}t
+            {selectedTransporter.email || ""}
+            {selectedTransporter.basePrice !== undefined && (
+              <> • ${selectedTransporter.basePrice.toLocaleString()}</>
+            )}
           </div>
         )}
       </PopoverContent>
