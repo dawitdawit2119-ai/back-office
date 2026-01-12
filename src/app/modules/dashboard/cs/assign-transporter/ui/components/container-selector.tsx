@@ -1,0 +1,128 @@
+"use client";
+
+import { useState } from "react";
+import {
+  Popover,
+  PopoverContent,
+  PopoverTrigger,
+} from "@/components/ui/popover";
+import { Button } from "@/components/ui/button";
+import { Checkbox } from "@/components/ui/checkbox";
+import { ChevronDown, Package } from "lucide-react";
+import { cn } from "@/lib/utils";
+
+export interface Container {
+  id: string;
+  numericId?: number; // Added for API submission
+  type: string;
+  weight: number;
+  contents: string;
+  status: "available" | "assigned";
+}
+
+interface ContainerSelectorProps {
+  containers: Container[];
+  selectedContainers: string[];
+  onSelectionChange: (selected: string[]) => void;
+  maxSelection?: number;
+  disabled?: boolean;
+}
+
+export function ContainerSelector({
+  containers,
+  selectedContainers,
+  onSelectionChange,
+  maxSelection = 2,
+  disabled = false,
+}: ContainerSelectorProps) {
+  const [open, setOpen] = useState(false);
+
+  const availableContainers = containers.filter(
+    (c) => c.status === "available"
+  );
+
+  const toggleContainer = (containerId: string) => {
+    if (disabled) return;
+
+    if (selectedContainers.includes(containerId)) {
+      onSelectionChange(
+        selectedContainers.filter((id) => id !== containerId)
+      );
+    } else {
+      if (selectedContainers.length >= maxSelection) {
+        return;
+      }
+      onSelectionChange([...selectedContainers, containerId]);
+    }
+  };
+
+  const selectedContainersData = availableContainers.filter((c) =>
+    selectedContainers.includes(c.id)
+  );
+
+  const totalWeight = selectedContainersData.reduce(
+    (sum, c) => sum + c.weight,
+    0
+  );
+
+  return (
+    <Popover open={open} onOpenChange={setOpen}>
+      <PopoverTrigger asChild>
+        <Button
+          variant="outline"
+          className="w-full justify-between"
+          disabled={disabled}
+        >
+          <span>
+            {selectedContainers.length > 0
+              ? `${selectedContainers.length} container${selectedContainers.length > 1 ? "s" : ""
+              } selected`
+              : `Select containers (max ${maxSelection})`}
+          </span>
+          <ChevronDown className="h-4 w-4 opacity-50" />
+        </Button>
+      </PopoverTrigger>
+      <PopoverContent className="w-[300px] p-0" align="start">
+        <div className="max-h-[200px] overflow-y-auto scrollbar-hide">
+          {availableContainers.length === 0 ? (
+            <div className="p-4 text-sm text-zinc-500 text-center">
+              No available containers
+            </div>
+          ) : (
+            availableContainers.map((container) => (
+              <div
+                key={container.id}
+                className={cn(
+                  "flex items-center gap-3 p-3 hover:bg-zinc-50 dark:hover:bg-zinc-800 cursor-pointer",
+                  selectedContainers.includes(container.id) &&
+                  "bg-zinc-50 dark:bg-zinc-800"
+                )}
+                onClick={() => toggleContainer(container.id)}
+              >
+                <Checkbox
+                  checked={selectedContainers.includes(container.id)}
+                  onCheckedChange={() => toggleContainer(container.id)}
+                />
+                <div className="flex-1">
+                  <div className="text-sm font-medium">
+                    {container.id} - {container.type}
+                  </div>
+                  <div className="text-xs text-zinc-500">
+                    {container.weight}t
+                  </div>
+                </div>
+              </div>
+            ))
+          )}
+        </div>
+        {selectedContainers.length > 0 && (
+          <div className="border-t border-zinc-200 dark:border-zinc-800 p-3 text-xs text-zinc-600 dark:text-zinc-400">
+            Selected: {selectedContainersData.map((c) => c.id).join(", ")} (
+            {totalWeight}t total)
+          </div>
+        )}
+      </PopoverContent>
+    </Popover>
+  );
+}
+
