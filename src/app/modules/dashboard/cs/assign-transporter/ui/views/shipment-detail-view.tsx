@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useEffect } from "react";
+import { useState, useEffect, useMemo } from "react";
 import { ProtectedRoute } from "@/components/auth/protected-route";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
@@ -111,17 +111,58 @@ export const ShipmentDetailView = ({ shipmentId }: ShipmentDetailViewProps) => {
   // Assignment mutation
   const { mutate: assignTransporter, isPending: isAssigning } = useAssignTransporter();
 
-  // Map suggested transporters to the Transporter type expected by the UI
-  const availableTransporters: Transporter[] = suggestedTransportersData?.map(st => ({
-    id: st.id,
-    name: st.name,
-    email: st.email,
-    phone: st.phone,
-    containersCovered: st.containers_covered,
-    basePrice: 0, // Not provided in suggestion API
-    minWeight: 0,
-    maxWeight: 0,
-  })) || [];
+  // Merge transporters from both suggested API and quote API
+  const availableTransporters: Transporter[] = useMemo(() => {
+    // Map suggested transporters
+    const suggested = suggestedTransportersData?.map(st => ({
+      id: st.id,
+      name: st.name,
+      email: st.email,
+      phone: st.phone,
+      containersCovered: st.containers_covered,
+      basePrice: 0,
+      minWeight: 0,
+      maxWeight: 0,
+    })) || [];
+
+    // Extract transporters from quote API with weight ranges from active quotes
+    const fromQuotes = transporterQuotes?.map(tq => {
+      // Get active quotes for this transporter
+      const activeQuotes = tq.price_quotes?.filter(q =>
+        q.status?.toUpperCase() === 'ACTIVE' &&
+        new Date(q.valid_to) >= new Date()
+      ) || [];
+
+      // Calculate min/max weight from all active quotes (convert kg to tons)
+      const minWeight = activeQuotes.length > 0
+        ? Math.min(...activeQuotes.map(q => q.gross_weight_min / 1000))
+        : 0;
+      const maxWeight = activeQuotes.length > 0
+        ? Math.max(...activeQuotes.map(q => q.gross_weight_max / 1000))
+        : 0;
+
+      return {
+        id: tq.organization.id,
+        name: tq.organization.name,
+        email: tq.organization.email || '',
+        phone: tq.organization.phone || '',
+        containersCovered: 0, // Not provided in quote API
+        basePrice: 0,
+        minWeight,
+        maxWeight,
+      };
+    }) || [];
+
+    // Merge and deduplicate by id, preferring quote transporters (they have weight data)
+    const merged = [...fromQuotes, ...suggested]; // Quote transporters first
+    const unique = merged.filter((t, index, self) =>
+      index === self.findIndex(other => other.id === t.id)
+    );
+
+    console.log("Available Transporters:", unique);
+
+    return unique;
+  }, [suggestedTransportersData, transporterQuotes]);
 
   const [containers, setContainers] = useState<Container[]>([]);
 
