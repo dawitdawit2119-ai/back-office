@@ -57,6 +57,8 @@ import { useShipDetail } from "../../server/hooks/use-ship-detail";
 import { useAssignTransporter } from "../../server/hooks/use-assign-transporter";
 import { useShipContainers } from "../../server/hooks/use-ship-containers";
 import { toast } from "sonner";
+import { TransporterQuoteCard } from "../components/transporter-quote-card";
+import { useTransporterQuotes } from "../../server/hooks/use-transporter-quotes";
 
 interface Assignment {
   date: Date;
@@ -83,6 +85,21 @@ export const ShipmentDetailView = ({ shipmentId }: ShipmentDetailViewProps) => {
     isLoading: isShipLoading,
     isError: isShipError,
   } = useShipDetail(shipmentId);
+
+  // Fetch transporter quotes
+  const {
+    data: transporterQuotes,
+    isLoading: isQuotesLoading,
+    isError: isQuotesError,
+  } = useTransporterQuotes(shipmentId);
+
+  useEffect(() => {
+    if (transporterQuotes) {
+      console.log("Transporter Quotes Response:", transporterQuotes);
+    }
+  }, [transporterQuotes]);
+
+
 
   // Fetch ship containers
   const {
@@ -685,6 +702,7 @@ export const ShipmentDetailView = ({ shipmentId }: ShipmentDetailViewProps) => {
               )}
             </div>
 
+
             {/* Right Column */}
             <div className="lg:w-96 space-y-6">
               <Card className="border-zinc-200 dark:border-zinc-800 shadow-sm sticky top-6">
@@ -695,74 +713,34 @@ export const ShipmentDetailView = ({ shipmentId }: ShipmentDetailViewProps) => {
                   </CardTitle>
                 </CardHeader>
                 <CardContent className="space-y-4">
-                  {isTransportersLoading ? (
+                  {isQuotesLoading ? (
                     <div className="text-center py-8">
                       <Loader2 className="mx-auto h-6 w-6 animate-spin text-zinc-400" />
-                      <p className="mt-2 text-sm text-zinc-500">Loading transporters...</p>
+                      <p className="mt-2 text-sm text-zinc-500">Loading quotes...</p>
                     </div>
-                  ) : isTransportersError ? (
+                  ) : isQuotesError ? (
                     <div className="text-center py-8">
                       <AlertTriangle className="mx-auto h-8 w-8 text-red-500 opacity-50" />
-                      <p className="mt-2 text-sm text-zinc-500">Failed to load transporters</p>
+                      <p className="mt-2 text-sm text-zinc-500">Failed to load quotes</p>
                     </div>
-                  ) : availableTransporters.length === 0 ? (
+                  ) : !transporterQuotes || transporterQuotes.length === 0 ? (
                     <div className="text-center py-8">
                       <Ship className="mx-auto h-12 w-12 text-zinc-300 dark:text-zinc-700" />
                       <p className="mt-4 text-sm font-medium text-zinc-500 dark:text-zinc-400">
-                        No transporters available
+                        No quotes available
                       </p>
                     </div>
                   ) : (
                     <div className="space-y-3">
-                      {availableTransporters.map((transporter, index) => (
-                        <div
-                          key={transporter.name}
-                          className="p-4 border border-zinc-200 dark:border-zinc-800 rounded-lg hover:bg-zinc-50 dark:hover:bg-zinc-900/50 hover:border-zinc-300 dark:hover:border-zinc-700 transition-all"
-                        >
-                          <div className="flex items-start justify-between mb-3">
-                            <h4 className="font-semibold text-zinc-900 dark:text-zinc-100 text-sm">
-                              {transporter.name}
-                            </h4>
-                            <Badge
-                              variant="outline"
-                              className="bg-primary/10 text-primary border-primary/20 dark:bg-primary/20 dark:text-primary dark:border-primary/30"
-                            >
-                              #{index + 1}
-                            </Badge>
-                          </div>
-                          <div className="space-y-2 text-sm">
-                            {(transporter.email) && (
-                              <div className="flex items-center gap-2 text-zinc-600 dark:text-zinc-400">
-                                <Mail className="h-3.5 w-3.5 text-zinc-400" />
-                                <span className="text-xs truncate" title={transporter.email}>
-                                  {transporter.email}
-                                </span>
-                              </div>
-                            )}
-                            {(transporter.phone) && (
-                              <div className="flex items-center gap-2 text-zinc-600 dark:text-zinc-400">
-                                <Phone className="h-3.5 w-3.5 text-zinc-400" />
-                                <span className="text-xs">
-                                  {transporter.phone}
-                                </span>
-                              </div>
-                            )}
-                            {(transporter.containersCovered !== undefined) && (
-                              <div className="flex items-center gap-2 text-zinc-600 dark:text-zinc-400">
-                                <Package className="h-3.5 w-3.5 text-zinc-400" />
-                                <span className="text-xs">
-                                  {transporter.containersCovered} containers covered
-                                </span>
-                              </div>
-                            )}
-                          </div>
-                        </div>
+                      {transporterQuotes.map((quoteData, index) => (
+                        <TransporterQuoteCard key={index} data={quoteData} />
                       ))}
                     </div>
                   )}
                 </CardContent>
               </Card>
             </div>
+
           </div>
         )}
 
