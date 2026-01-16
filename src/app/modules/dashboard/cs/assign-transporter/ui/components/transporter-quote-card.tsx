@@ -13,7 +13,16 @@ interface TransporterQuoteCardProps {
 export function TransporterQuoteCard({ data }: TransporterQuoteCardProps) {
     const { organization, price_quotes } = data;
 
-    if (!price_quotes || price_quotes.length === 0) {
+    const currentDate = new Date();
+
+    const activeQuotes = price_quotes?.filter(quote => {
+        const isValidDate = new Date(quote.valid_to) >= currentDate;
+        // Check for "ACTIVE" (case-insensitive just to be safe, though uppercase is expected)
+        const isActive = quote.status?.toUpperCase() === 'ACTIVE';
+        return isActive && isValidDate;
+    });
+
+    if (!activeQuotes || activeQuotes.length === 0) {
         return null;
     }
 
@@ -59,7 +68,7 @@ export function TransporterQuoteCard({ data }: TransporterQuoteCardProps) {
 
             <CardContent className="p-0">
                 <div className="divide-y divide-zinc-100 dark:divide-zinc-800">
-                    {price_quotes.map((quote) => (
+                    {activeQuotes.map((quote) => (
                         <div key={quote.id} className="p-4 hover:bg-zinc-50 dark:hover:bg-zinc-900/50 transition-colors group">
                             <div className="flex flex-col gap-3">
 
