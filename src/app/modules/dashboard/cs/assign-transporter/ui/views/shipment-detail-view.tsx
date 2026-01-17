@@ -764,7 +764,7 @@ export const ShipmentDetailView = ({ shipmentId }: ShipmentDetailViewProps) => {
                     Available Transporters
                   </CardTitle>
                 </CardHeader>
-                <CardContent className="space-y-4">
+                <CardContent className="space-y-4 max-h-[80vh] overflow-y-auto pr-2">
                   {isQuotesLoading ? (
                     <div className="text-center py-8">
                       <Loader2 className="mx-auto h-6 w-6 animate-spin text-zinc-400" />
