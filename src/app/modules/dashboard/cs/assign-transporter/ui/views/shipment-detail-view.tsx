@@ -56,6 +56,7 @@ import { useShipDetail } from "../../server/hooks/use-ship-detail";
 
 import { useAssignTransporter } from "../../server/hooks/use-assign-transporter";
 import { useShipContainers } from "../../server/hooks/use-ship-containers";
+import { useConfirmPrice } from "../../server/hooks/use-confirm-price";
 import { toast } from "sonner";
 import { TransporterQuoteCard } from "../components/transporter-quote-card";
 import { useTransporterQuotes } from "../../server/hooks/use-transporter-quotes";
@@ -111,20 +112,11 @@ export const ShipmentDetailView = ({ shipmentId }: ShipmentDetailViewProps) => {
   // Assignment mutation
   const { mutate: assignTransporter, isPending: isAssigning } = useAssignTransporter();
 
-  // Merge transporters from both suggested API and quote API
-  const availableTransporters: Transporter[] = useMemo(() => {
-    // Map suggested transporters
-    const suggested = suggestedTransportersData?.map(st => ({
-      id: st.id,
-      name: st.name,
-      email: st.email,
-      phone: st.phone,
-      containersCovered: st.containers_covered,
-      basePrice: 0,
-      minWeight: 0,
-      maxWeight: 0,
-    })) || [];
+  // Confirm price mutation
+  const { mutate: confirmPrice, isPending: isConfirming } = useConfirmPrice();
 
+  // Use only transporters from quote API (available transporters with price quotes)
+  const availableTransporters: Transporter[] = useMemo(() => {
     // Extract transporters from quote API with weight ranges from active quotes
     const fromQuotes = transporterQuotes?.map(tq => {
       // Get active quotes for this transporter
@@ -153,30 +145,33 @@ export const ShipmentDetailView = ({ shipmentId }: ShipmentDetailViewProps) => {
       };
     }) || [];
 
-    // Merge and deduplicate by id, preferring quote transporters (they have weight data)
-    const merged = [...fromQuotes, ...suggested]; // Quote transporters first
-    const unique = merged.filter((t, index, self) =>
-      index === self.findIndex(other => other.id === t.id)
-    );
+    console.log("Available Transporters (from quotes only):", fromQuotes);
 
-    console.log("Available Transporters:", unique);
-
-    return unique;
-  }, [suggestedTransportersData, transporterQuotes]);
+    return fromQuotes;
+  }, [transporterQuotes]);
 
   const [containers, setContainers] = useState<Container[]>([]);
 
   // Update containers state when API data is loaded
   useEffect(() => {
+    console.log("Ship Containers Raw Data:", shipContainers);
+    console.log("Is Loading:", isContainersLoading);
+
     if (shipContainers && !isContainersLoading) {
-      const mappedContainers: Container[] = shipContainers.map((c) => ({
-        id: c.container_number || `CTN-${c.id}`, // Use container_number for display
-        numericId: c.id, // Keep numeric ID for API submission
-        type: `${c.container_size} ${c.container_type}`.replace(/_/g, " ").toUpperCase(),
-        weight: c.gross_weight,
-        contents: c.container_details?.commodity?.[0] || "Unknown",
-        status: (c.status === "created" ? "available" : "assigned") as "available" | "assigned",
-      }));
+      const mappedContainers: Container[] = shipContainers.map((c) => {
+        console.log("Container status from API:", c.status);
+        return {
+          id: c.container_number || `CTN-${c.id}`, // Use container_number for display
+          numericId: c.id, // Keep numeric ID for API submission
+          type: `${c.container_size} ${c.container_type}`.replace(/_/g, " ").toUpperCase(),
+          weight: c.gross_weight,
+          contents: c.container_details?.commodity?.[0] || "Unknown",
+          // Show as available unless explicitly assigned
+          status: (c.status?.toLowerCase() === "assigned" ? "assigned" : "available") as "available" | "assigned",
+        };
+      });
+
+      console.log("Mapped Containers:", mappedContainers);
 
       setContainers(prev => {
         if (prev.length === 0) {
@@ -639,16 +634,32 @@ export const ShipmentDetailView = ({ shipmentId }: ShipmentDetailViewProps) => {
               {assignments.length > 0 && (
                 <Card className="border-zinc-200 dark:border-zinc-800 shadow-sm">
                   <CardHeader className="pb-4">
-                    <CardTitle className="text-lg font-semibold flex items-center gap-2">
-                      <DollarSign className="h-5 w-5 text-zinc-600 dark:text-zinc-400" />
-                      Assignment History
-                      <Badge
-                        variant="outline"
-                        className="ml-2 bg-zinc-100 text-zinc-700 border-zinc-200 dark:bg-zinc-800 dark:text-zinc-300 dark:border-zinc-700"
+                    <div className="flex items-center justify-between">
+                      <CardTitle className="text-lg font-semibold flex items-center gap-2">
+                        <DollarSign className="h-5 w-5 text-zinc-600 dark:text-zinc-400" />
+                        Assignment History
+                        <Badge
+                          variant="outline"
+                          className="ml-2 bg-zinc-100 text-zinc-700 border-zinc-200 dark:bg-zinc-800 dark:text-zinc-300 dark:border-zinc-700"
+                        >
+                          {assignments.length}
+                        </Badge>
+                      </CardTitle>
+                      <Button
+                        variant="default"
+                        size="sm"
+                        onClick={() => confirmPrice(shipmentId)}
+                        disabled={isConfirming}
+                        className="bg-green-600 hover:bg-green-700 text-white"
                       >
-                        {assignments.length}
-                      </Badge>
-                    </CardTitle>
+                        {isConfirming ? (
+                          <Loader2 className="h-4 w-4 mr-2 animate-spin" />
+                        ) : (
+                          <DollarSign className="h-4 w-4 mr-2" />
+                        )}
+                        Confirm Price
+                      </Button>
+                    </div>
                   </CardHeader>
                   <CardContent>
                     <div className="rounded-lg border border-zinc-200 dark:border-zinc-800 overflow-hidden">
