@@ -1,5 +1,5 @@
 import { apiRequest } from "@/lib/api";
-import type { ShipItemListResponse, ShipItemListParams, ShipListResponse, ShipListParams, SuggestedTransporter, SuggestedTransportersResponse, ShipmentDetail, ContainerResponse, ApiContainer, AssignmentRequest, AssignmentResponse } from "./types";
+import type { ShipItemListResponse, ShipItemListParams, ShipListResponse, ShipListParams, SuggestedTransporter, SuggestedTransportersResponse, ShipmentDetail, ContainerResponse, ApiContainer, AssignmentRequest, AssignmentResponse, TransporterQuoteResponse } from "./types";
 import { getMockShipItems } from "./mock-data";
 
 // Set to true to use mock data, false to use real API
@@ -167,7 +167,7 @@ export async function getSuggestedTransporters(shipId: string | number): Promise
  * Get containers for a ship from /container/cs endpoint
  */
 export async function getShipContainers(shipId: string | number): Promise<ApiContainer[]> {
-  const endpoint = `/container/cs?ship_id=${shipId}`;
+  const endpoint = `/container/cs?ship_id=${shipId}&status=price_requested`;
 
   try {
     const response = await apiRequest<ContainerResponse>(endpoint);
@@ -207,3 +207,45 @@ export async function assignTransporter(data: AssignmentRequest): Promise<Assign
     throw error;
   }
 }
+
+/**
+ * Get transporter quotes for a ship from /cs/ship/{id}/price-qoute endpoint
+ */
+export async function getTransporterQuotes(shipId: string | number): Promise<TransporterQuoteResponse> {
+  const endpoint = `/cs/ship/${shipId}/price-qoute`;
+
+  try {
+    return await apiRequest<TransporterQuoteResponse>(endpoint);
+  } catch (error) {
+    console.error("Error fetching transporter quotes:", {
+      endpoint,
+      fullUrl: `${process.env.NEXT_PUBLIC_API_BASE_URL || "http://localhost:8000"}${endpoint}`,
+      error,
+      shipId,
+    });
+    throw error;
+  }
+}
+
+/**
+ * Confirm ship price
+ * POST /cs/ship/{ship_id}/confirm-price
+ */
+export async function confirmShipPrice(shipId: string | number): Promise<{ status: boolean; message: string }> {
+  const endpoint = `/cs/ship/${shipId}/confirm-price`;
+
+  try {
+    return await apiRequest<{ status: boolean; message: string }>(endpoint, {
+      method: "POST",
+    });
+  } catch (error) {
+    console.error("Error confirming ship price:", {
+      endpoint,
+      fullUrl: `${process.env.NEXT_PUBLIC_API_BASE_URL || "http://localhost:8000"}${endpoint}`,
+      error,
+      shipId,
+    });
+    throw error;
+  }
+}
+

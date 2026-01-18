@@ -37,7 +37,7 @@ import type { Ship } from "../../server/types";
 
 export const AssignTransporterView = () => {
   const [searchQuery, setSearchQuery] = useState("");
-  const [statusFilter, setStatusFilter] = useState<string>("all");
+  const [statusFilter, setStatusFilter] = useState<string>("price_requested");
   const [originFilter, setOriginFilter] = useState<string>("all");
   const [destinationFilter, setDestinationFilter] = useState<string>("all");
   const [page, setPage] = useState(1);
