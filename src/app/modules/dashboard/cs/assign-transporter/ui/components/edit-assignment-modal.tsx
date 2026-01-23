@@ -107,7 +107,7 @@ export function EditAssignmentModal({
           <Button variant="outline" onClick={() => onOpenChange(false)}>
             Cancel
           </Button>
-          <Button onClick={handleSave} className="bg-green-600 hover:bg-green-700">
+          <Button onClick={handleSave} className="bg-brand-primary hover:bg-brand-primary/90">
             Save
           </Button>
         </DialogFooter>

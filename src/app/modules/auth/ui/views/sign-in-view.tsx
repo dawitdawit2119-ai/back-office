@@ -56,7 +56,7 @@ export const SignInView = () => {
       role: "admin", // default
     },
   });
-  
+
 
   const handleCaptchaVerified = useCallback((id: string, solution: string) => {
     setCaptchaId(id);
@@ -94,7 +94,7 @@ export const SignInView = () => {
       // Get error message from auth context (already user-friendly)
       const errorMessage = err instanceof Error ? err.message : "An unexpected error occurred";
       const lowerErrorMessage = errorMessage.toLowerCase();
-      
+
       // Use the error message directly if it's already user-friendly
       // Otherwise, map it to a friendly message
 
@@ -207,7 +207,7 @@ export const SignInView = () => {
       setPending(false);
     }
   };
-  
+
 
   return (
     <div className="min-h-screen flex items-center justify-center bg-background px-4 py-8">
@@ -245,7 +245,7 @@ export const SignInView = () => {
                               <Input
                                 placeholder="name@wetruck.com"
                                 {...field}
-                                className="pl-9 h-11 border border-gray-200 focus-visible:border-brand-secondary focus-visible:ring-1 focus-visible:ring-brand-secondary focus-visible:ring-offset-0"
+                                className="pl-9 h-11 border border-gray-200 focus-visible:border-brand-primary focus-visible:ring-1 focus-visible:ring-brand-primary focus-visible:ring-offset-0"
                               />
                             </div>
                           </FormControl>
@@ -264,11 +264,11 @@ export const SignInView = () => {
                               Password
                             </FormLabel>
                             <Link
-  href="/forgot-password"
-  className="text-xs text-amber-600 hover:underline"
->
-  Forgot?
-</Link>
+                              href="/forgot-password"
+                              className="text-xs text-amber-600 hover:underline"
+                            >
+                              Forgot?
+                            </Link>
                           </div>
                           <FormControl>
                             <div className="relative">
@@ -277,7 +277,7 @@ export const SignInView = () => {
                                 type={showPassword ? "text" : "password"}
                                 placeholder="••••••••"
                                 {...field}
-                                className="pl-9 pr-10 h-11 border border-gray-200 focus-visible:border-brand-secondary focus-visible:ring-1 focus-visible:ring-brand-secondary focus-visible:ring-offset-0 transition-all"
+                                className="pl-9 pr-10 h-11 border border-gray-200 focus-visible:border-brand-primary focus-visible:ring-1 focus-visible:ring-brand-primary focus-visible:ring-offset-0 transition-all"
                               />
                               <button
                                 type="button"
@@ -326,47 +326,47 @@ export const SignInView = () => {
                       </div>
                     </Alert>
                   )}
-<FormField
-  control={form.control}
-  name="role"
-  render={({ field }) => (
-    <FormItem>
-      <FormLabel className="text-xs font-semibold uppercase tracking-wider text-gray-500">
-        Login As
-      </FormLabel>
-      <FormControl>
-        <div className="flex gap-4 mt-1">
-          <label className="flex items-center gap-2 cursor-pointer text-sm">
-            <input
-              type="radio"
-              value="admin"
-              checked={field.value === "admin"}
-              onChange={() => field.onChange("admin")}
-              className="accent-brand-primary"
-            />
-            Admin
-          </label>
+                  <FormField
+                    control={form.control}
+                    name="role"
+                    render={({ field }) => (
+                      <FormItem>
+                        <FormLabel className="text-xs font-semibold uppercase tracking-wider text-gray-500">
+                          Login As
+                        </FormLabel>
+                        <FormControl>
+                          <div className="flex gap-4 mt-1">
+                            <label className="flex items-center gap-2 cursor-pointer text-sm">
+                              <input
+                                type="radio"
+                                value="admin"
+                                checked={field.value === "admin"}
+                                onChange={() => field.onChange("admin")}
+                                className="accent-brand-primary"
+                              />
+                              Admin
+                            </label>
 
-          <label className="flex items-center gap-2 cursor-pointer text-sm">
-            <input
-              type="radio"
-              value="cs"
-              checked={field.value === "cs"}
-              onChange={() => field.onChange("cs")}
-              className="accent-brand-primary"
-            />
-            CS
-          </label>
-        </div>
-      </FormControl>
-      <FormMessage className="text-xs" />
-    </FormItem>
-  )}
-/>
+                            <label className="flex items-center gap-2 cursor-pointer text-sm">
+                              <input
+                                type="radio"
+                                value="cs"
+                                checked={field.value === "cs"}
+                                onChange={() => field.onChange("cs")}
+                                className="accent-brand-primary"
+                              />
+                              CS
+                            </label>
+                          </div>
+                        </FormControl>
+                        <FormMessage className="text-xs" />
+                      </FormItem>
+                    )}
+                  />
 
                   <Button
                     type="submit"
-                    className="w-full h-11 bg-brand-primary hover:bg-brand-secondary text-white transition-all shadow-md active:scale-[0.98]"
+                    className="w-full h-11 bg-brand-primary hover:bg-brand-primary/90 text-white transition-all shadow-md active:scale-[0.98]"
                     disabled={
                       pending ||
                       !captchaId ||
@@ -388,7 +388,7 @@ export const SignInView = () => {
             </div>
 
             {/* Right Side: Visual/Brand */}
-            <div className="relative hidden md:flex flex-col items-center justify-center p-12 overflow-hidden bg-brand-secondary">
+            <div className="relative hidden md:flex flex-col items-center justify-center p-12 overflow-hidden bg-brand-primary">
               <div className="relative z-10 flex flex-col items-center justify-center text-center space-y-6 w-full h-full">
                 <div className="bg-white p-8 rounded-3xl shadow-2xl">
                   <Image

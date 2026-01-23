@@ -16,7 +16,7 @@ interface DashboardCardProps {
 
 export function DashboardCard({ stat }: DashboardCardProps) {
   const Icon = stat.icon;
-  
+
   return (
     <Card className="overflow-hidden border border-zinc-200 dark:border-zinc-800 bg-white dark:bg-zinc-900 shadow-sm hover:shadow-md transition-shadow">
       <CardContent className="p-6">
@@ -26,8 +26,8 @@ export function DashboardCard({ stat }: DashboardCardProps) {
           </div>
           <span className={cn(
             "text-xs font-semibold px-2 py-1 rounded-full",
-            stat.changeType === "positive" 
-              ? "bg-zinc-100 text-zinc-900 dark:bg-zinc-800 dark:text-zinc-100" 
+            stat.changeType === "positive"
+              ? "bg-brand-primary/10 text-brand-primary dark:bg-brand-primary/20 dark:text-brand-accent"
               : "bg-red-50 text-red-600 dark:bg-red-900/20 dark:text-red-400"
           )}>
             {stat.change}

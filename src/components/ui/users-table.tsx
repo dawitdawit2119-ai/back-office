@@ -41,8 +41,8 @@ export function UsersTable({ onAddUser }: UsersTableProps) {
                   <td className="py-3">
                     <span className={cn(
                       "text-[9px] uppercase font-bold tracking-tight px-1.5 py-0.5 rounded",
-                      user.status === 'active' 
-                        ? "bg-zinc-900 text-white dark:bg-white dark:text-black" 
+                      user.status === 'active'
+                        ? "bg-brand-primary text-white"
                         : "bg-zinc-100 text-zinc-400 dark:bg-zinc-800 dark:text-zinc-500"
                     )}>
                       {user.status}

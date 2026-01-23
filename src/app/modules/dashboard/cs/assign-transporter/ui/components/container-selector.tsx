@@ -93,9 +93,9 @@ export function ContainerSelector({
               <div
                 key={container.id}
                 className={cn(
-                  "flex items-center gap-3 p-3 hover:bg-zinc-50 dark:hover:bg-zinc-800 cursor-pointer",
+                  "flex items-center gap-3 p-3 hover:bg-brand-primary/5 dark:hover:bg-brand-primary/10 cursor-pointer",
                   selectedContainers.includes(container.id) &&
-                  "bg-zinc-50 dark:bg-zinc-800"
+                  "bg-brand-primary/10 dark:bg-brand-primary/20"
                 )}
                 onClick={() => toggleContainer(container.id)}
               >

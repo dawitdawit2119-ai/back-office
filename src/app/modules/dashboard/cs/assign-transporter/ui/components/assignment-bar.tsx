@@ -203,7 +203,7 @@ export function AssignmentBar({
         <Button
           onClick={handleConfirm}
           disabled={!canConfirm || disabled}
-          className="bg-green-600 hover:bg-green-700 text-white font-semibold px-6 h-9"
+          className="bg-brand-primary hover:bg-brand-primary/90 text-white font-semibold px-6 h-9"
         >
           <CheckCircle2 className="mr-2 h-4 w-4" />
           Confirm Assignment

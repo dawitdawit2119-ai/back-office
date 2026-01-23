@@ -166,7 +166,7 @@ export function DashboardSidebar() {
               alt="WeTruck Logo"
               width={120}
               height={120}
-              className="object-contain"
+              className="object-contain brightness-0 invert"
             />
           </div>
           <p className="text-xs text-sidebar-foreground/70 text-center truncate">
@@ -236,7 +236,7 @@ export function DashboardSidebar() {
             onClick={() => setIsProfileExpanded(!isProfileExpanded)}
             className="flex items-center gap-3 px-2 py-2 rounded-lg hover:bg-sidebar-accent cursor-pointer transition-colors group"
           >
-            <div className="flex items-center justify-center w-9 h-9 rounded-full bg-brand-secondary text-white font-semibold text-sm">
+            <div className="flex items-center justify-center w-9 h-9 rounded-full bg-white text-brand-primary font-bold text-sm shadow-sm">
               {user?.full_name
                 ? user.full_name
                   .split(" ")

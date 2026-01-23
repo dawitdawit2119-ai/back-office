@@ -32,7 +32,7 @@ export function TransporterQuoteCard({ data }: TransporterQuoteCardProps) {
                 <div className="flex flex-col gap-2">
                     <div className="flex items-center justify-between">
                         <div className="flex items-center gap-3">
-                            <div className="h-10 w-10 rounded-lg bg-zinc-100 dark:bg-zinc-800 flex items-center justify-center text-zinc-900 dark:text-zinc-100 font-bold text-base shrink-0">
+                            <div className="h-10 w-10 rounded-lg bg-brand-primary/10 dark:bg-brand-primary/20 flex items-center justify-center text-brand-primary font-bold text-base shrink-0">
                                 {organization.name.charAt(0).toUpperCase()}
                             </div>
                             <div>
@@ -88,7 +88,7 @@ export function TransporterQuoteCard({ data }: TransporterQuoteCardProps) {
                                 {/* Middle Row: Truck & Container */}
                                 <div className="grid grid-cols-2 gap-2">
                                     <div className="flex items-center gap-2">
-                                        <div className="p-1.5 rounded bg-zinc-100 dark:bg-zinc-800 text-zinc-500 shrink-0">
+                                        <div className="p-1.5 rounded bg-brand-primary/10 dark:bg-brand-primary/20 text-brand-primary shrink-0">
                                             <Truck className="h-3.5 w-3.5" />
                                         </div>
                                         <div className="flex flex-col">
@@ -99,7 +99,7 @@ export function TransporterQuoteCard({ data }: TransporterQuoteCardProps) {
                                         </div>
                                     </div>
                                     <div className="flex items-center gap-2">
-                                        <div className="p-1.5 rounded bg-zinc-100 dark:bg-zinc-800 text-zinc-500 shrink-0">
+                                        <div className="p-1.5 rounded bg-brand-primary/10 dark:bg-brand-primary/20 text-brand-primary shrink-0">
                                             <Box className="h-3.5 w-3.5" />
                                         </div>
                                         <div className="flex flex-col">

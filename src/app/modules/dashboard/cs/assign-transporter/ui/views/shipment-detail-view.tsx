@@ -333,7 +333,7 @@ export const ShipmentDetailView = ({ shipmentId }: ShipmentDetailViewProps) => {
                 <BreadcrumbLink asChild>
                   <Link
                     href="/dashboard/cs/assign-transporter"
-                    className="text-zinc-600 hover:text-zinc-900 dark:text-zinc-400 dark:hover:text-zinc-100"
+                    className="text-zinc-600 hover:text-brand-primary dark:text-zinc-400 dark:hover:text-brand-accent"
                   >
                     Transporter Assignment
                   </Link>
@@ -350,8 +350,8 @@ export const ShipmentDetailView = ({ shipmentId }: ShipmentDetailViewProps) => {
           <div className="flex items-start justify-between">
             <div>
               <div className="flex items-center gap-3 mb-2">
-                <div className="p-2 rounded-lg bg-primary/10 dark:bg-primary/20">
-                  <Ship className="h-5 w-5 text-primary" />
+                <div className="p-2 rounded-lg bg-brand-primary/10 dark:bg-brand-primary/20">
+                  <Ship className="h-5 w-5 text-brand-primary" />
                 </div>
                 <div>
                   <h1 className="text-3xl font-bold tracking-tight text-zinc-900 dark:text-zinc-50">
@@ -559,7 +559,7 @@ export const ShipmentDetailView = ({ shipmentId }: ShipmentDetailViewProps) => {
                     Ship Containers
                     <Badge
                       variant="outline"
-                      className="ml-2 bg-blue-50 text-blue-700 border-blue-200 dark:bg-blue-900/20 dark:text-blue-400 dark:border-blue-800"
+                      className="ml-2 bg-brand-primary/10 text-brand-primary border-brand-primary/20 dark:bg-brand-primary/20 dark:text-brand-primary dark:border-brand-primary/30"
                     >
                       {availableContainers.length} Available
                     </Badge>
@@ -616,7 +616,7 @@ export const ShipmentDetailView = ({ shipmentId }: ShipmentDetailViewProps) => {
                               <TableCell>
                                 <Badge
                                   variant="outline"
-                                  className="bg-green-50 text-green-700 border-green-200 dark:bg-green-900/20 dark:text-green-400 dark:border-green-800"
+                                  className="bg-brand-primary/10 text-brand-primary border-brand-primary/20 dark:bg-brand-primary/20 dark:text-brand-primary dark:border-brand-primary/30"
                                 >
                                   Available
                                 </Badge>
@@ -650,7 +650,7 @@ export const ShipmentDetailView = ({ shipmentId }: ShipmentDetailViewProps) => {
                         size="sm"
                         onClick={() => confirmPrice(shipmentId)}
                         disabled={isConfirming}
-                        className="bg-green-600 hover:bg-green-700 text-white"
+                        className="bg-brand-primary hover:bg-brand-primary/90 text-white"
                       >
                         {isConfirming ? (
                           <Loader2 className="h-4 w-4 mr-2 animate-spin" />

@@ -29,7 +29,7 @@ export function DashboardHeader({
               <Input
                 type="search"
                 placeholder="Search..."
-                className="pl-9 w-64 h-9 bg-background"
+                className="pl-9 w-64 h-9 bg-background focus-visible:ring-brand-primary"
               />
             </div>
           )}

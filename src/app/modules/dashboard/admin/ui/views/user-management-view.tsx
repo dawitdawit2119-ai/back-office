@@ -55,7 +55,7 @@ const createUserSchema = z.object({
   name: z.string().min(2, "Name must be at least 2 characters"),
   email: z.string().email("Please enter a valid email address"),
   phone: z.string().min(10, "Please enter a valid phone number"),
-  role: z.enum(["shipper", "transporter", "cs_team"]),
+  role: z.enum(["shipper", "transporter", "cs"]),
   employeeId: z.string().optional(),
 });
 
@@ -95,7 +95,7 @@ const mockUsers: User[] = [
     name: "Dani Belay",
     email: "dani@wetruck.com",
     phone: "+251911234570",
-    role: "cs_team",
+    role: "cs",
     employeeId: "EMP002",
     createdAt: "2024-01-12T07:00:00Z",
     updatedAt: "2024-01-12T07:00:00Z",
@@ -104,15 +104,15 @@ const mockUsers: User[] = [
 
 const roleLabels: Record<UserRole, string> = {
   admin: "Admin",
-  cs_team: "CS Team",
+  cs: "CS Team",
   shipper: "Shipper",
   transporter: "Transporter",
 };
 
 const roleColors: Record<UserRole, string> = {
   admin: "bg-purple-500",
-  cs_team: "bg-blue-500",
-  shipper: "bg-green-500",
+  cs: "bg-blue-500",
+  shipper: "bg-brand-primary",
   transporter: "bg-orange-500",
 };
 
@@ -148,10 +148,10 @@ export const UserManagementView = () => {
     try {
       // TODO: Replace with actual API call
       // const newUser = await api.createUser(data);
-      
+
       // Mock: Generate temporary password
       const tempPassword = `Temp${Math.random().toString(36).slice(-8)}`;
-      
+
       // Mock: Create user
       const newUser: User = {
         id: Date.now().toString(),
@@ -165,16 +165,16 @@ export const UserManagementView = () => {
       };
 
       setUsers([...users, newUser]);
-      
+
       // TODO: Send credentials via email/SMS
       console.log("Sending credentials:", {
         email: data.email,
         password: tempPassword,
       });
-      
+
       // Show success message
       alert(`User created successfully! Credentials sent to ${data.email}`);
-      
+
       form.reset();
       setIsCreateDialogOpen(false);
     } catch (error) {
@@ -214,7 +214,7 @@ export const UserManagementView = () => {
           </div>
           <Dialog open={isCreateDialogOpen} onOpenChange={setIsCreateDialogOpen}>
             <DialogTrigger asChild>
-              <Button className="bg-brand-primary hover:bg-brand-secondary">
+              <Button className="bg-brand-primary hover:bg-brand-primary/90">
                 <Plus className="mr-2 h-4 w-4" />
                 Create User
               </Button>
@@ -285,7 +285,7 @@ export const UserManagementView = () => {
                           <SelectContent>
                             <SelectItem value="shipper">Shipper</SelectItem>
                             <SelectItem value="transporter">Transporter</SelectItem>
-                            <SelectItem value="cs_team">CS Team</SelectItem>
+                            <SelectItem value="cs">CS Team</SelectItem>
                           </SelectContent>
                         </Select>
                         <FormMessage />
@@ -313,7 +313,7 @@ export const UserManagementView = () => {
                     >
                       Cancel
                     </Button>
-                    <Button type="submit" disabled={isLoading}>
+                    <Button type="submit" disabled={isLoading} className="bg-brand-primary hover:bg-brand-primary/90">
                       {isLoading ? (
                         <>
                           <RefreshCw className="mr-2 h-4 w-4 animate-spin" />
@@ -504,4 +504,3 @@ export const UserManagementView = () => {
     </ProtectedRoute>
   );
 };
-
