@@ -27,7 +27,7 @@ export function TransporterQuoteCard({ data }: TransporterQuoteCardProps) {
     }
 
     return (
-        <Card className="w-full mb-4 shadow-sm border-zinc-200 dark:border-zinc-800 bg-white dark:bg-zinc-950 overflow-hidden">
+        <Card className="w-full mb-4 shadow-sm border-zinc-200 dark:border-zinc-800 bg-card overflow-hidden">
             <CardHeader className="pb-3 bg-zinc-50/50 dark:bg-zinc-900/50 pt-4 border-b border-zinc-100 dark:border-zinc-800">
                 <div className="flex flex-col gap-2">
                     <div className="flex items-center justify-between">

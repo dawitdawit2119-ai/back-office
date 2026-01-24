@@ -166,7 +166,7 @@ export function DashboardSidebar() {
               alt="WeTruck Logo"
               width={120}
               height={120}
-              className="object-contain brightness-0 invert"
+              className="object-contain"
             />
           </div>
           <p className="text-xs text-sidebar-foreground/70 text-center truncate">

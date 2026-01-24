@@ -155,8 +155,8 @@ export function AssignmentBar({
     parseFloat(price) > 0;
 
   return (
-    <div className="bg-zinc-50 dark:bg-zinc-900 rounded-lg p-5 flex flex-wrap gap-4 items-start border border-zinc-200 dark:border-zinc-800">
-      <div className="flex-1 min-w-[200px]">
+    <div className="bg-zinc-50 dark:bg-zinc-900 rounded-lg p-4 md:p-5 flex flex-col sm:flex-row flex-wrap gap-4 items-stretch sm:items-end border border-zinc-200 dark:border-zinc-800">
+      <div className="flex-1 min-w-[180px]">
         <Label className="text-sm font-semibold mb-1 block">
           Containers
         </Label>
@@ -169,7 +169,7 @@ export function AssignmentBar({
         />
       </div>
 
-      <div className="flex-1 min-w-[200px]">
+      <div className="flex-1 min-w-[180px]">
         <Label className="text-sm font-semibold mb-1 block">
           Transporter
         </Label>
@@ -181,7 +181,7 @@ export function AssignmentBar({
         />
       </div>
 
-      <div className="min-w-[140px]">
+      <div className="w-full sm:w-[140px]">
         <Label htmlFor="price-input" className="text-sm font-semibold mb-1 block">
           Price ($)
         </Label>
@@ -193,17 +193,18 @@ export function AssignmentBar({
           value={price}
           onChange={(e) => setPrice(e.target.value)}
           disabled={disabled}
+          className="h-9"
         />
         {autoPriceInfo && (
-          <p className="text-xs text-zinc-500 mt-1">{autoPriceInfo}</p>
+          <p className="text-[10px] text-zinc-500 mt-1">{autoPriceInfo}</p>
         )}
       </div>
 
-      <div className="flex items-end">
+      <div className="flex items-end mt-2 sm:mt-0">
         <Button
           onClick={handleConfirm}
           disabled={!canConfirm || disabled}
-          className="bg-brand-primary hover:bg-brand-primary/90 text-white font-semibold px-6 h-9"
+          className="w-full sm:w-auto bg-brand-primary hover:bg-brand-primary/90 text-white font-semibold px-6 h-9"
         >
           <CheckCircle2 className="mr-2 h-4 w-4" />
           Confirm Assignment

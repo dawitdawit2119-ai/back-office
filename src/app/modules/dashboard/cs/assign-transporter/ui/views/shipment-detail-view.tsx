@@ -60,6 +60,7 @@ import { useConfirmPrice } from "../../server/hooks/use-confirm-price";
 import { toast } from "sonner";
 import { TransporterQuoteCard } from "../components/transporter-quote-card";
 import { useTransporterQuotes } from "../../server/hooks/use-transporter-quotes";
+import { SidebarTrigger } from "@/components/ui/sidebar";
 
 interface Assignment {
   date: Date;
@@ -314,39 +315,42 @@ export const ShipmentDetailView = ({ shipmentId }: ShipmentDetailViewProps) => {
       <div className="flex flex-1 flex-col gap-6 p-4 md:p-6 lg:p-8 pt-8 md:pt-10 lg:pt-12">
         {/* Header with Breadcrumb */}
         <div className="space-y-4">
-          <Breadcrumb>
-            <BreadcrumbList>
-              <BreadcrumbItem>
-                <BreadcrumbLink asChild>
-                  <Link
-                    href="/dashboard/cs"
-                    className="text-zinc-600 hover:text-zinc-900 dark:text-zinc-400 dark:hover:text-zinc-100"
-                  >
-                    Dashboard
-                  </Link>
-                </BreadcrumbLink>
-              </BreadcrumbItem>
-              <BreadcrumbSeparator>
-                <ChevronRight className="h-4 w-4" />
-              </BreadcrumbSeparator>
-              <BreadcrumbItem>
-                <BreadcrumbLink asChild>
-                  <Link
-                    href="/dashboard/cs/assign-transporter"
-                    className="text-zinc-600 hover:text-brand-primary dark:text-zinc-400 dark:hover:text-brand-accent"
-                  >
-                    Transporter Assignment
-                  </Link>
-                </BreadcrumbLink>
-              </BreadcrumbItem>
-              <BreadcrumbSeparator>
-                <ChevronRight className="h-4 w-4" />
-              </BreadcrumbSeparator>
-              <BreadcrumbItem>
-                <BreadcrumbPage>Shipment Details</BreadcrumbPage>
-              </BreadcrumbItem>
-            </BreadcrumbList>
-          </Breadcrumb>
+          <div className="flex items-center gap-3">
+            <SidebarTrigger className="-ml-1" />
+            <Breadcrumb>
+              <BreadcrumbList>
+                <BreadcrumbItem>
+                  <BreadcrumbLink asChild>
+                    <Link
+                      href="/dashboard/cs"
+                      className="text-zinc-600 hover:text-zinc-900 dark:text-zinc-400 dark:hover:text-zinc-100"
+                    >
+                      Dashboard
+                    </Link>
+                  </BreadcrumbLink>
+                </BreadcrumbItem>
+                <BreadcrumbSeparator>
+                  <ChevronRight className="h-4 w-4" />
+                </BreadcrumbSeparator>
+                <BreadcrumbItem>
+                  <BreadcrumbLink asChild>
+                    <Link
+                      href="/dashboard/cs/assign-transporter"
+                      className="text-zinc-600 hover:text-brand-primary dark:text-zinc-400 dark:hover:text-brand-accent"
+                    >
+                      Transporter Assignment
+                    </Link>
+                  </BreadcrumbLink>
+                </BreadcrumbItem>
+                <BreadcrumbSeparator>
+                  <ChevronRight className="h-4 w-4" />
+                </BreadcrumbSeparator>
+                <BreadcrumbItem>
+                  <BreadcrumbPage>Shipment Details</BreadcrumbPage>
+                </BreadcrumbItem>
+              </BreadcrumbList>
+            </Breadcrumb>
+          </div>
           <div className="flex items-start justify-between">
             <div>
               <div className="flex items-center gap-3 mb-2">
@@ -577,55 +581,83 @@ export const ShipmentDetailView = ({ shipmentId }: ShipmentDetailViewProps) => {
                       </p>
                     </div>
                   ) : (
-                    <div className="rounded-lg border border-zinc-200 dark:border-zinc-800 overflow-hidden">
-                      <Table>
-                        <TableHeader>
-                          <TableRow className="bg-zinc-50/50 dark:bg-zinc-900/50">
-                            <TableHead className="font-semibold text-zinc-400 uppercase text-[10px] tracking-widest">
-                              Container ID
-                            </TableHead>
-                            <TableHead className="font-semibold text-zinc-400 uppercase text-[10px] tracking-widest">
-                              Type
-                            </TableHead>
-                            <TableHead className="font-semibold text-zinc-400 uppercase text-[10px] tracking-widest">
-                              Weight (tons)
-                            </TableHead>
-                            <TableHead className="font-semibold text-zinc-400 uppercase text-[10px] tracking-widest">
-                              Contents
-                            </TableHead>
-                            <TableHead className="font-semibold text-zinc-400 uppercase text-[10px] tracking-widest">
-                              Status
-                            </TableHead>
-                          </TableRow>
-                        </TableHeader>
-                        <TableBody>
-                          {availableContainers.map((container) => (
-                            <TableRow key={container.id}>
-                              <TableCell className="font-medium font-mono text-zinc-900 dark:text-zinc-100">
-                                {container.id}
-                              </TableCell>
-                              <TableCell className="text-zinc-600 dark:text-zinc-400">
-                                {container.type}
-                              </TableCell>
-                              <TableCell className="text-zinc-600 dark:text-zinc-400">
-                                {container.weight} tons
-                              </TableCell>
-                              <TableCell className="text-zinc-600 dark:text-zinc-400">
-                                {container.contents}
-                              </TableCell>
-                              <TableCell>
-                                <Badge
-                                  variant="outline"
-                                  className="bg-brand-primary/10 text-brand-primary border-brand-primary/20 dark:bg-brand-primary/20 dark:text-brand-primary dark:border-brand-primary/30"
-                                >
-                                  Available
-                                </Badge>
-                              </TableCell>
+                    <>
+                      {/* Mobile Containers Grid */}
+                      <div className="grid grid-cols-1 gap-3 md:hidden">
+                        {availableContainers.map((container) => (
+                          <div key={container.id} className="p-4 border rounded-lg bg-zinc-50 dark:bg-zinc-900/50">
+                            <div className="flex justify-between items-start mb-2">
+                              <div>
+                                <p className="text-xs font-mono font-bold text-zinc-900 dark:text-zinc-100">{container.id}</p>
+                                <p className="text-[10px] text-zinc-500">{container.type}</p>
+                              </div>
+                              <Badge variant="outline" className="bg-brand-primary/10 text-brand-primary border-brand-primary/20">Available</Badge>
+                            </div>
+                            <div className="grid grid-cols-2 gap-2 mt-2">
+                              <div>
+                                <p className="text-[8px] uppercase tracking-wider text-zinc-400 font-bold">Weight</p>
+                                <p className="text-xs">{container.weight} tons</p>
+                              </div>
+                              <div>
+                                <p className="text-[8px] uppercase tracking-wider text-zinc-400 font-bold">Contents</p>
+                                <p className="text-xs truncate">{container.contents}</p>
+                              </div>
+                            </div>
+                          </div>
+                        ))}
+                      </div>
+
+                      {/* Desktop Containers Table */}
+                      <div className="hidden md:block rounded-lg border border-zinc-200 dark:border-zinc-800 overflow-hidden">
+                        <Table>
+                          <TableHeader>
+                            <TableRow className="bg-zinc-50/50 dark:bg-zinc-900/50">
+                              <TableHead className="font-semibold text-zinc-400 uppercase text-[10px] tracking-widest">
+                                Container ID
+                              </TableHead>
+                              <TableHead className="font-semibold text-zinc-400 uppercase text-[10px] tracking-widest">
+                                Type
+                              </TableHead>
+                              <TableHead className="font-semibold text-zinc-400 uppercase text-[10px] tracking-widest">
+                                Weight (tons)
+                              </TableHead>
+                              <TableHead className="font-semibold text-zinc-400 uppercase text-[10px] tracking-widest">
+                                Contents
+                              </TableHead>
+                              <TableHead className="font-semibold text-zinc-400 uppercase text-[10px] tracking-widest">
+                                Status
+                              </TableHead>
                             </TableRow>
-                          ))}
-                        </TableBody>
-                      </Table>
-                    </div>
+                          </TableHeader>
+                          <TableBody>
+                            {availableContainers.map((container) => (
+                              <TableRow key={container.id}>
+                                <TableCell className="font-medium font-mono text-zinc-900 dark:text-zinc-100">
+                                  {container.id}
+                                </TableCell>
+                                <TableCell className="text-zinc-600 dark:text-zinc-400">
+                                  {container.type}
+                                </TableCell>
+                                <TableCell className="text-zinc-600 dark:text-zinc-400">
+                                  {container.weight} tons
+                                </TableCell>
+                                <TableCell className="text-zinc-600 dark:text-zinc-400">
+                                  {container.contents}
+                                </TableCell>
+                                <TableCell>
+                                  <Badge
+                                    variant="outline"
+                                    className="bg-brand-primary/10 text-brand-primary border-brand-primary/20 dark:bg-brand-primary/20 dark:text-brand-primary dark:border-brand-primary/30"
+                                  >
+                                    Available
+                                  </Badge>
+                                </TableCell>
+                              </TableRow>
+                            ))}
+                          </TableBody>
+                        </Table>
+                      </div>
+                    </>
                   )}
                 </CardContent>
               </Card>
@@ -662,7 +694,66 @@ export const ShipmentDetailView = ({ shipmentId }: ShipmentDetailViewProps) => {
                     </div>
                   </CardHeader>
                   <CardContent>
-                    <div className="rounded-lg border border-zinc-200 dark:border-zinc-800 overflow-hidden">
+                    {/* Mobile Assignment History Cards */}
+                    <div className="grid grid-cols-1 gap-4 md:hidden">
+                      {assignments.map((assignment, index) => (
+                        <div key={index} className="p-4 border rounded-lg bg-zinc-50 dark:bg-zinc-900/50">
+                          <div className="flex justify-between items-start mb-3">
+                            <div className="flex items-center gap-2 text-zinc-600 dark:text-zinc-400">
+                              <Calendar className="h-3.5 w-3.5" />
+                              <span className="text-xs">
+                                {assignment.date.toLocaleDateString()}
+                              </span>
+                            </div>
+                            <div className="flex items-center gap-1 font-bold text-zinc-900 dark:text-zinc-100">
+                              <DollarSign className="h-3.5 w-3.5" />
+                              {assignment.price.toLocaleString()}
+                            </div>
+                          </div>
+                          <div className="mb-3">
+                            <p className="text-[10px] uppercase tracking-widest text-zinc-400 font-bold mb-1">Transporter</p>
+                            <p className="text-sm font-medium">{assignment.transporter}</p>
+                          </div>
+                          <div className="mb-4">
+                            <p className="text-[10px] uppercase tracking-widest text-zinc-400 font-bold mb-1">Containers</p>
+                            <div className="flex flex-wrap gap-1">
+                              {assignment.containers.map((c) => (
+                                <Badge
+                                  key={c.id}
+                                  variant="outline"
+                                  className="font-mono text-[10px] px-1 h-5"
+                                >
+                                  {c.id}
+                                </Badge>
+                              ))}
+                            </div>
+                          </div>
+                          <div className="flex gap-2 pt-2 border-t">
+                            <Button
+                              variant="outline"
+                              size="sm"
+                              onClick={() => handleEdit(index)}
+                              className="flex-1 h-8"
+                            >
+                              <Edit className="h-3.5 w-3.5 mr-1.5" />
+                              Edit
+                            </Button>
+                            <Button
+                              variant="outline"
+                              size="sm"
+                              onClick={() => handleRemoveClick(index)}
+                              className="flex-1 h-8 text-red-600"
+                            >
+                              <Trash2 className="h-3.5 w-3.5 mr-1.5" />
+                              Remove
+                            </Button>
+                          </div>
+                        </div>
+                      ))}
+                    </div>
+
+                    {/* Desktop Assignment History Table */}
+                    <div className="hidden md:block rounded-lg border border-zinc-200 dark:border-zinc-800 overflow-hidden">
                       <Table>
                         <TableHeader>
                           <TableRow className="bg-zinc-50/50 dark:bg-zinc-900/50">

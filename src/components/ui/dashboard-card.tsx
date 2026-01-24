@@ -18,7 +18,7 @@ export function DashboardCard({ stat }: DashboardCardProps) {
   const Icon = stat.icon;
 
   return (
-    <Card className="overflow-hidden border border-zinc-200 dark:border-zinc-800 bg-white dark:bg-zinc-900 shadow-sm hover:shadow-md transition-shadow">
+    <Card className="overflow-hidden border border-zinc-200 dark:border-zinc-800 bg-card shadow-sm hover:shadow-md transition-shadow">
       <CardContent className="p-6">
         <div className="flex items-center justify-between">
           <div className={cn("p-2 rounded-lg", stat.bgColor)}>

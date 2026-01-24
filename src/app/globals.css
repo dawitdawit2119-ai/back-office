@@ -51,11 +51,11 @@
 
 :root {
   --radius: 0.625rem;
-  --background: oklch(0.99 0.005 145);
-  /* Extremely subtle green background */
+  --background: oklch(0.98 0.01 145);
+  /* Slight green background */
   --foreground: oklch(0.145 0 0);
-  --card: oklch(0.98 0.01 145);
-  /* Subtle green card tint */
+  --card: oklch(0.97 0.02 145);
+  /* More noticeably green card tint */
   --card-foreground: oklch(0.145 0 0);
   --popover: oklch(1 0 0);
   --popover-foreground: oklch(0.145 0 0);
@@ -92,20 +92,21 @@
   /* Minty Green */
 
   /* Sidebar - WeTruck Branded */
-  --sidebar: oklch(0.66 0.16 145);
-  /* Lush Green background */
-  --sidebar-foreground: oklch(1 0 0);
-  /* Pure White text */
-  --sidebar-primary: oklch(1 0 0);
-  /* Pure White primary items */
-  --sidebar-primary-foreground: oklch(0.66 0.16 145);
-  /* Green text on white background */
-  --sidebar-accent: oklch(0.6 0.12 145);
-  /* Darker shade for hover */
-  --sidebar-accent-foreground: oklch(1 0 0);
-  /* Pure White text on hover */
-  --sidebar-border: oklch(1 0 0 / 20%);
-  --sidebar-ring: oklch(1 0 0);
+  --sidebar: oklch(0.97 0.005 145);
+  /* Very light off-white */
+  --sidebar-foreground: oklch(0.21 0.02 253);
+  /* Dark gray #1F2937 */
+  --sidebar-primary: oklch(0.61 0.16 145);
+  /* Brand primary #4BA94D */
+  --sidebar-primary-foreground: oklch(1 0 0);
+  /* White text on green background */
+  --sidebar-accent: oklch(0.93 0.01 145);
+  /* Slightly darker for hover */
+  --sidebar-accent-foreground: oklch(0.21 0.02 253);
+  /* Dark text on hover */
+  --sidebar-border: oklch(0.90 0.01 145);
+  /* Light gray-green border */
+  --sidebar-ring: oklch(0.61 0.16 145);
 }
 
 .dark {
@@ -138,11 +139,15 @@
 
 @layer base {
   * {
-    @apply border-border outline-ring/50;
+    @apply border-border outline-ring/50 transition-colors duration-200;
   }
 
   body {
-    @apply bg-background text-foreground;
+    @apply bg-background text-foreground antialiased;
+  }
+
+  ::selection {
+    @apply bg-brand-primary/30 text-foreground;
   }
 }
 

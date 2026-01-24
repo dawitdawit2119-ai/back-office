@@ -34,6 +34,7 @@ import {
 import Link from "next/link";
 import { useShips } from "../../server/hooks/use-ships";
 import type { Ship } from "../../server/types";
+import { SidebarTrigger } from "@/components/ui/sidebar";
 
 export const AssignTransporterView = () => {
   const [searchQuery, setSearchQuery] = useState("");
@@ -101,13 +102,16 @@ export const AssignTransporterView = () => {
     <ProtectedRoute allowedRoles={["cs"]}>
       <div className="flex flex-1 flex-col gap-4 p-4 md:p-6">
         <div className="flex flex-col gap-4 md:flex-row md:items-center md:justify-between">
-          <div>
-            <h1 className="text-2xl font-bold tracking-tight text-zinc-900 dark:text-zinc-50">
-              Transporter Assignment
-            </h1>
-            <p className="text-sm text-zinc-500 dark:text-zinc-400">
-              Review ships and assign transporters for price confirmation
-            </p>
+          <div className="flex items-center gap-3">
+            <SidebarTrigger className="-ml-1" />
+            <div>
+              <h1 className="text-2xl font-bold tracking-tight text-zinc-900 dark:text-zinc-50">
+                Transporter Assignment
+              </h1>
+              <p className="text-sm text-zinc-500 dark:text-zinc-400">
+                Review ships and assign transporters for price confirmation
+              </p>
+            </div>
           </div>
         </div>
 
@@ -221,8 +225,87 @@ export const AssignTransporterView = () => {
           </Card>
         ) : (
           <>
-            {/* Shipments Table with Pagination */}
-            <div className="rounded-lg border border-zinc-200 dark:border-zinc-800 bg-white dark:bg-zinc-900 overflow-hidden">
+            {/* Mobile Cards View */}
+            <div className="grid grid-cols-1 gap-4 md:hidden">
+              {paginatedShips.map((ship: Ship) => (
+                <Card key={ship.id} className="overflow-hidden">
+                  <CardHeader className="p-4 bg-zinc-50 dark:bg-zinc-900 border-b">
+                    <div className="flex items-center justify-between">
+                      <span className="font-bold text-zinc-900 dark:text-zinc-100">
+                        {ship.id}
+                      </span>
+                      <Badge
+                        variant="outline"
+                        className={
+                          ship.status === "price_requested"
+                            ? "bg-yellow-50 text-yellow-700 border-yellow-200 dark:bg-yellow-900/20 dark:text-yellow-400 dark:border-yellow-800"
+                            : ship.status === "priced"
+                              ? "bg-blue-50 text-blue-700 border-blue-200 dark:bg-blue-900/20 dark:text-blue-400 dark:border-blue-800"
+                              : ship.status === "assigned"
+                                ? "bg-green-50 text-green-700 border-green-200 dark:bg-green-900/20 dark:text-green-400 dark:border-green-800"
+                                : "bg-gray-50 text-gray-700 border-gray-200 dark:bg-gray-900/20 dark:text-gray-400 dark:border-gray-800"
+                        }
+                      >
+                        {ship.status === "price_requested" && "Price Requested"}
+                        {ship.status === "priced" && "Priced"}
+                        {ship.status === "assigned" && "Assigned"}
+                        {ship.status === "in_transit" && "In Transit"}
+                        {!["price_requested", "priced", "assigned", "in_transit"].includes(ship.status) &&
+                          ship.status.replace(/_/g, " ").replace(/\b\w/g, l => l.toUpperCase())}
+                      </Badge>
+                    </div>
+                  </CardHeader>
+                  <CardContent className="p-4 space-y-4">
+                    <div className="grid grid-cols-2 gap-4">
+                      <div>
+                        <p className="text-[10px] uppercase tracking-widest text-zinc-400 font-semibold mb-1">Origin</p>
+                        <p className="text-sm font-medium">{ship.origin}</p>
+                      </div>
+                      <div>
+                        <p className="text-[10px] uppercase tracking-widest text-zinc-400 font-semibold mb-1">Destination</p>
+                        <p className="text-sm font-medium">{ship.destination}</p>
+                      </div>
+                    </div>
+                    <div className="grid grid-cols-2 gap-4">
+                      <div>
+                        <p className="text-[10px] uppercase tracking-widest text-zinc-400 font-semibold mb-1">Departure</p>
+                        <div className="flex items-center gap-1.5 text-zinc-600 dark:text-zinc-400">
+                          <Calendar className="h-3 w-3" />
+                          <span className="text-xs">
+                            {(ship.departure_date || ship.pickup_date) ? new Date(
+                              ship.departure_date || ship.pickup_date || ""
+                            ).toLocaleDateString() : "N/A"}
+                          </span>
+                        </div>
+                      </div>
+                      <div>
+                        <p className="text-[10px] uppercase tracking-widest text-zinc-400 font-semibold mb-1">Arrival</p>
+                        <div className="flex items-center gap-1.5 text-zinc-600 dark:text-zinc-400">
+                          <Calendar className="h-3 w-3" />
+                          <span className="text-xs">
+                            {(ship.arrival_date || ship.delivery_date) ? new Date(
+                              ship.arrival_date || ship.delivery_date || ""
+                            ).toLocaleDateString() : "N/A"}
+                          </span>
+                        </div>
+                      </div>
+                    </div>
+                    <Link
+                      href={`/dashboard/cs/assign-transporter/${ship.id}`}
+                      className="block pt-2"
+                    >
+                      <Button className="w-full" size="sm">
+                        Review & Assign
+                        <ArrowRight className="ml-2 h-3 w-3" />
+                      </Button>
+                    </Link>
+                  </CardContent>
+                </Card>
+              ))}
+            </div>
+
+            {/* Desktop Shipments Table */}
+            <div className="hidden md:block rounded-lg border border-zinc-200 dark:border-zinc-800 bg-white dark:bg-zinc-900 overflow-hidden">
               <div className="max-h-[600px] overflow-y-auto">
                 <Table>
                   <TableHeader className="sticky top-0 bg-white dark:bg-zinc-900 z-10">

@@ -47,6 +47,7 @@ import {
   UserX,
   RefreshCw,
 } from "lucide-react";
+import { SidebarTrigger } from "@/components/ui/sidebar";
 import { User, UserRole } from "@/types";
 import { api } from "@/lib/api";
 import { cn } from "@/lib/utils";
@@ -204,13 +205,16 @@ export const UserManagementView = () => {
     <ProtectedRoute allowedRoles={["admin"]}>
       <div className="flex flex-1 flex-col gap-4 p-4 md:p-6">
         <div className="flex flex-col gap-4 md:flex-row md:items-center md:justify-between">
-          <div>
-            <h1 className="text-2xl font-bold tracking-tight text-zinc-900 dark:text-zinc-50">
-              User Management
-            </h1>
-            <p className="text-sm text-zinc-500 dark:text-zinc-400">
-              Create and manage user accounts for Shippers, Transporters, and CS Team
-            </p>
+          <div className="flex items-center gap-3">
+            <SidebarTrigger className="-ml-1" />
+            <div>
+              <h1 className="text-2xl font-bold tracking-tight text-zinc-900 dark:text-zinc-50">
+                User Management
+              </h1>
+              <p className="text-sm text-zinc-500 dark:text-zinc-400">
+                Create and manage user accounts for Shippers, Transporters, and CS Team
+              </p>
+            </div>
           </div>
           <Dialog open={isCreateDialogOpen} onOpenChange={setIsCreateDialogOpen}>
             <DialogTrigger asChild>
@@ -367,7 +371,83 @@ export const UserManagementView = () => {
             <CardTitle>Users ({filteredUsers.length})</CardTitle>
           </CardHeader>
           <CardContent>
-            <div className="overflow-x-auto">
+            {/* Mobile Users View */}
+            <div className="grid grid-cols-1 gap-4 md:hidden">
+              {filteredUsers.length === 0 ? (
+                <div className="py-8 text-center text-zinc-500">No users found</div>
+              ) : (
+                filteredUsers.map((user) => (
+                  <div key={user.id} className="p-4 border rounded-lg space-y-3 bg-zinc-50 dark:bg-zinc-900/50">
+                    <div className="flex justify-between items-start">
+                      <div>
+                        <p className="font-bold text-zinc-900 dark:text-zinc-100">{user.name}</p>
+                        {user.employeeId && <p className="text-[10px] text-zinc-500">{user.employeeId}</p>}
+                      </div>
+                      <Badge
+                        variant={user.status === "active" || !user.status ? "success" : "destructive"}
+                        className="text-[10px] px-1.5 h-5"
+                      >
+                        {user.status === "active" || !user.status ? "Active" : "Suspended"}
+                      </Badge>
+                    </div>
+
+                    <div className="space-y-1">
+                      <div className="flex items-center gap-2 text-zinc-600 dark:text-zinc-400">
+                        <Mail className="h-3 w-3" />
+                        <span className="text-xs">{user.email}</span>
+                      </div>
+                      {user.phone && (
+                        <div className="flex items-center gap-2 text-zinc-600 dark:text-zinc-400">
+                          <Phone className="h-3 w-3" />
+                          <span className="text-xs">{user.phone}</span>
+                        </div>
+                      )}
+                    </div>
+
+                    <div className="flex justify-between items-center pt-2 border-t mt-2">
+                      <Badge
+                        variant="outline"
+                        className={cn("text-[10px] border-0 text-white px-2", roleColors[user.role])}
+                      >
+                        {roleLabels[user.role]}
+                      </Badge>
+                      <div className="flex items-center gap-1">
+                        <Button
+                          variant="ghost"
+                          size="sm"
+                          onClick={() => handleSendCredentials(user)}
+                          className="h-8 w-8 p-0"
+                        >
+                          <Send className="h-4 w-4" />
+                        </Button>
+                        {user.status === "active" || !user.status ? (
+                          <Button
+                            variant="ghost"
+                            size="sm"
+                            onClick={() => handleSuspendUser(user.id)}
+                            className="h-8 w-8 p-0"
+                          >
+                            <UserX className="h-4 w-4 text-red-500" />
+                          </Button>
+                        ) : (
+                          <Button
+                            variant="ghost"
+                            size="sm"
+                            onClick={() => handleActivateUser(user.id)}
+                            className="h-8 w-8 p-0"
+                          >
+                            <UserCheck className="h-4 w-4 text-green-500" />
+                          </Button>
+                        )}
+                      </div>
+                    </div>
+                  </div>
+                ))
+              )}
+            </div>
+
+            {/* Desktop Users Table */}
+            <div className="hidden md:block overflow-x-auto">
               <table className="w-full text-left text-sm">
                 <thead>
                   <tr className="border-b border-zinc-100 dark:border-zinc-800">
