@@ -172,12 +172,11 @@ export const ShipmentDetailView = ({ shipmentId }: ShipmentDetailViewProps) => {
           type: `${c.container_size} ${c.container_type}`.replace(/_/g, " ").toUpperCase(),
           weight: c.gross_weight,
           contents: c.container_details?.commodity?.[0] || "Unknown",
-          // Show as available unless explicitly assigned
-          status: (c.status?.toLowerCase() === "assigned" ? "assigned" : "available") as "available" | "assigned",
+          status: (isAvailable ? "available" : "assigned") as "available" | "assigned",
+          isReturning: c.is_returning || false, // Include returning status
+          returnLocationInfo: c.return_location_info || null, // Include return location info
         };
       });
-
-      console.log("Mapped Containers:", mappedContainers);
 
       setContainers(prev => {
         if (prev.length === 0) {

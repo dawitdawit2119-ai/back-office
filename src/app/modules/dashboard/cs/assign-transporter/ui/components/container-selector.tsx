@@ -11,6 +11,13 @@ import { Checkbox } from "@/components/ui/checkbox";
 import { ChevronDown, Package } from "lucide-react";
 import { cn } from "@/lib/utils";
 
+export interface ReturnLocationInfo {
+  country: string;
+  city: string;
+  port: string;
+  address: string;
+}
+
 export interface Container {
   id: string;
   numericId?: number; // Added for API submission
@@ -18,6 +25,8 @@ export interface Container {
   weight: number;
   contents: string;
   status: "available" | "assigned";
+  isReturning?: boolean; // Whether this container is returning
+  returnLocationInfo?: ReturnLocationInfo | null; // Return location information
 }
 
 interface ContainerSelectorProps {

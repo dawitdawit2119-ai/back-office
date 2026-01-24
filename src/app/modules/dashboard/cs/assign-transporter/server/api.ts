@@ -165,13 +165,27 @@ export async function getSuggestedTransporters(shipId: string | number): Promise
 
 /**
  * Get containers for a ship from /container/cs endpoint
+ * Supports pagination parameters
  */
-export async function getShipContainers(shipId: string | number): Promise<ApiContainer[]> {
-  const endpoint = `/container/cs?ship_id=${shipId}&status=price_requested`;
+export async function getShipContainers(
+  shipId: string | number,
+  params: { page?: number; per_page?: number } = {}
+): Promise<ContainerResponse> {
+  const queryParams = new URLSearchParams();
+  
+  queryParams.append("ship_id", shipId.toString());
+  
+  if (params.page !== undefined) {
+    queryParams.append("page", params.page.toString());
+  }
+  if (params.per_page !== undefined) {
+    queryParams.append("per_page", params.per_page.toString());
+  }
+
+  const endpoint = `/container/cs?${queryParams.toString()}`;
 
   try {
-    const response = await apiRequest<ContainerResponse>(endpoint);
-    return response.items || [];
+    return await apiRequest<ContainerResponse>(endpoint);
   } catch (error) {
     console.error("Error fetching ship containers:", {
       endpoint,
@@ -179,6 +193,7 @@ export async function getShipContainers(shipId: string | number): Promise<ApiCon
         }${endpoint}`,
       error,
       shipId,
+      params,
     });
     throw error;
   }

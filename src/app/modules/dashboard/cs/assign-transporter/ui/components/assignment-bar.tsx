@@ -18,6 +18,7 @@ import {
   Transporter,
 } from "./transporter-selector";
 import { CheckCircle2, AlertTriangle } from "lucide-react";
+import { Checkbox } from "@/components/ui/checkbox";
 import { cn } from "@/lib/utils";
 
 interface AssignmentBarProps {
@@ -42,6 +43,7 @@ export function AssignmentBar({
     useState<Transporter | null>(null);
   const [price, setPrice] = useState<string>("");
   const [autoPriceInfo, setAutoPriceInfo] = useState<string>("");
+  const [includeReturningFee, setIncludeReturningFee] = useState<boolean>(false);
   const [errorDialog, setErrorDialog] = useState<{
     open: boolean;
     title: string;
@@ -51,6 +53,41 @@ export function AssignmentBar({
     title: "",
     message: "",
   });
+
+  // Check if any selected container is returning (either isReturning is true OR has returnLocationInfo)
+  const hasReturningContainer = selectedContainers.length > 0 && selectedContainers.some((containerId) => {
+    const container = containers.find((c) => c.id === containerId);
+    if (!container) return false;
+    
+    // Check if container is returning (isReturning is true)
+    const isReturning = container.isReturning === true;
+    
+    // Check if container has return location info (not null/undefined and is an object with data)
+    const hasReturnLocation = container.returnLocationInfo !== null && 
+                              container.returnLocationInfo !== undefined &&
+                              typeof container.returnLocationInfo === 'object' &&
+                              Object.keys(container.returnLocationInfo).length > 0;
+    
+    // Debug log (remove in production)
+    if (process.env.NODE_ENV === 'development' && selectedContainers.length > 0) {
+      console.log('Container check:', {
+        containerId,
+        isReturning,
+        hasReturnLocation,
+        returnLocationInfo: container.returnLocationInfo,
+        result: isReturning || hasReturnLocation
+      });
+    }
+    
+    return isReturning || hasReturnLocation;
+  });
+
+  // Reset returning fee checkbox when selection changes
+  useEffect(() => {
+    if (!hasReturningContainer) {
+      setIncludeReturningFee(false);
+    }
+  }, [hasReturningContainer]);
 
   // Calculate auto price when selection changes
   useEffect(() => {
@@ -83,11 +120,16 @@ export function AssignmentBar({
       calculatedPrice *= 1.2;
     }
 
+    // Add returning fee if checkbox is checked
+    if (includeReturningFee && hasReturningContainer) {
+      calculatedPrice += 10000;
+    }
+
     setPrice(calculatedPrice.toString());
     setAutoPriceInfo(
-      `Auto-calculated: $${calculatedPrice.toLocaleString()}`
+      `Auto-calculated: ETB ${calculatedPrice.toLocaleString()}`
     );
-  }, [selectedContainers, selectedTransporter, containers]);
+  }, [selectedContainers, selectedTransporter, containers, includeReturningFee, hasReturningContainer]);
 
   const showError = (title: string, message: string) => {
     setErrorDialog({
@@ -135,10 +177,14 @@ export function AssignmentBar({
       }
     }
 
+    // The price already includes the returning fee if checkbox was checked
+    // (handled by useEffect for auto-calculation or checkbox handler for manual entry)
+    const finalPrice = parseFloat(price);
+
     onConfirm({
       containers: selectedContainers,
       transporter: selectedTransporter,
-      price: parseFloat(price),
+      price: finalPrice,
     });
 
     // Reset form
@@ -146,6 +192,7 @@ export function AssignmentBar({
     setSelectedTransporter(null);
     setPrice("");
     setAutoPriceInfo("");
+    setIncludeReturningFee(false);
   };
 
   const canConfirm =
@@ -183,7 +230,7 @@ export function AssignmentBar({
 
       <div className="w-full sm:w-[140px]">
         <Label htmlFor="price-input" className="text-sm font-semibold mb-1 block">
-          Price ($)
+          Price (ETB)
         </Label>
         <Input
           id="price-input"
@@ -197,6 +244,35 @@ export function AssignmentBar({
         />
         {autoPriceInfo && (
           <p className="text-[10px] text-zinc-500 mt-1">{autoPriceInfo}</p>
+        )}
+        {hasReturningContainer && (
+          <div className="mt-2 flex items-center gap-2">
+            <Checkbox
+              id="returning-fee"
+              checked={includeReturningFee}
+              onCheckedChange={(checked) => {
+                setIncludeReturningFee(checked === true);
+                // The useEffect will handle recalculating the price
+                // For manual price entry, we add/subtract 10000
+                if (price && !selectedTransporter?.basePrice) {
+                  // Only adjust if no auto-calculation (manual entry)
+                  const currentPrice = parseFloat(price);
+                  if (checked) {
+                    setPrice((currentPrice + 10000).toString());
+                  } else {
+                    setPrice(Math.max(0, currentPrice - 10000).toString());
+                  }
+                }
+              }}
+              disabled={disabled}
+            />
+            <Label
+              htmlFor="returning-fee"
+              className="text-xs text-zinc-600 dark:text-zinc-400 cursor-pointer"
+            >
+              Add ETB 10,000 (returning container)
+            </Label>
+          </div>
         )}
       </div>
 
