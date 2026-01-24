@@ -136,15 +136,21 @@ export interface ApiContainer {
   container_type: string;
   gross_weight: number;
   gross_weight_unit: string;
-  tare_weight: number;
-  container_details: ContainerDetails;
-  return_location_info: ReturnLocationInfo;
-  sequencing_priority: number;
+  tare_weight: number | null;
+  container_details: ContainerDetails | null;
+  return_location_info: ReturnLocationInfo | null;
+  sequencing_priority: number | null;
   recommended_truck_type: string;
   recommended_axle_type: string | null;
   is_returning: boolean;
   status: string;
   ship_id: number;
+}
+
+export interface ContainerListParams {
+  page?: number;
+  per_page?: number;
+  ship_id?: string | number;
 }
 
 export interface ContainerResponse {

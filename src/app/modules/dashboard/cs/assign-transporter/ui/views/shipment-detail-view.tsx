@@ -110,15 +110,31 @@ export const ShipmentDetailView = ({ shipmentId }: ShipmentDetailViewProps) => {
 
   // Update containers state when API data is loaded
   useEffect(() => {
-    if (shipContainers && !isContainersLoading) {
-      const mappedContainers: Container[] = shipContainers.map((c) => ({
-        id: c.container_number || `CTN-${c.id}`, // Use container_number for display
-        numericId: c.id, // Keep numeric ID for API submission
-        type: `${c.container_size} ${c.container_type}`.replace(/_/g, " ").toUpperCase(),
-        weight: c.gross_weight,
-        contents: c.container_details?.commodity?.[0] || "Unknown",
-        status: (c.status === "created" ? "available" : "assigned") as "available" | "assigned",
-      }));
+    if (shipContainers?.items && !isContainersLoading) {
+      const mappedContainers: Container[] = shipContainers.items.map((c) => {
+        // Containers that are available for assignment:
+        // - "created": newly created container
+        // - "price_requested": waiting for price/assignment
+        // - "priced": has price, ready for assignment
+        // Containers that are NOT available (already assigned/in transit):
+        // - "in_transit": already assigned and in transit
+        // - "assigned": already assigned to a transporter
+        const isAvailable = 
+          c.status === "created" || 
+          c.status === "price_requested" || 
+          c.status === "priced";
+        
+        return {
+          id: c.container_number || `CTN-${c.id}`, // Use container_number for display
+          numericId: c.id, // Keep numeric ID for API submission
+          type: `${c.container_size} ${c.container_type}`.replace(/_/g, " ").toUpperCase(),
+          weight: c.gross_weight,
+          contents: c.container_details?.commodity?.[0] || "Unknown",
+          status: (isAvailable ? "available" : "assigned") as "available" | "assigned",
+          isReturning: c.is_returning || false, // Include returning status
+          returnLocationInfo: c.return_location_info || null, // Include return location info
+        };
+      });
 
       setContainers(prev => {
         if (prev.length === 0) {
@@ -650,7 +666,7 @@ export const ShipmentDetailView = ({ shipmentId }: ShipmentDetailViewProps) => {
                               <TableCell className="font-semibold text-zinc-900 dark:text-zinc-100">
                                 <div className="flex items-center gap-1">
                                   <DollarSign className="h-3.5 w-3.5 text-zinc-400" />
-                                  {assignment.price.toLocaleString()}
+                                  ETB {assignment.price.toLocaleString()}
                                 </div>
                               </TableCell>
                               <TableCell className="text-right">
@@ -814,7 +830,7 @@ export const ShipmentDetailView = ({ shipmentId }: ShipmentDetailViewProps) => {
                         Price:
                       </span>
                       <span className="font-medium text-zinc-900 dark:text-zinc-100">
-                        ${assignments[removingIndex].price.toLocaleString()}
+                        ETB {assignments[removingIndex].price.toLocaleString()}
                       </span>
                     </div>
                   </div>

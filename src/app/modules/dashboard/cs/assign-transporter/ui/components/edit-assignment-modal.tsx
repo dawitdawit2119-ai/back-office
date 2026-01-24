@@ -91,7 +91,7 @@ export function EditAssignmentModal({
           </div>
 
           <div>
-            <Label htmlFor="edit-price">Price ($)</Label>
+            <Label htmlFor="edit-price">Price (ETB)</Label>
             <Input
               id="edit-price"
               type="number"
