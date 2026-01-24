@@ -117,7 +117,7 @@ export const AssignTransporterView = () => {
         </div>
 
         {/* Search and Filters */}
-        <div className="flex flex-col gap-4 md:flex-row md:items-center">
+        <div className="flex flex-col gap-4 xl:flex-row xl:items-center mt-6">
           <div className="relative flex-1">
             <Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-zinc-400" />
             <Input
@@ -138,7 +138,7 @@ export const AssignTransporterView = () => {
                 handleFilterChange();
               }}
             >
-              <SelectTrigger className="w-full md:w-[160px]">
+              <SelectTrigger className="w-full xl:w-[160px]">
                 <Filter className="h-4 w-4 mr-2" />
                 <SelectValue placeholder="Status" />
               </SelectTrigger>
@@ -157,7 +157,7 @@ export const AssignTransporterView = () => {
                 handleFilterChange();
               }}
             >
-              <SelectTrigger className="w-full md:w-[180px]">
+              <SelectTrigger className="w-full xl:w-[180px]">
                 <SelectValue placeholder="Origin" />
               </SelectTrigger>
               <SelectContent>
@@ -176,7 +176,7 @@ export const AssignTransporterView = () => {
                 handleFilterChange();
               }}
             >
-              <SelectTrigger className="w-full md:w-[180px]">
+              <SelectTrigger className="w-full xl:w-[180px]">
                 <SelectValue placeholder="Destination" />
               </SelectTrigger>
               <SelectContent>
@@ -194,7 +194,7 @@ export const AssignTransporterView = () => {
         {/* Shipment Results */}
         <>
           {/* Mobile Cards View */}
-          <div className="grid grid-cols-1 gap-4 md:hidden">
+          <div className="grid grid-cols-1 gap-4 xl:hidden">
             {isLoading ? (
               // Mobile Loading Skeletons
               Array.from({ length: 3 }).map((_, i) => (
@@ -272,18 +272,24 @@ export const AssignTransporterView = () => {
                   <CardContent className="p-4 space-y-4">
                     <div className="grid grid-cols-2 gap-4">
                       <div>
-                        <p className="text-xs uppercase tracking-widest text-zinc-800 dark:text-zinc-300 font-bold mb-1">Origin</p>
-                        <p className="text-sm font-medium">{ship.origin}</p>
+                        <div className="bg-zinc-100/50 dark:bg-zinc-800/50 px-2 py-1 rounded mb-1">
+                          <p className="text-xs uppercase tracking-widest text-zinc-800 dark:text-zinc-300 font-bold">Origin</p>
+                        </div>
+                        <p className="text-sm font-medium px-2">{ship.origin}</p>
                       </div>
                       <div>
-                        <p className="text-xs uppercase tracking-widest text-zinc-800 dark:text-zinc-300 font-bold mb-1">Destination</p>
-                        <p className="text-sm font-medium">{ship.destination}</p>
+                        <div className="bg-zinc-100/50 dark:bg-zinc-800/50 px-2 py-1 rounded mb-1">
+                          <p className="text-xs uppercase tracking-widest text-zinc-800 dark:text-zinc-300 font-bold">Destination</p>
+                        </div>
+                        <p className="text-sm font-medium px-2">{ship.destination}</p>
                       </div>
                     </div>
                     <div className="grid grid-cols-2 gap-4">
                       <div>
-                        <p className="text-xs uppercase tracking-widest text-zinc-800 dark:text-zinc-300 font-bold mb-1">Departure</p>
-                        <div className="flex items-center gap-1.5 text-zinc-600 dark:text-zinc-400">
+                        <div className="bg-zinc-100/50 dark:bg-zinc-800/50 px-2 py-1 rounded mb-1">
+                          <p className="text-xs uppercase tracking-widest text-zinc-800 dark:text-zinc-300 font-bold">Departure</p>
+                        </div>
+                        <div className="flex items-center gap-1.5 text-zinc-600 dark:text-zinc-400 px-2">
                           <Calendar className="h-3 w-3" />
                           <span className="text-xs">
                             {(ship.departure_date || ship.pickup_date) ? new Date(
@@ -293,8 +299,10 @@ export const AssignTransporterView = () => {
                         </div>
                       </div>
                       <div>
-                        <p className="text-xs uppercase tracking-widest text-zinc-800 dark:text-zinc-300 font-bold mb-1">Arrival</p>
-                        <div className="flex items-center gap-1.5 text-zinc-600 dark:text-zinc-400">
+                        <div className="bg-zinc-100/50 dark:bg-zinc-800/50 px-2 py-1 rounded mb-1">
+                          <p className="text-xs uppercase tracking-widest text-zinc-800 dark:text-zinc-300 font-bold">Arrival</p>
+                        </div>
+                        <div className="flex items-center gap-1.5 text-zinc-600 dark:text-zinc-400 px-2">
                           <Calendar className="h-3 w-3" />
                           <span className="text-xs">
                             {(ship.arrival_date || ship.delivery_date) ? new Date(
@@ -320,30 +328,30 @@ export const AssignTransporterView = () => {
           </div>
 
           {/* Desktop Shipments Table */}
-          <div className="hidden md:block rounded-lg border border-zinc-200 dark:border-zinc-800 bg-white dark:bg-zinc-900 overflow-hidden">
+          <div className="hidden xl:block rounded-lg border border-zinc-200 dark:border-zinc-800 bg-white dark:bg-zinc-900 overflow-hidden">
             <div className="max-h-[600px] overflow-y-auto">
               <Table>
-                <TableHeader className="sticky top-0 bg-white dark:bg-zinc-900 z-10">
-                  <TableRow>
-                    <TableHead className="font-bold text-zinc-800 dark:text-zinc-300 uppercase text-xs tracking-widest bg-white dark:bg-zinc-900">
+                <TableHeader className="sticky top-0 bg-zinc-50 dark:bg-zinc-900 z-10 border-b border-zinc-200 dark:border-zinc-800">
+                  <TableRow className="hover:bg-transparent">
+                    <TableHead className="font-bold text-zinc-800 dark:text-zinc-300 uppercase text-xs tracking-widest bg-transparent">
                       Shipment ID
                     </TableHead>
-                    <TableHead className="font-bold text-zinc-800 dark:text-zinc-300 uppercase text-xs tracking-widest bg-white dark:bg-zinc-900">
+                    <TableHead className="font-bold text-zinc-800 dark:text-zinc-300 uppercase text-xs tracking-widest bg-transparent">
                       Origin
                     </TableHead>
-                    <TableHead className="font-bold text-zinc-800 dark:text-zinc-300 uppercase text-xs tracking-widest bg-white dark:bg-zinc-900">
+                    <TableHead className="font-bold text-zinc-800 dark:text-zinc-300 uppercase text-xs tracking-widest bg-transparent">
                       Destination
                     </TableHead>
-                    <TableHead className="font-bold text-zinc-800 dark:text-zinc-300 uppercase text-xs tracking-widest bg-white dark:bg-zinc-900">
+                    <TableHead className="font-bold text-zinc-800 dark:text-zinc-300 uppercase text-xs tracking-widest bg-transparent">
                       Departure Date
                     </TableHead>
-                    <TableHead className="font-bold text-zinc-800 dark:text-zinc-300 uppercase text-xs tracking-widest bg-white dark:bg-zinc-900">
+                    <TableHead className="font-bold text-zinc-800 dark:text-zinc-300 uppercase text-xs tracking-widest bg-transparent">
                       Arrival Date
                     </TableHead>
-                    <TableHead className="font-bold text-zinc-800 dark:text-zinc-300 uppercase text-xs tracking-widest bg-white dark:bg-zinc-900">
+                    <TableHead className="font-bold text-zinc-800 dark:text-zinc-300 uppercase text-xs tracking-widest bg-transparent">
                       Status
                     </TableHead>
-                    <TableHead className="font-bold text-zinc-800 dark:text-zinc-300 uppercase text-xs tracking-widest text-right bg-white dark:bg-zinc-900">
+                    <TableHead className="font-bold text-zinc-800 dark:text-zinc-300 uppercase text-xs tracking-widest text-right bg-transparent">
                       Actions
                     </TableHead>
                   </TableRow>

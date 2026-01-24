@@ -339,9 +339,9 @@ export const UserManagementView = () => {
         </div>
 
         {/* Filters */}
-        <Card>
+        <Card className="mt-6">
           <CardContent className="pt-6">
-            <div className="flex flex-col gap-4 md:flex-row md:items-center">
+            <div className="flex flex-col gap-4 xl:flex-row xl:items-center">
               <div className="relative flex-1">
                 <Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-zinc-400" />
                 <Input
@@ -352,7 +352,7 @@ export const UserManagementView = () => {
                 />
               </div>
               <Select value={roleFilter} onValueChange={(value) => setRoleFilter(value as UserRole | "all")}>
-                <SelectTrigger className="w-full md:w-[180px]">
+                <SelectTrigger className="w-full xl:w-[180px]">
                   <SelectValue placeholder="Filter by role" />
                 </SelectTrigger>
                 <SelectContent>
@@ -373,7 +373,7 @@ export const UserManagementView = () => {
           </CardHeader>
           <CardContent>
             {/* Mobile Users View */}
-            <div className="grid grid-cols-1 gap-4 md:hidden">
+            <div className="grid grid-cols-1 gap-4 xl:hidden">
               {isLoading ? (
                 // Mobile Loading Skeletons
                 Array.from({ length: 3 }).map((_, i) => (
@@ -472,26 +472,26 @@ export const UserManagementView = () => {
             </div>
 
             {/* Desktop Users Table */}
-            <div className="hidden md:block overflow-x-auto">
+            <div className="hidden xl:block overflow-x-auto">
               <table className="w-full text-left text-sm">
-                <thead>
+                <thead className="bg-zinc-50 dark:bg-zinc-900/50">
                   <tr className="border-b border-zinc-100 dark:border-zinc-800">
-                    <th className="pb-3 font-bold text-zinc-800 dark:text-zinc-300 uppercase text-xs tracking-widest">
+                    <th className="px-4 py-3 font-bold text-zinc-800 dark:text-zinc-300 uppercase text-xs tracking-widest">
                       User
                     </th>
-                    <th className="pb-3 font-bold text-zinc-800 dark:text-zinc-300 uppercase text-xs tracking-widest">
+                    <th className="px-4 py-3 font-bold text-zinc-800 dark:text-zinc-300 uppercase text-xs tracking-widest">
                       Contact
                     </th>
-                    <th className="pb-3 font-bold text-zinc-800 dark:text-zinc-300 uppercase text-xs tracking-widest">
+                    <th className="px-4 py-3 font-bold text-zinc-800 dark:text-zinc-300 uppercase text-xs tracking-widest">
                       Role
                     </th>
-                    <th className="pb-3 font-bold text-zinc-800 dark:text-zinc-300 uppercase text-xs tracking-widest">
+                    <th className="px-4 py-3 font-bold text-zinc-800 dark:text-zinc-300 uppercase text-xs tracking-widest">
                       Status
                     </th>
-                    <th className="pb-3 font-bold text-zinc-800 dark:text-zinc-300 uppercase text-xs tracking-widest">
+                    <th className="px-4 py-3 font-bold text-zinc-800 dark:text-zinc-300 uppercase text-xs tracking-widest">
                       Created
                     </th>
-                    <th className="pb-3 font-bold text-zinc-800 dark:text-zinc-300 uppercase text-xs tracking-widest text-right">
+                    <th className="px-4 py-3 font-bold text-zinc-800 dark:text-zinc-300 uppercase text-xs tracking-widest text-right">
                       Actions
                     </th>
                   </tr>

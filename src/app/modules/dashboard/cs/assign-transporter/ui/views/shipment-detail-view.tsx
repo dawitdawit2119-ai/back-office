@@ -316,7 +316,7 @@ export const ShipmentDetailView = ({ shipmentId }: ShipmentDetailViewProps) => {
     <ProtectedRoute allowedRoles={["cs"]}>
       <div className="flex flex-1 flex-col gap-6 p-4 md:p-6 lg:p-8 pt-8 md:pt-10 lg:pt-12">
         {/* Header with Breadcrumb */}
-        <div className="space-y-4">
+        <div className="space-y-4 mt-6">
           <div className="flex items-center gap-3">
             <SidebarTrigger className="-ml-1" />
             <Breadcrumb>
@@ -375,7 +375,7 @@ export const ShipmentDetailView = ({ shipmentId }: ShipmentDetailViewProps) => {
           </div>
         </div>
 
-        <div className="flex flex-col lg:flex-row gap-6">
+        <div className="flex flex-col xl:flex-row gap-6">
           {/* Left Column */}
           <div className="flex-1 space-y-6">
             {/* Ship Information */}
@@ -389,7 +389,7 @@ export const ShipmentDetailView = ({ shipmentId }: ShipmentDetailViewProps) => {
               <CardContent>
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
                   <div className="space-y-1">
-                    <div className="flex items-center gap-2 text-sm font-medium text-zinc-500 dark:text-zinc-400">
+                    <div className="flex items-center gap-2 text-sm font-bold text-zinc-800 dark:text-zinc-300">
                       <MapPin className="h-4 w-4" />
                       Origin Port
                     </div>
@@ -398,7 +398,7 @@ export const ShipmentDetailView = ({ shipmentId }: ShipmentDetailViewProps) => {
                     </p>
                   </div>
                   <div className="space-y-1">
-                    <div className="flex items-center gap-2 text-sm font-medium text-zinc-500 dark:text-zinc-400">
+                    <div className="flex items-center gap-2 text-sm font-bold text-zinc-800 dark:text-zinc-300">
                       <MapPin className="h-4 w-4" />
                       Destination Port
                     </div>
@@ -407,7 +407,7 @@ export const ShipmentDetailView = ({ shipmentId }: ShipmentDetailViewProps) => {
                     </p>
                   </div>
                   <div className="space-y-1">
-                    <div className="flex items-center gap-2 text-sm font-medium text-zinc-500 dark:text-zinc-400">
+                    <div className="flex items-center gap-2 text-sm font-bold text-zinc-800 dark:text-zinc-300">
                       <Calendar className="h-4 w-4" />
                       Departure Date
                     </div>
@@ -416,7 +416,7 @@ export const ShipmentDetailView = ({ shipmentId }: ShipmentDetailViewProps) => {
                     </p>
                   </div>
                   <div className="space-y-1">
-                    <div className="flex items-center gap-2 text-sm font-medium text-zinc-500 dark:text-zinc-400">
+                    <div className="flex items-center gap-2 text-sm font-bold text-zinc-800 dark:text-zinc-300">
                       <Calendar className="h-4 w-4" />
                       Arrival Date
                     </div>
@@ -425,7 +425,7 @@ export const ShipmentDetailView = ({ shipmentId }: ShipmentDetailViewProps) => {
                     </p>
                   </div>
                   <div className="space-y-1">
-                    <div className="flex items-center gap-2 text-sm font-medium text-zinc-500 dark:text-zinc-400">
+                    <div className="flex items-center gap-2 text-sm font-bold text-zinc-800 dark:text-zinc-300">
                       <Package className="h-4 w-4" />
                       Status
                     </div>
@@ -525,10 +525,10 @@ export const ShipmentDetailView = ({ shipmentId }: ShipmentDetailViewProps) => {
                         </div>
                       ))}
                     </div>
-                    <div className="hidden md:block rounded-lg border border-zinc-200 dark:border-zinc-800 overflow-hidden">
+                    <div className="hidden xl:block rounded-lg border border-zinc-200 dark:border-zinc-800 overflow-hidden">
                       <Table>
                         <TableHeader>
-                          <TableRow className="bg-zinc-50/50 dark:bg-zinc-900/50">
+                          <TableRow className="bg-zinc-50 dark:bg-zinc-900/50 hover:bg-transparent">
                             <TableHead className="font-bold text-zinc-800 dark:text-zinc-300 uppercase text-xs tracking-widest">Container ID</TableHead>
                             <TableHead className="font-bold text-zinc-800 dark:text-zinc-300 uppercase text-xs tracking-widest">Type</TableHead>
                             <TableHead className="font-bold text-zinc-800 dark:text-zinc-300 uppercase text-xs tracking-widest">Weight (tons)</TableHead>
@@ -570,21 +570,25 @@ export const ShipmentDetailView = ({ shipmentId }: ShipmentDetailViewProps) => {
                           </div>
                           <div className="grid grid-cols-2 gap-2 mt-2">
                             <div>
-                              <p className="text-[10px] uppercase tracking-wider text-zinc-800 dark:text-zinc-300 font-bold mb-1">Weight</p>
-                              <p className="text-xs">{container.weight} tons</p>
+                              <div className="bg-zinc-100/50 dark:bg-zinc-800/50 px-2 py-1 rounded mb-1">
+                                <p className="text-[10px] uppercase tracking-wider text-zinc-800 dark:text-zinc-300 font-bold">Weight</p>
+                              </div>
+                              <p className="text-xs px-2">{container.weight} tons</p>
                             </div>
                             <div>
-                              <p className="text-[10px] uppercase tracking-wider text-zinc-800 dark:text-zinc-300 font-bold mb-1">Contents</p>
-                              <p className="text-xs truncate">{container.contents}</p>
+                              <div className="bg-zinc-100/50 dark:bg-zinc-800/50 px-2 py-1 rounded mb-1">
+                                <p className="text-[10px] uppercase tracking-wider text-zinc-800 dark:text-zinc-300 font-bold">Contents</p>
+                              </div>
+                              <p className="text-xs truncate px-2">{container.contents}</p>
                             </div>
                           </div>
                         </div>
                       ))}
                     </div>
-                    <div className="hidden md:block rounded-lg border border-zinc-200 dark:border-zinc-800 overflow-hidden">
+                    <div className="hidden xl:block rounded-lg border border-zinc-200 dark:border-zinc-800 overflow-hidden">
                       <Table>
                         <TableHeader>
-                          <TableRow className="bg-zinc-50/50 dark:bg-zinc-900/50">
+                          <TableRow className="bg-zinc-50 dark:bg-zinc-900/50 hover:bg-transparent">
                             <TableHead className="font-bold text-zinc-800 dark:text-zinc-300 uppercase text-xs tracking-widest">Container ID</TableHead>
                             <TableHead className="font-bold text-zinc-800 dark:text-zinc-300 uppercase text-xs tracking-widest">Type</TableHead>
                             <TableHead className="font-bold text-zinc-800 dark:text-zinc-300 uppercase text-xs tracking-widest">Weight (tons)</TableHead>
@@ -656,7 +660,7 @@ export const ShipmentDetailView = ({ shipmentId }: ShipmentDetailViewProps) => {
                       <div className="hidden md:block rounded-lg border border-zinc-200 dark:border-zinc-800 overflow-hidden">
                         <Table>
                           <TableHeader>
-                            <TableRow className="bg-zinc-50/50 dark:bg-zinc-900/50">
+                            <TableRow className="bg-zinc-50 dark:bg-zinc-900/50 hover:bg-transparent">
                               <TableHead className="font-bold text-zinc-800 dark:text-zinc-300 uppercase text-xs tracking-widest">Assignment Date</TableHead>
                               <TableHead className="font-bold text-zinc-800 dark:text-zinc-300 uppercase text-xs tracking-widest">Containers</TableHead>
                               <TableHead className="font-bold text-zinc-800 dark:text-zinc-300 uppercase text-xs tracking-widest">Transporter</TableHead>
@@ -680,7 +684,7 @@ export const ShipmentDetailView = ({ shipmentId }: ShipmentDetailViewProps) => {
                     </div>
                   ) : (
                     <>
-                      <div className="grid grid-cols-1 gap-4 md:hidden">
+                      <div className="grid grid-cols-1 gap-4 xl:hidden">
                         {assignments.map((assignment, index) => (
                           <div key={index} className="p-4 border rounded-lg bg-zinc-50 dark:bg-zinc-900/50">
                             <div className="flex justify-between items-start mb-3">
@@ -694,12 +698,16 @@ export const ShipmentDetailView = ({ shipmentId }: ShipmentDetailViewProps) => {
                               </div>
                             </div>
                             <div className="mb-3">
-                              <p className="text-[10px] uppercase text-zinc-800 dark:text-zinc-300 font-bold mb-1">Transporter</p>
-                              <p className="text-sm font-medium">{assignment.transporter}</p>
+                              <div className="bg-zinc-100/50 dark:bg-zinc-800/50 px-2 py-1 rounded mb-1">
+                                <p className="text-[10px] uppercase text-zinc-800 dark:text-zinc-300 font-bold">Transporter</p>
+                              </div>
+                              <p className="text-sm font-medium px-2">{assignment.transporter}</p>
                             </div>
                             <div className="mb-4">
-                              <p className="text-[10px] uppercase text-zinc-800 dark:text-zinc-300 font-bold mb-1">Containers</p>
-                              <div className="flex flex-wrap gap-1">
+                              <div className="bg-zinc-100/50 dark:bg-zinc-800/50 px-2 py-1 rounded mb-1">
+                                <p className="text-[10px] uppercase text-zinc-800 dark:text-zinc-300 font-bold">Containers</p>
+                              </div>
+                              <div className="flex flex-wrap gap-1 px-2">
                                 {assignment.containers.map((c) => (
                                   <Badge key={c.id} variant="outline" className="font-mono text-[10px] px-1 h-5">{c.id}</Badge>
                                 ))}
@@ -716,10 +724,10 @@ export const ShipmentDetailView = ({ shipmentId }: ShipmentDetailViewProps) => {
                           </div>
                         ))}
                       </div>
-                      <div className="hidden md:block rounded-lg border border-zinc-200 dark:border-zinc-800 overflow-hidden">
+                      <div className="hidden xl:block rounded-lg border border-zinc-200 dark:border-zinc-800 overflow-hidden">
                         <Table>
                           <TableHeader>
-                            <TableRow className="bg-zinc-50/50 dark:bg-zinc-900/50">
+                            <TableRow className="bg-zinc-50 dark:bg-zinc-900/50 hover:bg-transparent">
                               <TableHead className="font-bold text-zinc-800 dark:text-zinc-300 uppercase text-xs tracking-widest">Assignment Date</TableHead>
                               <TableHead className="font-bold text-zinc-800 dark:text-zinc-300 uppercase text-xs tracking-widest">Containers</TableHead>
                               <TableHead className="font-bold text-zinc-800 dark:text-zinc-300 uppercase text-xs tracking-widest">Transporter</TableHead>
