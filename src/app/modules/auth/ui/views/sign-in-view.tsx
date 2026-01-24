@@ -213,9 +213,9 @@ export const SignInView = () => {
     <div className="min-h-screen flex items-center justify-center bg-background px-4 py-8">
       <div className="flex flex-col gap-6 w-full max-w-[900px] mx-auto">
         <Card className="overflow-hidden border-none shadow-2xl bg-white">
-          <CardContent className="grid p-0 md:grid-cols-2 min-h-[550px]">
+          <CardContent className="grid p-0 md:grid-cols-2 min-h-[600px]">
             {/* Left Side: Form */}
-            <div className="p-8 md:p-12 flex flex-col justify-center">
+            <div className="p-8 md:p-12 flex flex-col justify-center bg-white order-2 md:order-1">
               <Form {...form}>
                 <form
                   onSubmit={form.handleSubmit(onSubmit)}
@@ -387,10 +387,19 @@ export const SignInView = () => {
               </Form>
             </div>
 
-            {/* Right Side: Visual/Brand */}
-            <div className="relative hidden md:flex flex-col items-center justify-center p-12 overflow-hidden bg-brand-primary">
+            {/* Right Side: Visual/Brand with Background Image */}
+            <div className="relative hidden md:flex flex-col items-center justify-center p-12 overflow-hidden bg-brand-primary order-1 md:order-2">
+              <div className="absolute inset-0 z-0">
+                <Image
+                  src="https://www.wetruck.ai/images/car/4.png"
+                  alt="Logistics Background"
+                  fill
+                  className="object-cover opacity-60 mix-blend-multiply"
+                  priority
+                />
+              </div>
               <div className="relative z-10 flex flex-col items-center justify-center text-center space-y-6 w-full h-full">
-                <div className="bg-white p-8 rounded-3xl shadow-2xl">
+                <div className="bg-white/95 p-8 rounded-3xl shadow-2xl backdrop-blur-sm">
                   <Image
                     src="/images/welogo.png"
                     alt="WeTruck Logo"
