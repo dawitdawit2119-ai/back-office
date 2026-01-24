@@ -19,6 +19,8 @@ import {
   LogOut,
   AlertTriangle,
   Lock,
+  ChevronDown,
+  ChevronUp,
 } from "lucide-react";
 import { useAuth } from "@/contexts/auth-context";
 import {
@@ -143,6 +145,7 @@ export function DashboardSidebar() {
   const pathname = usePathname();
   const [showLogoutDialog, setShowLogoutDialog] = useState(false);
   const [showPasswordDialog, setShowPasswordDialog] = useState(false);
+  const [isProfileExpanded, setIsProfileExpanded] = useState(false);
 
   const menuItems = user?.role === "admin" ? adminMenuItems : csMenuItems;
   const roleLabel = user?.role === "admin" ? "Admin Portal" : "CS Team Portal";
@@ -182,17 +185,17 @@ export function DashboardSidebar() {
               {menuItems.map((item) => {
                 const isActive = pathname === item.url;
                 return (
-                <SidebarMenuItem key={item.title}>
+                  <SidebarMenuItem key={item.title}>
                     <SidebarMenuButton asChild isActive={isActive}>
                       <Link
-                      href={item.url}
-                      className="flex items-center gap-3 px-4 py-3 rounded-lg text-sidebar-foreground hover:bg-sidebar-accent hover:text-sidebar-accent-foreground transition-colors"
-                    >
-                      <item.icon className="w-5 h-5" />
-                      <span className="text-sm font-medium">{item.title}</span>
+                        href={item.url}
+                        className="flex items-center gap-3 px-4 py-3 rounded-lg text-sidebar-foreground hover:bg-sidebar-accent hover:text-sidebar-accent-foreground transition-colors"
+                      >
+                        <item.icon className="w-5 h-5" />
+                        <span className="text-sm font-medium">{item.title}</span>
                       </Link>
-                  </SidebarMenuButton>
-                </SidebarMenuItem>
+                    </SidebarMenuButton>
+                  </SidebarMenuItem>
                 );
               })}
             </SidebarMenu>
@@ -226,18 +229,21 @@ export function DashboardSidebar() {
       </SidebarContent>
 
       {/* Footer */}
-      <SidebarFooter className="p-4 border-t border-sidebar-border">
+      <SidebarFooter className="p-4 border-t border-sidebar-border overflow-visible">
         <div className="space-y-3">
-          {/* User Info */}
-          <div className="flex items-center gap-3 px-2">
+          {/* User Info / Profile Toggle */}
+          <div
+            onClick={() => setIsProfileExpanded(!isProfileExpanded)}
+            className="flex items-center gap-3 px-2 py-2 rounded-lg hover:bg-sidebar-accent cursor-pointer transition-colors group"
+          >
             <div className="flex items-center justify-center w-9 h-9 rounded-full bg-brand-secondary text-white font-semibold text-sm">
               {user?.full_name
                 ? user.full_name
-                    .split(" ")
+                  .split(" ")
                   .map((n: string) => n[0])
-                    .join("")
-                    .toUpperCase()
-                    .slice(0, 2)
+                  .join("")
+                  .toUpperCase()
+                  .slice(0, 2)
                 : "U"}
             </div>
 
@@ -249,26 +255,38 @@ export function DashboardSidebar() {
                 {user?.email || ""}
               </p>
             </div>
+
+            <div className="text-sidebar-foreground/40 group-hover:text-sidebar-foreground/70 transition-colors">
+              {isProfileExpanded ? (
+                <ChevronUp className="w-4 h-4" />
+              ) : (
+                <ChevronDown className="w-4 h-4" />
+              )}
+            </div>
           </div>
 
+          {/* Collapsible Actions */}
+          {isProfileExpanded && (
+            <div className="space-y-2 pt-1 animate-in fade-in slide-in-from-top-2 duration-200">
+              {/* Change Password Button */}
+              <button
+                onClick={() => setShowPasswordDialog(true)}
+                className="w-full flex items-center gap-3 px-3 py-2 rounded-lg bg-sidebar-accent/50 hover:bg-brand-secondary/20 hover:text-brand-primary text-sidebar-accent-foreground transition-colors"
+              >
+                <Lock className="w-4 h-4" />
+                <span className="text-sm font-medium">Change Password</span>
+              </button>
 
-          {/* Change Password Button */}
-          <button
-            onClick={() => setShowPasswordDialog(true)}
-            className="w-full flex items-center justify-center gap-2 px-3 py-2.5 rounded-lg bg-sidebar-accent hover:bg-brand-secondary/20 hover:text-brand-primary text-sidebar-accent-foreground transition-colors"
-          >
-            <Lock className="w-4 h-4" />
-            <span className="text-sm font-medium">Change Password</span>
-          </button>
-
-          {/* Logout Button */}
-          <button
-            onClick={() => setShowLogoutDialog(true)}
-            className="w-full flex items-center justify-center gap-2 px-3 py-2.5 rounded-lg bg-sidebar-accent hover:bg-destructive/10 hover:text-destructive text-sidebar-accent-foreground transition-colors"
-          >
-            <LogOut className="w-4 h-4" />
-            <span className="text-sm font-medium">Logout</span>
-          </button>
+              {/* Logout Button */}
+              <button
+                onClick={() => setShowLogoutDialog(true)}
+                className="w-full flex items-center gap-3 px-3 py-2 rounded-lg bg-sidebar-accent/50 hover:bg-destructive/10 hover:text-destructive text-sidebar-accent-foreground transition-colors"
+              >
+                <LogOut className="w-4 h-4" />
+                <span className="text-sm font-medium">Logout</span>
+              </button>
+            </div>
+          )}
         </div>
       </SidebarFooter>
 

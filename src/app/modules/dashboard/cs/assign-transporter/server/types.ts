@@ -174,3 +174,36 @@ export interface AssignmentResponse {
   message: string;
   data: ShipItem;
 }
+
+export interface TransporterOrganization {
+  id: number;
+  type: string;
+  name: string;
+  email?: string;
+  phone?: string;
+  amount?: number;
+}
+
+export interface Quote {
+  id: number;
+  origin: string;
+  destination: string;
+  gross_weight_min: number;
+  gross_weight_max: number;
+  truck_type: string;
+  container_size: string;
+  axle_type: string;
+  amount: number;
+  currency: string;
+  valid_from: string;
+  valid_to: string;
+  status: string;
+  organization_id: number;
+}
+
+export interface TransporterQuote {
+  organization: TransporterOrganization;
+  price_quotes: Quote[];
+}
+
+export type TransporterQuoteResponse = TransporterQuote[];
