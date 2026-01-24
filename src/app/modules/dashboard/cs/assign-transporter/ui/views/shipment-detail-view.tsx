@@ -61,6 +61,8 @@ import { toast } from "sonner";
 import { TransporterQuoteCard } from "../components/transporter-quote-card";
 import { useTransporterQuotes } from "../../server/hooks/use-transporter-quotes";
 import { SidebarTrigger } from "@/components/ui/sidebar";
+import { Skeleton } from "@/components/ui/skeleton";
+import { cn } from "@/lib/utils";
 
 interface Assignment {
   date: Date;
@@ -363,7 +365,9 @@ export const ShipmentDetailView = ({ shipmentId }: ShipmentDetailViewProps) => {
                   </h1>
                   <p className="text-sm text-zinc-500 dark:text-zinc-400 mt-1">
                     Shipment ID:{" "}
-                    <span className="font-mono font-medium">{isShipLoading ? "..." : ship?.ship_number || shipmentId}</span>
+                    <span className="font-mono font-medium">
+                      {isShipLoading ? "..." : (ship?.ship_number || shipmentId)}
+                    </span>
                   </p>
                 </div>
               </div>
@@ -371,286 +375,390 @@ export const ShipmentDetailView = ({ shipmentId }: ShipmentDetailViewProps) => {
           </div>
         </div>
 
-        {isShipLoading ? (
-          <div className="flex flex-1 items-center justify-center p-12">
-            <div className="text-center">
-              <Loader2 className="mx-auto h-8 w-8 animate-spin text-zinc-400" />
-              <p className="mt-4 text-sm text-zinc-500">Loading shipment details...</p>
-            </div>
-          </div>
-        ) : isShipError ? (
-          <div className="flex flex-1 items-center justify-center p-12">
-            <div className="text-center max-w-md">
-              <AlertTriangle className="mx-auto h-12 w-12 text-red-500" />
-              <h3 className="mt-4 text-lg font-semibold text-zinc-900 dark:text-zinc-50">Error Loading Shipment</h3>
-              <p className="mt-2 text-sm text-zinc-500 dark:text-zinc-400">
-                There was a problem loading the shipment details. Please try again later.
-              </p>
-              <Button
-                variant="outline"
-                className="mt-6"
-                onClick={() => window.location.reload()}
-              >
-                Retry
-              </Button>
-            </div>
-          </div>
-        ) : !ship ? (
-          <div className="flex flex-1 items-center justify-center p-12">
-            <div className="text-center">
-              <Ship className="mx-auto h-12 w-12 text-zinc-300" />
-              <h3 className="mt-4 text-lg font-semibold text-zinc-900 dark:text-zinc-50">Shipment Not Found</h3>
-              <p className="mt-2 text-sm text-zinc-500">The requested shipment could not be found.</p>
-            </div>
-          </div>
-        ) : (
-          <div className="flex flex-col lg:flex-row gap-6">
-            {/* Left Column */}
-            <div className="flex-1 space-y-6">
-              {/* Ship Information */}
-              <Card className="border-zinc-200 dark:border-zinc-800 shadow-sm">
-                <CardHeader className="pb-4">
-                  <CardTitle className="text-lg font-semibold flex items-center gap-2">
-                    <Ship className="h-5 w-5 text-zinc-600 dark:text-zinc-400" />
-                    Ship & Voyage Information
-                  </CardTitle>
-                </CardHeader>
-                <CardContent>
-                  <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-                    <div className="space-y-1">
-                      <div className="flex items-center gap-2 text-sm font-medium text-zinc-500 dark:text-zinc-400">
-                        <MapPin className="h-4 w-4" />
-                        Origin Port
-                      </div>
-                      <p className="text-base font-medium text-zinc-900 dark:text-zinc-100 pl-6 capitalize">
-                        {ship.origin.replace(/_/g, " ")}
-                      </p>
+        <div className="flex flex-col lg:flex-row gap-6">
+          {/* Left Column */}
+          <div className="flex-1 space-y-6">
+            {/* Ship Information */}
+            <Card className="border-zinc-200 dark:border-zinc-800 shadow-sm">
+              <CardHeader className="pb-4">
+                <CardTitle className="text-lg font-semibold flex items-center gap-2">
+                  <Ship className="h-5 w-5 text-zinc-600 dark:text-zinc-400" />
+                  Ship & Voyage Information
+                </CardTitle>
+              </CardHeader>
+              <CardContent>
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+                  <div className="space-y-1">
+                    <div className="flex items-center gap-2 text-sm font-medium text-zinc-500 dark:text-zinc-400">
+                      <MapPin className="h-4 w-4" />
+                      Origin Port
                     </div>
-                    <div className="space-y-1">
-                      <div className="flex items-center gap-2 text-sm font-medium text-zinc-500 dark:text-zinc-400">
-                        <MapPin className="h-4 w-4" />
-                        Destination Port
-                      </div>
-                      <p className="text-base font-medium text-zinc-900 dark:text-zinc-100 pl-6 capitalize">
-                        {ship.destination.replace(/_/g, " ")}
-                      </p>
+                    <p className="text-base font-medium text-zinc-900 dark:text-zinc-100 pl-6 capitalize">
+                      {isShipLoading ? <Skeleton className="h-5 w-32" /> : ship?.origin?.replace(/_/g, " ") || "N/A"}
+                    </p>
+                  </div>
+                  <div className="space-y-1">
+                    <div className="flex items-center gap-2 text-sm font-medium text-zinc-500 dark:text-zinc-400">
+                      <MapPin className="h-4 w-4" />
+                      Destination Port
                     </div>
-                    <div className="space-y-1">
-                      <div className="flex items-center gap-2 text-sm font-medium text-zinc-500 dark:text-zinc-400">
-                        <Calendar className="h-4 w-4" />
-                        Pickup Date
-                      </div>
-                      <p className="text-base font-medium text-zinc-900 dark:text-zinc-100 pl-6">
-                        {new Date(ship.pickup_date).toLocaleDateString("en-US", {
-                          year: "numeric",
-                          month: "long",
-                          day: "numeric",
-                        })}
-                      </p>
+                    <p className="text-base font-medium text-zinc-900 dark:text-zinc-100 pl-6 capitalize">
+                      {isShipLoading ? <Skeleton className="h-5 w-32" /> : ship?.destination?.replace(/_/g, " ") || "N/A"}
+                    </p>
+                  </div>
+                  <div className="space-y-1">
+                    <div className="flex items-center gap-2 text-sm font-medium text-zinc-500 dark:text-zinc-400">
+                      <Calendar className="h-4 w-4" />
+                      Departure Date
                     </div>
-                    <div className="space-y-1">
-                      <div className="flex items-center gap-2 text-sm font-medium text-zinc-500 dark:text-zinc-400">
-                        <Calendar className="h-4 w-4" />
-                        Delivery Date
-                      </div>
-                      <p className="text-base font-medium text-zinc-900 dark:text-zinc-100 pl-6">
-                        {new Date(ship.delivery_date).toLocaleDateString("en-US", {
-                          year: "numeric",
-                          month: "long",
-                          day: "numeric",
-                        })}
-                      </p>
+                    <p className="text-base font-medium text-zinc-900 dark:text-zinc-100 pl-6">
+                      {isShipLoading ? <Skeleton className="h-5 w-24" /> : ship?.pickup_date ? new Date(ship.pickup_date).toLocaleDateString() : "N/A"}
+                    </p>
+                  </div>
+                  <div className="space-y-1">
+                    <div className="flex items-center gap-2 text-sm font-medium text-zinc-500 dark:text-zinc-400">
+                      <Calendar className="h-4 w-4" />
+                      Arrival Date
+                    </div>
+                    <p className="text-base font-medium text-zinc-900 dark:text-zinc-100 pl-6">
+                      {isShipLoading ? <Skeleton className="h-5 w-24" /> : ship?.delivery_date ? new Date(ship.delivery_date).toLocaleDateString() : "N/A"}
+                    </p>
+                  </div>
+                  <div className="space-y-1">
+                    <div className="flex items-center gap-2 text-sm font-medium text-zinc-500 dark:text-zinc-400">
+                      <Package className="h-4 w-4" />
+                      Status
+                    </div>
+                    <div className="pl-6">
+                      {isShipLoading ? <Skeleton className="h-6 w-24 rounded-full" /> : ship && (
+                        <Badge
+                          variant="outline"
+                          className={cn(
+                            "capitalize",
+                            ship.status === "price_requested" && "bg-yellow-50 text-yellow-700 border-yellow-200",
+                            ship.status === "priced" && "bg-blue-50 text-blue-700 border-blue-200",
+                            ship.status === "assigned" && "bg-green-50 text-green-700 border-green-200"
+                          )}
+                        >
+                          {ship.status.replace(/_/g, " ")}
+                        </Badge>
+                      )}
                     </div>
                   </div>
-                </CardContent>
-              </Card>
+                </div>
+              </CardContent>
+            </Card>
 
-              {/* Associated Documents */}
-              <Card className="border-zinc-200 dark:border-zinc-800 shadow-sm">
-                <CardHeader className="pb-4">
-                  <CardTitle className="text-lg font-semibold flex items-center gap-2">
-                    <FileText className="h-5 w-5 text-zinc-600 dark:text-zinc-400" />
-                    Associated Documents
-                  </CardTitle>
-                </CardHeader>
-                <CardContent>
-                  <div className="space-y-3">
-                    <div className="flex items-center justify-between p-4 bg-zinc-50 dark:bg-zinc-900/50 border border-zinc-200 dark:border-zinc-800 rounded-lg hover:bg-zinc-100 dark:hover:bg-zinc-900 transition-colors">
+            {/* Associated Documents */}
+            <Card className="border-zinc-200 dark:border-zinc-800 shadow-sm">
+              <CardHeader className="pb-4">
+                <CardTitle className="text-lg font-semibold flex items-center gap-2">
+                  <FileText className="h-5 w-5 text-zinc-600 dark:text-zinc-400" />
+                  Associated Documents
+                </CardTitle>
+              </CardHeader>
+              <CardContent>
+                <div className="space-y-3">
+                  {[
+                    { label: "Bill of Lading", key: "bill_of_lading_number" },
+                    { label: "Pickup Number", key: "pickup_number" },
+                    { label: "Delivery Number", key: "delivery_number" },
+                  ].map((doc) => (
+                    <div key={doc.key} className="flex items-center justify-between p-4 bg-zinc-50 dark:bg-zinc-900/50 border border-zinc-200 dark:border-zinc-800 rounded-lg transition-colors">
                       <div className="flex items-center gap-3">
                         <div className="p-2 rounded-md bg-zinc-200 dark:bg-zinc-800">
                           <FileText className="h-4 w-4 text-zinc-600 dark:text-zinc-400" />
                         </div>
                         <div>
                           <span className="text-sm font-medium text-zinc-900 dark:text-zinc-100 block">
-                            Bill of Lading
+                            {doc.label}
                           </span>
                           <span className="text-xs text-zinc-500 dark:text-zinc-400 font-mono">
-                            {ship.shipment_details?.bill_of_lading_number || "N/A"}
+                            {isShipLoading ? <Skeleton className="h-3 w-16" /> : (ship?.shipment_details as any)?.[doc.key] || "N/A"}
                           </span>
                         </div>
                       </div>
                       <div className="flex gap-1">
-                        <Button variant="ghost" size="icon" className="h-8 w-8 text-zinc-500 hover:text-zinc-900 dark:hover:text-zinc-100">
+                        <Button variant="ghost" size="icon" className="h-8 w-8 text-zinc-500">
                           <Eye className="h-4 w-4" />
                         </Button>
-                        <Button variant="ghost" size="icon" className="h-8 w-8 text-zinc-500 hover:text-zinc-900 dark:hover:text-zinc-100">
+                        <Button variant="ghost" size="icon" className="h-8 w-8 text-zinc-500">
                           <Download className="h-4 w-4" />
                         </Button>
                       </div>
                     </div>
-                    <div className="flex items-center justify-between p-4 bg-zinc-50 dark:bg-zinc-900/50 border border-zinc-200 dark:border-zinc-800 rounded-lg hover:bg-zinc-100 dark:hover:bg-zinc-900 transition-colors">
-                      <div className="flex items-center gap-3">
-                        <div className="p-2 rounded-md bg-zinc-200 dark:bg-zinc-800">
-                          <FileText className="h-4 w-4 text-zinc-600 dark:text-zinc-400" />
-                        </div>
-                        <div>
-                          <span className="text-sm font-medium text-zinc-900 dark:text-zinc-100 block">
-                            Pickup Number
-                          </span>
-                          <span className="text-xs text-zinc-500 dark:text-zinc-400 font-mono">
-                            {ship.shipment_details?.pickup_number || "N/A"}
-                          </span>
-                        </div>
-                      </div>
-                      <div className="flex gap-1">
-                        <Button variant="ghost" size="icon" className="h-8 w-8 text-zinc-500 hover:text-zinc-900 dark:hover:text-zinc-100">
-                          <Eye className="h-4 w-4" />
-                        </Button>
-                        <Button variant="ghost" size="icon" className="h-8 w-8 text-zinc-500 hover:text-zinc-900 dark:hover:text-zinc-100">
-                          <Download className="h-4 w-4" />
-                        </Button>
-                      </div>
-                    </div>
-                    <div className="flex items-center justify-between p-4 bg-zinc-50 dark:bg-zinc-900/50 border border-zinc-200 dark:border-zinc-800 rounded-lg hover:bg-zinc-100 dark:hover:bg-zinc-900 transition-colors">
-                      <div className="flex items-center gap-3">
-                        <div className="p-2 rounded-md bg-zinc-200 dark:bg-zinc-800">
-                          <FileText className="h-4 w-4 text-zinc-600 dark:text-zinc-400" />
-                        </div>
-                        <div>
-                          <span className="text-sm font-medium text-zinc-900 dark:text-zinc-100 block">
-                            Delivery Number
-                          </span>
-                          <span className="text-xs text-zinc-500 dark:text-zinc-400 font-mono">
-                            {ship.shipment_details?.delivery_number || "N/A"}
-                          </span>
-                        </div>
-                      </div>
-                      <div className="flex gap-1">
-                        <Button variant="ghost" size="icon" className="h-8 w-8 text-zinc-500 hover:text-zinc-900 dark:hover:text-zinc-100">
-                          <Eye className="h-4 w-4" />
-                        </Button>
-                        <Button variant="ghost" size="icon" className="h-8 w-8 text-zinc-500 hover:text-zinc-900 dark:hover:text-zinc-100">
-                          <Download className="h-4 w-4" />
-                        </Button>
-                      </div>
-                    </div>
-                  </div>
-                </CardContent>
-              </Card>
+                  ))}
+                </div>
+              </CardContent>
+            </Card>
 
-              {/* Assignment Bar */}
-              <AssignmentBar
-                containers={containers}
-                transporters={availableTransporters}
-                onConfirm={handleConfirmAssignment}
-              />
-
-              {/* Available Containers */}
-              <Card className="border-zinc-200 dark:border-zinc-800 shadow-sm">
-                <CardHeader className="pb-4">
-                  <CardTitle className="text-lg font-semibold flex items-center gap-2">
-                    <Package className="h-5 w-5 text-zinc-600 dark:text-zinc-400" />
-                    Ship Containers
+            {/* Ship Containers */}
+            <Card className="border-zinc-200 dark:border-zinc-800 shadow-sm">
+              <CardHeader className="pb-4">
+                <CardTitle className="text-lg font-semibold flex items-center gap-2">
+                  <Package className="h-5 w-5 text-zinc-600 dark:text-zinc-400" />
+                  Ship Containers
+                  {!isContainersLoading && (
                     <Badge
                       variant="outline"
                       className="ml-2 bg-brand-primary/10 text-brand-primary border-brand-primary/20 dark:bg-brand-primary/20 dark:text-brand-primary dark:border-brand-primary/30"
                     >
                       {availableContainers.length} Available
                     </Badge>
-                  </CardTitle>
+                  )}
+                </CardTitle>
+              </CardHeader>
+              <CardContent>
+                {isContainersLoading ? (
+                  <>
+                    <div className="grid grid-cols-1 gap-3 md:hidden">
+                      {Array.from({ length: 3 }).map((_, i) => (
+                        <div key={i} className="p-4 border rounded-lg bg-zinc-50 dark:bg-zinc-900/50 space-y-3">
+                          <div className="flex justify-between">
+                            <Skeleton className="h-4 w-24" />
+                            <Skeleton className="h-5 w-16" />
+                          </div>
+                          <div className="grid grid-cols-2 gap-2">
+                            <Skeleton className="h-3 w-12" />
+                            <Skeleton className="h-3 w-20" />
+                          </div>
+                        </div>
+                      ))}
+                    </div>
+                    <div className="hidden md:block rounded-lg border border-zinc-200 dark:border-zinc-800 overflow-hidden">
+                      <Table>
+                        <TableHeader>
+                          <TableRow className="bg-zinc-50/50 dark:bg-zinc-900/50">
+                            <TableHead className="font-bold text-zinc-800 dark:text-zinc-300 uppercase text-xs tracking-widest">Container ID</TableHead>
+                            <TableHead className="font-bold text-zinc-800 dark:text-zinc-300 uppercase text-xs tracking-widest">Type</TableHead>
+                            <TableHead className="font-bold text-zinc-800 dark:text-zinc-300 uppercase text-xs tracking-widest">Weight (tons)</TableHead>
+                            <TableHead className="font-bold text-zinc-800 dark:text-zinc-300 uppercase text-xs tracking-widest">Contents</TableHead>
+                            <TableHead className="font-bold text-zinc-800 dark:text-zinc-300 uppercase text-xs tracking-widest">Status</TableHead>
+                          </TableRow>
+                        </TableHeader>
+                        <TableBody>
+                          {Array.from({ length: 3 }).map((_, i) => (
+                            <TableRow key={i}>
+                              <TableCell><Skeleton className="h-4 w-20" /></TableCell>
+                              <TableCell><Skeleton className="h-4 w-32" /></TableCell>
+                              <TableCell><Skeleton className="h-4 w-12" /></TableCell>
+                              <TableCell><Skeleton className="h-4 w-32" /></TableCell>
+                              <TableCell><Skeleton className="h-5 w-20 rounded-full" /></TableCell>
+                            </TableRow>
+                          ))}
+                        </TableBody>
+                      </Table>
+                    </div>
+                  </>
+                ) : availableContainers.length === 0 ? (
+                  <div className="text-center py-12">
+                    <Package className="mx-auto h-12 w-12 text-zinc-300 dark:text-zinc-700" />
+                    <p className="mt-4 text-sm font-medium text-zinc-500 dark:text-zinc-400">No containers remaining</p>
+                    <p className="mt-1 text-xs text-zinc-400 dark:text-zinc-500">All containers have been assigned</p>
+                  </div>
+                ) : (
+                  <>
+                    <div className="grid grid-cols-1 gap-3 md:hidden">
+                      {availableContainers.map((container) => (
+                        <div key={container.id} className="p-4 border rounded-lg bg-zinc-50 dark:bg-zinc-900/50">
+                          <div className="flex justify-between items-start mb-2">
+                            <div>
+                              <p className="text-xs font-mono font-bold text-zinc-900 dark:text-zinc-100">{container.id}</p>
+                              <p className="text-[10px] text-zinc-500">{container.type}</p>
+                            </div>
+                            <Badge variant="outline" className="bg-brand-primary/10 text-brand-primary border-brand-primary/20">Available</Badge>
+                          </div>
+                          <div className="grid grid-cols-2 gap-2 mt-2">
+                            <div>
+                              <p className="text-[10px] uppercase tracking-wider text-zinc-800 dark:text-zinc-300 font-bold mb-1">Weight</p>
+                              <p className="text-xs">{container.weight} tons</p>
+                            </div>
+                            <div>
+                              <p className="text-[10px] uppercase tracking-wider text-zinc-800 dark:text-zinc-300 font-bold mb-1">Contents</p>
+                              <p className="text-xs truncate">{container.contents}</p>
+                            </div>
+                          </div>
+                        </div>
+                      ))}
+                    </div>
+                    <div className="hidden md:block rounded-lg border border-zinc-200 dark:border-zinc-800 overflow-hidden">
+                      <Table>
+                        <TableHeader>
+                          <TableRow className="bg-zinc-50/50 dark:bg-zinc-900/50">
+                            <TableHead className="font-bold text-zinc-800 dark:text-zinc-300 uppercase text-xs tracking-widest">Container ID</TableHead>
+                            <TableHead className="font-bold text-zinc-800 dark:text-zinc-300 uppercase text-xs tracking-widest">Type</TableHead>
+                            <TableHead className="font-bold text-zinc-800 dark:text-zinc-300 uppercase text-xs tracking-widest">Weight (tons)</TableHead>
+                            <TableHead className="font-bold text-zinc-800 dark:text-zinc-300 uppercase text-xs tracking-widest">Contents</TableHead>
+                            <TableHead className="font-bold text-zinc-800 dark:text-zinc-300 uppercase text-xs tracking-widest">Status</TableHead>
+                          </TableRow>
+                        </TableHeader>
+                        <TableBody>
+                          {availableContainers.map((container) => (
+                            <TableRow key={container.id}>
+                              <TableCell className="font-medium font-mono text-zinc-900 dark:text-zinc-100">{container.id}</TableCell>
+                              <TableCell>{container.type}</TableCell>
+                              <TableCell>{container.weight} tons</TableCell>
+                              <TableCell>{container.contents}</TableCell>
+                              <TableCell>
+                                <Badge variant="outline" className="bg-brand-primary/10 text-brand-primary border-brand-primary/20">Available</Badge>
+                              </TableCell>
+                            </TableRow>
+                          ))}
+                        </TableBody>
+                      </Table>
+                    </div>
+                  </>
+                )}
+              </CardContent>
+            </Card>
+
+            {/* Assignment History */}
+            {(isShipLoading || assignments.length > 0) && (
+              <Card className="border-zinc-200 dark:border-zinc-800 shadow-sm">
+                <CardHeader className="pb-4">
+                  <div className="flex items-center justify-between">
+                    <CardTitle className="text-lg font-semibold flex items-center gap-2">
+                      <DollarSign className="h-5 w-5 text-zinc-600 dark:text-zinc-400" />
+                      Assignment History
+                      {!isShipLoading && (
+                        <Badge variant="outline" className="ml-2 bg-zinc-100 text-zinc-700 border-zinc-200 dark:bg-zinc-800 dark:text-zinc-300 dark:border-zinc-700">
+                          {assignments.length}
+                        </Badge>
+                      )}
+                    </CardTitle>
+                    {!isShipLoading && (
+                      <Button
+                        variant="default"
+                        size="sm"
+                        onClick={() => confirmPrice(shipmentId)}
+                        disabled={isConfirming}
+                        className="bg-brand-primary hover:bg-brand-primary/90 text-white"
+                      >
+                        {isConfirming ? <Loader2 className="h-4 w-4 mr-2 animate-spin" /> : <DollarSign className="h-4 w-4 mr-2" />}
+                        Confirm Price
+                      </Button>
+                    )}
+                  </div>
                 </CardHeader>
                 <CardContent>
-                  {availableContainers.length === 0 ? (
-                    <div className="text-center py-12">
-                      <Package className="mx-auto h-12 w-12 text-zinc-300 dark:text-zinc-700" />
-                      <p className="mt-4 text-sm font-medium text-zinc-500 dark:text-zinc-400">
-                        No containers remaining
-                      </p>
-                      <p className="mt-1 text-xs text-zinc-400 dark:text-zinc-500">
-                        All containers have been assigned
-                      </p>
-                    </div>
-                  ) : (
-                    <>
-                      {/* Mobile Containers Grid */}
-                      <div className="grid grid-cols-1 gap-3 md:hidden">
-                        {availableContainers.map((container) => (
-                          <div key={container.id} className="p-4 border rounded-lg bg-zinc-50 dark:bg-zinc-900/50">
-                            <div className="flex justify-between items-start mb-2">
-                              <div>
-                                <p className="text-xs font-mono font-bold text-zinc-900 dark:text-zinc-100">{container.id}</p>
-                                <p className="text-[10px] text-zinc-500">{container.type}</p>
-                              </div>
-                              <Badge variant="outline" className="bg-brand-primary/10 text-brand-primary border-brand-primary/20">Available</Badge>
-                            </div>
-                            <div className="grid grid-cols-2 gap-2 mt-2">
-                              <div>
-                                <p className="text-[8px] uppercase tracking-wider text-zinc-400 font-bold">Weight</p>
-                                <p className="text-xs">{container.weight} tons</p>
-                              </div>
-                              <div>
-                                <p className="text-[8px] uppercase tracking-wider text-zinc-400 font-bold">Contents</p>
-                                <p className="text-xs truncate">{container.contents}</p>
-                              </div>
+                  {isShipLoading ? (
+                    <div className="space-y-4">
+                      <div className="grid grid-cols-1 gap-4 md:hidden">
+                        {Array.from({ length: 2 }).map((_, i) => (
+                          <div key={i} className="p-4 border rounded-lg bg-zinc-50 dark:bg-zinc-900/50 space-y-3">
+                            <div className="flex justify-between">
+                              <Skeleton className="h-4 w-full" />
+                              <Skeleton className="h-4 w-3/4" />
                             </div>
                           </div>
                         ))}
                       </div>
-
-                      {/* Desktop Containers Table */}
                       <div className="hidden md:block rounded-lg border border-zinc-200 dark:border-zinc-800 overflow-hidden">
                         <Table>
                           <TableHeader>
                             <TableRow className="bg-zinc-50/50 dark:bg-zinc-900/50">
-                              <TableHead className="font-semibold text-zinc-400 uppercase text-[10px] tracking-widest">
-                                Container ID
-                              </TableHead>
-                              <TableHead className="font-semibold text-zinc-400 uppercase text-[10px] tracking-widest">
-                                Type
-                              </TableHead>
-                              <TableHead className="font-semibold text-zinc-400 uppercase text-[10px] tracking-widest">
-                                Weight (tons)
-                              </TableHead>
-                              <TableHead className="font-semibold text-zinc-400 uppercase text-[10px] tracking-widest">
-                                Contents
-                              </TableHead>
-                              <TableHead className="font-semibold text-zinc-400 uppercase text-[10px] tracking-widest">
-                                Status
-                              </TableHead>
+                              <TableHead className="font-bold text-zinc-800 dark:text-zinc-300 uppercase text-xs tracking-widest">Assignment Date</TableHead>
+                              <TableHead className="font-bold text-zinc-800 dark:text-zinc-300 uppercase text-xs tracking-widest">Containers</TableHead>
+                              <TableHead className="font-bold text-zinc-800 dark:text-zinc-300 uppercase text-xs tracking-widest">Transporter</TableHead>
+                              <TableHead className="font-bold text-zinc-800 dark:text-zinc-300 uppercase text-xs tracking-widest">Price</TableHead>
+                              <TableHead className="font-bold text-zinc-800 dark:text-zinc-300 uppercase text-xs tracking-widest text-right">Actions</TableHead>
                             </TableRow>
                           </TableHeader>
                           <TableBody>
-                            {availableContainers.map((container) => (
-                              <TableRow key={container.id}>
-                                <TableCell className="font-medium font-mono text-zinc-900 dark:text-zinc-100">
-                                  {container.id}
-                                </TableCell>
-                                <TableCell className="text-zinc-600 dark:text-zinc-400">
-                                  {container.type}
-                                </TableCell>
-                                <TableCell className="text-zinc-600 dark:text-zinc-400">
-                                  {container.weight} tons
-                                </TableCell>
-                                <TableCell className="text-zinc-600 dark:text-zinc-400">
-                                  {container.contents}
+                            {Array.from({ length: 2 }).map((_, i) => (
+                              <TableRow key={i}>
+                                <TableCell><Skeleton className="h-4 w-24" /></TableCell>
+                                <TableCell><Skeleton className="h-4 w-32" /></TableCell>
+                                <TableCell><Skeleton className="h-4 w-32" /></TableCell>
+                                <TableCell><Skeleton className="h-4 w-16" /></TableCell>
+                                <TableCell><Skeleton className="h-8 w-16 ml-auto" /></TableCell>
+                              </TableRow>
+                            ))}
+                          </TableBody>
+                        </Table>
+                      </div>
+                    </div>
+                  ) : (
+                    <>
+                      <div className="grid grid-cols-1 gap-4 md:hidden">
+                        {assignments.map((assignment, index) => (
+                          <div key={index} className="p-4 border rounded-lg bg-zinc-50 dark:bg-zinc-900/50">
+                            <div className="flex justify-between items-start mb-3">
+                              <div className="flex items-center gap-2 text-zinc-600 dark:text-zinc-400">
+                                <Calendar className="h-3.5 w-3.5" />
+                                <span className="text-xs">{assignment.date.toLocaleDateString()}</span>
+                              </div>
+                              <div className="flex items-center gap-1 font-bold">
+                                <DollarSign className="h-3.5 w-3.5" />
+                                {assignment.price.toLocaleString()}
+                              </div>
+                            </div>
+                            <div className="mb-3">
+                              <p className="text-[10px] uppercase text-zinc-800 dark:text-zinc-300 font-bold mb-1">Transporter</p>
+                              <p className="text-sm font-medium">{assignment.transporter}</p>
+                            </div>
+                            <div className="mb-4">
+                              <p className="text-[10px] uppercase text-zinc-800 dark:text-zinc-300 font-bold mb-1">Containers</p>
+                              <div className="flex flex-wrap gap-1">
+                                {assignment.containers.map((c) => (
+                                  <Badge key={c.id} variant="outline" className="font-mono text-[10px] px-1 h-5">{c.id}</Badge>
+                                ))}
+                              </div>
+                            </div>
+                            <div className="flex gap-2 pt-2 border-t">
+                              <Button variant="outline" size="sm" onClick={() => handleEdit(index)} className="flex-1 h-8">
+                                <Edit className="h-3.5 w-3.5 mr-1.5" /> Edit
+                              </Button>
+                              <Button variant="outline" size="sm" onClick={() => handleRemoveClick(index)} className="flex-1 h-8 text-red-600">
+                                <Trash2 className="h-3.5 w-3.5 mr-1.5" /> Remove
+                              </Button>
+                            </div>
+                          </div>
+                        ))}
+                      </div>
+                      <div className="hidden md:block rounded-lg border border-zinc-200 dark:border-zinc-800 overflow-hidden">
+                        <Table>
+                          <TableHeader>
+                            <TableRow className="bg-zinc-50/50 dark:bg-zinc-900/50">
+                              <TableHead className="font-bold text-zinc-800 dark:text-zinc-300 uppercase text-xs tracking-widest">Assignment Date</TableHead>
+                              <TableHead className="font-bold text-zinc-800 dark:text-zinc-300 uppercase text-xs tracking-widest">Containers</TableHead>
+                              <TableHead className="font-bold text-zinc-800 dark:text-zinc-300 uppercase text-xs tracking-widest">Transporter</TableHead>
+                              <TableHead className="font-bold text-zinc-800 dark:text-zinc-300 uppercase text-xs tracking-widest">Price</TableHead>
+                              <TableHead className="font-bold text-zinc-800 dark:text-zinc-300 uppercase text-xs tracking-widest text-right">Actions</TableHead>
+                            </TableRow>
+                          </TableHeader>
+                          <TableBody>
+                            {assignments.map((assignment, index) => (
+                              <TableRow key={index}>
+                                <TableCell>
+                                  <div className="flex items-center gap-2">
+                                    <Calendar className="h-3.5 w-3.5 text-zinc-400" />
+                                    <span className="text-sm">{assignment.date.toLocaleDateString()}</span>
+                                  </div>
                                 </TableCell>
                                 <TableCell>
-                                  <Badge
-                                    variant="outline"
-                                    className="bg-brand-primary/10 text-brand-primary border-brand-primary/20 dark:bg-brand-primary/20 dark:text-brand-primary dark:border-brand-primary/30"
-                                  >
-                                    Available
-                                  </Badge>
+                                  <div className="flex flex-wrap gap-1">
+                                    {assignment.containers.map((c) => (
+                                      <Badge key={c.id} variant="outline" className="font-mono text-xs">{c.id}</Badge>
+                                    ))}
+                                  </div>
+                                </TableCell>
+                                <TableCell className="font-medium">{assignment.transporter}</TableCell>
+                                <TableCell className="font-semibold">
+                                  <div className="flex items-center gap-1">
+                                    <DollarSign className="h-3.5 w-3.5 text-zinc-400" />
+                                    {assignment.price.toLocaleString()}
+                                  </div>
+                                </TableCell>
+                                <TableCell className="text-right">
+                                  <div className="flex gap-2 justify-end">
+                                    <Button variant="outline" size="sm" onClick={() => handleEdit(index)} className="h-8">
+                                      <Edit className="h-3.5 w-3.5 mr-1.5" /> Edit
+                                    </Button>
+                                    <Button variant="outline" size="sm" onClick={() => handleRemoveClick(index)} className="h-8 text-red-600">
+                                      <Trash2 className="h-3.5 w-3.5 mr-1.5" /> Remove
+                                    </Button>
+                                  </div>
                                 </TableCell>
                               </TableRow>
                             ))}
@@ -661,233 +769,48 @@ export const ShipmentDetailView = ({ shipmentId }: ShipmentDetailViewProps) => {
                   )}
                 </CardContent>
               </Card>
-
-              {/* Assignment History */}
-              {assignments.length > 0 && (
-                <Card className="border-zinc-200 dark:border-zinc-800 shadow-sm">
-                  <CardHeader className="pb-4">
-                    <div className="flex items-center justify-between">
-                      <CardTitle className="text-lg font-semibold flex items-center gap-2">
-                        <DollarSign className="h-5 w-5 text-zinc-600 dark:text-zinc-400" />
-                        Assignment History
-                        <Badge
-                          variant="outline"
-                          className="ml-2 bg-zinc-100 text-zinc-700 border-zinc-200 dark:bg-zinc-800 dark:text-zinc-300 dark:border-zinc-700"
-                        >
-                          {assignments.length}
-                        </Badge>
-                      </CardTitle>
-                      <Button
-                        variant="default"
-                        size="sm"
-                        onClick={() => confirmPrice(shipmentId)}
-                        disabled={isConfirming}
-                        className="bg-brand-primary hover:bg-brand-primary/90 text-white"
-                      >
-                        {isConfirming ? (
-                          <Loader2 className="h-4 w-4 mr-2 animate-spin" />
-                        ) : (
-                          <DollarSign className="h-4 w-4 mr-2" />
-                        )}
-                        Confirm Price
-                      </Button>
-                    </div>
-                  </CardHeader>
-                  <CardContent>
-                    {/* Mobile Assignment History Cards */}
-                    <div className="grid grid-cols-1 gap-4 md:hidden">
-                      {assignments.map((assignment, index) => (
-                        <div key={index} className="p-4 border rounded-lg bg-zinc-50 dark:bg-zinc-900/50">
-                          <div className="flex justify-between items-start mb-3">
-                            <div className="flex items-center gap-2 text-zinc-600 dark:text-zinc-400">
-                              <Calendar className="h-3.5 w-3.5" />
-                              <span className="text-xs">
-                                {assignment.date.toLocaleDateString()}
-                              </span>
-                            </div>
-                            <div className="flex items-center gap-1 font-bold text-zinc-900 dark:text-zinc-100">
-                              <DollarSign className="h-3.5 w-3.5" />
-                              {assignment.price.toLocaleString()}
-                            </div>
-                          </div>
-                          <div className="mb-3">
-                            <p className="text-[10px] uppercase tracking-widest text-zinc-400 font-bold mb-1">Transporter</p>
-                            <p className="text-sm font-medium">{assignment.transporter}</p>
-                          </div>
-                          <div className="mb-4">
-                            <p className="text-[10px] uppercase tracking-widest text-zinc-400 font-bold mb-1">Containers</p>
-                            <div className="flex flex-wrap gap-1">
-                              {assignment.containers.map((c) => (
-                                <Badge
-                                  key={c.id}
-                                  variant="outline"
-                                  className="font-mono text-[10px] px-1 h-5"
-                                >
-                                  {c.id}
-                                </Badge>
-                              ))}
-                            </div>
-                          </div>
-                          <div className="flex gap-2 pt-2 border-t">
-                            <Button
-                              variant="outline"
-                              size="sm"
-                              onClick={() => handleEdit(index)}
-                              className="flex-1 h-8"
-                            >
-                              <Edit className="h-3.5 w-3.5 mr-1.5" />
-                              Edit
-                            </Button>
-                            <Button
-                              variant="outline"
-                              size="sm"
-                              onClick={() => handleRemoveClick(index)}
-                              className="flex-1 h-8 text-red-600"
-                            >
-                              <Trash2 className="h-3.5 w-3.5 mr-1.5" />
-                              Remove
-                            </Button>
-                          </div>
-                        </div>
-                      ))}
-                    </div>
-
-                    {/* Desktop Assignment History Table */}
-                    <div className="hidden md:block rounded-lg border border-zinc-200 dark:border-zinc-800 overflow-hidden">
-                      <Table>
-                        <TableHeader>
-                          <TableRow className="bg-zinc-50/50 dark:bg-zinc-900/50">
-                            <TableHead className="font-semibold text-zinc-400 uppercase text-[10px] tracking-widest">
-                              Assignment Date
-                            </TableHead>
-                            <TableHead className="font-semibold text-zinc-400 uppercase text-[10px] tracking-widest">
-                              Containers
-                            </TableHead>
-                            <TableHead className="font-semibold text-zinc-400 uppercase text-[10px] tracking-widest">
-                              Transporter
-                            </TableHead>
-                            <TableHead className="font-semibold text-zinc-400 uppercase text-[10px] tracking-widest">
-                              Price
-                            </TableHead>
-                            <TableHead className="font-semibold text-zinc-400 uppercase text-[10px] tracking-widest text-right">
-                              Actions
-                            </TableHead>
-                          </TableRow>
-                        </TableHeader>
-                        <TableBody>
-                          {assignments.map((assignment, index) => (
-                            <TableRow key={index}>
-                              <TableCell className="text-zinc-600 dark:text-zinc-400">
-                                <div className="flex items-center gap-2">
-                                  <Calendar className="h-3.5 w-3.5 text-zinc-400" />
-                                  <span className="text-sm">
-                                    {assignment.date.toLocaleString("en-US", {
-                                      year: "numeric",
-                                      month: "short",
-                                      day: "numeric",
-                                      hour: "numeric",
-                                      minute: "2-digit",
-                                    })}
-                                  </span>
-                                </div>
-                              </TableCell>
-                              <TableCell>
-                                <div className="flex flex-wrap gap-1">
-                                  {assignment.containers.map((c) => (
-                                    <Badge
-                                      key={c.id}
-                                      variant="outline"
-                                      className="font-mono text-xs bg-zinc-100 text-zinc-700 border-zinc-200 dark:bg-zinc-800 dark:text-zinc-300 dark:border-zinc-700"
-                                    >
-                                      {c.id}
-                                    </Badge>
-                                  ))}
-                                </div>
-                              </TableCell>
-                              <TableCell className="font-medium text-zinc-900 dark:text-zinc-100">
-                                {assignment.transporter}
-                              </TableCell>
-                              <TableCell className="font-semibold text-zinc-900 dark:text-zinc-100">
-                                <div className="flex items-center gap-1">
-                                  <DollarSign className="h-3.5 w-3.5 text-zinc-400" />
-                                  {assignment.price.toLocaleString()}
-                                </div>
-                              </TableCell>
-                              <TableCell className="text-right">
-                                <div className="flex gap-2 justify-end">
-                                  <Button
-                                    variant="outline"
-                                    size="sm"
-                                    onClick={() => handleEdit(index)}
-                                    className="h-8"
-                                  >
-                                    <Edit className="h-3.5 w-3.5 mr-1.5" />
-                                    Edit
-                                  </Button>
-                                  <Button
-                                    variant="outline"
-                                    size="sm"
-                                    onClick={() => handleRemoveClick(index)}
-                                    className="h-8 text-red-600 hover:text-red-700 hover:bg-red-50 dark:hover:bg-red-900/20 dark:text-red-400 dark:hover:text-red-300"
-                                  >
-                                    <Trash2 className="h-3.5 w-3.5 mr-1.5" />
-                                    Remove
-                                  </Button>
-                                </div>
-                              </TableCell>
-                            </TableRow>
-                          ))}
-                        </TableBody>
-                      </Table>
-                    </div>
-                  </CardContent>
-                </Card>
-              )}
-            </div>
-
-
-            {/* Right Column */}
-            <div className="lg:w-96 space-y-6">
-              <Card className="border-zinc-200 dark:border-zinc-800 shadow-sm sticky top-6">
-                <CardHeader className="pb-4">
-                  <CardTitle className="text-lg font-semibold flex items-center gap-2">
-                    <Ship className="h-5 w-5 text-zinc-600 dark:text-zinc-400" />
-                    Available Transporters
-                  </CardTitle>
-                </CardHeader>
-                <CardContent className="space-y-4 max-h-[80vh] overflow-y-auto pr-2">
-                  {isQuotesLoading ? (
-                    <div className="text-center py-8">
-                      <Loader2 className="mx-auto h-6 w-6 animate-spin text-zinc-400" />
-                      <p className="mt-2 text-sm text-zinc-500">Loading quotes...</p>
-                    </div>
-                  ) : isQuotesError ? (
-                    <div className="text-center py-8">
-                      <AlertTriangle className="mx-auto h-8 w-8 text-red-500 opacity-50" />
-                      <p className="mt-2 text-sm text-zinc-500">Failed to load quotes</p>
-                    </div>
-                  ) : !transporterQuotes || transporterQuotes.length === 0 ? (
-                    <div className="text-center py-8">
-                      <Ship className="mx-auto h-12 w-12 text-zinc-300 dark:text-zinc-700" />
-                      <p className="mt-4 text-sm font-medium text-zinc-500 dark:text-zinc-400">
-                        No quotes available
-                      </p>
-                    </div>
-                  ) : (
-                    <div className="space-y-3">
-                      {transporterQuotes.map((quoteData, index) => (
-                        <TransporterQuoteCard key={index} data={quoteData} />
-                      ))}
-                    </div>
-                  )}
-                </CardContent>
-              </Card>
-            </div>
-
+            )}
           </div>
-        )}
 
-        {/* Edit Modal */}
+          {/* Right Column */}
+          <div className="lg:w-96 space-y-6">
+            <Card className="border-zinc-200 dark:border-zinc-800 shadow-sm sticky top-6">
+              <CardHeader className="pb-4">
+                <CardTitle className="text-lg font-semibold flex items-center gap-2">
+                  <Ship className="h-5 w-5 text-zinc-600 dark:text-zinc-400" />
+                  Available Transporters
+                </CardTitle>
+              </CardHeader>
+              <CardContent className="space-y-4 max-h-[80vh] overflow-y-auto pr-2">
+                {isQuotesLoading ? (
+                  <div className="text-center py-8">
+                    <Loader2 className="mx-auto h-6 w-6 animate-spin text-zinc-400" />
+                    <p className="mt-2 text-sm text-zinc-500">Loading quotes...</p>
+                  </div>
+                ) : isQuotesError ? (
+                  <div className="text-center py-8 text-sm text-red-500">Failed to load quotes</div>
+                ) : !transporterQuotes || transporterQuotes.length === 0 ? (
+                  <div className="text-center py-8 text-sm text-zinc-500 font-medium">No quotes available</div>
+                ) : (
+                  <div className="space-y-3">
+                    {transporterQuotes.map((quoteData, index) => (
+                      <TransporterQuoteCard key={index} data={quoteData} />
+                    ))}
+                  </div>
+                )}
+              </CardContent>
+            </Card>
+          </div>
+        </div>
+
+        {/* Floating Assignment Bar */}
+        <AssignmentBar
+          containers={containers}
+          transporters={availableTransporters}
+          onConfirm={handleConfirmAssignment}
+        />
+
+        {/* Modals & Dialogs */}
         <EditAssignmentModal
           open={isEditModalOpen}
           onOpenChange={setIsEditModalOpen}
@@ -895,7 +818,6 @@ export const ShipmentDetailView = ({ shipmentId }: ShipmentDetailViewProps) => {
           onSave={handleSaveEdit}
         />
 
-        {/* Delete Confirmation Dialog */}
         <Dialog open={isDeleteDialogOpen} onOpenChange={setIsDeleteDialogOpen}>
           <DialogContent className="sm:max-w-[550px]">
             <DialogHeader className="space-y-3">
@@ -903,65 +825,22 @@ export const ShipmentDetailView = ({ shipmentId }: ShipmentDetailViewProps) => {
                 <div className="flex items-center justify-center w-12 h-12 rounded-full bg-red-100 dark:bg-red-900/20">
                   <AlertTriangle className="w-6 h-6 text-red-600 dark:text-red-400" />
                 </div>
-                <DialogTitle className="text-lg font-semibold">
-                  Remove Assignment
-                </DialogTitle>
+                <DialogTitle className="text-lg font-semibold">Remove Assignment</DialogTitle>
               </div>
               <DialogDescription className="text-sm text-zinc-600 dark:text-zinc-400 pt-2">
-                Are you sure you want to remove this assignment? The containers
-                will be returned to the available pool and can be reassigned.
+                Are you sure you want to remove this assignment? The containers will be returned to the available pool.
               </DialogDescription>
               {removingIndex !== null && assignments[removingIndex] && (
-                <div className="mt-4 p-3 bg-zinc-50 dark:bg-zinc-900/50 rounded-lg border border-zinc-200 dark:border-zinc-800">
-                  <div className="space-y-1.5 text-sm">
-                    <div className="flex items-center gap-2">
-                      <span className="text-zinc-500 dark:text-zinc-400">
-                        Transporter:
-                      </span>
-                      <span className="font-medium text-zinc-900 dark:text-zinc-100">
-                        {assignments[removingIndex].transporter}
-                      </span>
-                    </div>
-                    <div className="flex items-center gap-2">
-                      <span className="text-zinc-500 dark:text-zinc-400">
-                        Containers:
-                      </span>
-                      <span className="font-medium text-zinc-900 dark:text-zinc-100">
-                        {assignments[removingIndex].containers.length}
-                      </span>
-                    </div>
-                    <div className="flex items-center gap-2">
-                      <span className="text-zinc-500 dark:text-zinc-400">
-                        Price:
-                      </span>
-                      <span className="font-medium text-zinc-900 dark:text-zinc-100">
-                        ${assignments[removingIndex].price.toLocaleString()}
-                      </span>
-                    </div>
-                  </div>
+                <div className="mt-4 p-3 bg-zinc-50 dark:bg-zinc-900/50 rounded-lg border border-zinc-200 dark:border-zinc-800 text-sm space-y-1.5">
+                  <div><span className="text-zinc-500">Transporter: </span><span className="font-medium">{assignments[removingIndex].transporter}</span></div>
+                  <div><span className="text-zinc-500">Containers: </span><span className="font-medium">{assignments[removingIndex].containers.length}</span></div>
+                  <div><span className="text-zinc-500">Price: </span><span className="font-medium">${assignments[removingIndex].price.toLocaleString()}</span></div>
                 </div>
               )}
             </DialogHeader>
             <DialogFooter className="flex-row gap-3 sm:gap-3 mt-6">
-              <Button
-                type="button"
-                variant="outline"
-                onClick={() => {
-                  setIsDeleteDialogOpen(false);
-                  setRemovingIndex(null);
-                }}
-                className="flex-1"
-              >
-                Cancel
-              </Button>
-              <Button
-                type="button"
-                onClick={handleConfirmRemove}
-                className="flex-1 bg-red-600 hover:bg-red-700 text-white dark:bg-red-600 dark:hover:bg-red-700"
-              >
-                <Trash2 className="w-4 h-4 mr-2" />
-                Remove Assignment
-              </Button>
+              <Button type="button" variant="outline" onClick={() => { setIsDeleteDialogOpen(false); setRemovingIndex(null); }} className="flex-1">Cancel</Button>
+              <Button type="button" onClick={handleConfirmRemove} className="flex-1 bg-red-600 hover:bg-red-700 text-white">Remove Assignment</Button>
             </DialogFooter>
           </DialogContent>
         </Dialog>

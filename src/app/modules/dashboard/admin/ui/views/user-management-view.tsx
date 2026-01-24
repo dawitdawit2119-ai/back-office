@@ -51,6 +51,7 @@ import { SidebarTrigger } from "@/components/ui/sidebar";
 import { User, UserRole } from "@/types";
 import { api } from "@/lib/api";
 import { cn } from "@/lib/utils";
+import { Skeleton } from "@/components/ui/skeleton";
 
 const createUserSchema = z.object({
   name: z.string().min(2, "Name must be at least 2 characters"),
@@ -373,7 +374,31 @@ export const UserManagementView = () => {
           <CardContent>
             {/* Mobile Users View */}
             <div className="grid grid-cols-1 gap-4 md:hidden">
-              {filteredUsers.length === 0 ? (
+              {isLoading ? (
+                // Mobile Loading Skeletons
+                Array.from({ length: 3 }).map((_, i) => (
+                  <div key={i} className="p-4 border rounded-lg space-y-3 bg-zinc-50 dark:bg-zinc-900/50">
+                    <div className="flex justify-between items-start">
+                      <div className="space-y-2">
+                        <Skeleton className="h-4 w-32" />
+                        <Skeleton className="h-3 w-20" />
+                      </div>
+                      <Skeleton className="h-5 w-16 rounded-full" />
+                    </div>
+                    <div className="space-y-2">
+                      <Skeleton className="h-3 w-40" />
+                      <Skeleton className="h-3 w-32" />
+                    </div>
+                    <div className="flex justify-between items-center pt-2 border-t">
+                      <Skeleton className="h-5 w-20 rounded-full" />
+                      <div className="flex gap-2">
+                        <Skeleton className="h-8 w-8 rounded-md" />
+                        <Skeleton className="h-8 w-8 rounded-md" />
+                      </div>
+                    </div>
+                  </div>
+                ))
+              ) : filteredUsers.length === 0 ? (
                 <div className="py-8 text-center text-zinc-500">No users found</div>
               ) : (
                 filteredUsers.map((user) => (
@@ -451,28 +476,40 @@ export const UserManagementView = () => {
               <table className="w-full text-left text-sm">
                 <thead>
                   <tr className="border-b border-zinc-100 dark:border-zinc-800">
-                    <th className="pb-3 font-semibold text-zinc-400 uppercase text-[10px] tracking-widest">
+                    <th className="pb-3 font-bold text-zinc-800 dark:text-zinc-300 uppercase text-xs tracking-widest">
                       User
                     </th>
-                    <th className="pb-3 font-semibold text-zinc-400 uppercase text-[10px] tracking-widest">
+                    <th className="pb-3 font-bold text-zinc-800 dark:text-zinc-300 uppercase text-xs tracking-widest">
                       Contact
                     </th>
-                    <th className="pb-3 font-semibold text-zinc-400 uppercase text-[10px] tracking-widest">
+                    <th className="pb-3 font-bold text-zinc-800 dark:text-zinc-300 uppercase text-xs tracking-widest">
                       Role
                     </th>
-                    <th className="pb-3 font-semibold text-zinc-400 uppercase text-[10px] tracking-widest">
+                    <th className="pb-3 font-bold text-zinc-800 dark:text-zinc-300 uppercase text-xs tracking-widest">
                       Status
                     </th>
-                    <th className="pb-3 font-semibold text-zinc-400 uppercase text-[10px] tracking-widest">
+                    <th className="pb-3 font-bold text-zinc-800 dark:text-zinc-300 uppercase text-xs tracking-widest">
                       Created
                     </th>
-                    <th className="pb-3 font-semibold text-zinc-400 uppercase text-[10px] tracking-widest text-right">
+                    <th className="pb-3 font-bold text-zinc-800 dark:text-zinc-300 uppercase text-xs tracking-widest text-right">
                       Actions
                     </th>
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-zinc-50 dark:divide-zinc-800">
-                  {filteredUsers.length === 0 ? (
+                  {isLoading ? (
+                    // Table Loading Skeletons
+                    Array.from({ length: 5 }).map((_, i) => (
+                      <tr key={i}>
+                        <td className="py-3"><Skeleton className="h-4 w-32" /></td>
+                        <td className="py-3"><Skeleton className="h-4 w-48" /></td>
+                        <td className="py-3"><Skeleton className="h-5 w-20 rounded-full" /></td>
+                        <td className="py-3"><Skeleton className="h-5 w-16 rounded-full" /></td>
+                        <td className="py-3"><Skeleton className="h-4 w-20" /></td>
+                        <td className="py-3 text-right"><Skeleton className="h-8 w-20 ml-auto" /></td>
+                      </tr>
+                    ))
+                  ) : filteredUsers.length === 0 ? (
                     <tr>
                       <td colSpan={6} className="py-8 text-center text-zinc-500">
                         No users found

@@ -9,7 +9,7 @@ interface QuickActionsProps {
 
 export function QuickActions({ onAddUser, onExport }: QuickActionsProps) {
   return (
-    <Card className="border-zinc-200 dark:border-zinc-800 bg-white dark:bg-zinc-900 shadow-sm">
+    <Card className="border-zinc-200 dark:border-zinc-800 bg-card shadow-sm">
       <CardHeader>
         <CardTitle className="text-sm font-bold uppercase tracking-widest text-zinc-500">Quick Actions</CardTitle>
       </CardHeader>

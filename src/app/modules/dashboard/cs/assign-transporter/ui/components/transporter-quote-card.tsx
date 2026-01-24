@@ -92,7 +92,7 @@ export function TransporterQuoteCard({ data }: TransporterQuoteCardProps) {
                                             <Truck className="h-3.5 w-3.5" />
                                         </div>
                                         <div className="flex flex-col">
-                                            <span className="text-[10px] uppercase text-zinc-400 font-semibold tracking-wider">Truck</span>
+                                            <span className="text-xs uppercase text-zinc-800 dark:text-zinc-300 font-bold tracking-wider">Truck</span>
                                             <span className="text-xs font-medium text-zinc-700 dark:text-zinc-300 capitalize truncate">
                                                 {quote.truck_type?.replace(/_/g, ' ') || 'N/A'}
                                             </span>
@@ -103,7 +103,7 @@ export function TransporterQuoteCard({ data }: TransporterQuoteCardProps) {
                                             <Box className="h-3.5 w-3.5" />
                                         </div>
                                         <div className="flex flex-col">
-                                            <span className="text-[10px] uppercase text-zinc-400 font-semibold tracking-wider">Container</span>
+                                            <span className="text-xs uppercase text-zinc-800 dark:text-zinc-300 font-bold tracking-wider">Container</span>
                                             <span className="text-xs font-medium text-zinc-700 dark:text-zinc-300 capitalize truncate">
                                                 {quote.container_size?.replace(/_/g, ' ') || 'N/A'}
                                             </span>
