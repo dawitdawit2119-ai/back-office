@@ -129,7 +129,7 @@ export function AssignmentBar({
       ) {
         showError(
           "Weight Out of Range",
-          `Total weight (${totalWeight}t) is outside transporter range (${selectedTransporter.minWeight}–${selectedTransporter.maxWeight}t).`
+          `Total weight (${totalWeight}) is outside transporter range (${selectedTransporter.minWeight}–${selectedTransporter.maxWeight}).`
         );
         return;
       }

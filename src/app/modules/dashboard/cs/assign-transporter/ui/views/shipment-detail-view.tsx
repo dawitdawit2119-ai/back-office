@@ -29,6 +29,9 @@ import {
   Mail,
   Loader2,
   AlertTriangle,
+  Hash,
+  Copy,
+  ExternalLink,
 } from "lucide-react";
 import Link from "next/link";
 import {
@@ -128,12 +131,12 @@ export const ShipmentDetailView = ({ shipmentId }: ShipmentDetailViewProps) => {
         new Date(q.valid_to) >= new Date()
       ) || [];
 
-      // Calculate min/max weight from all active quotes (convert kg to tons)
+      // Calculate min/max weight from all active quotes
       const minWeight = activeQuotes.length > 0
-        ? Math.min(...activeQuotes.map(q => q.gross_weight_min / 1000))
+        ? Math.min(...activeQuotes.map(q => q.gross_weight_min))
         : 0;
       const maxWeight = activeQuotes.length > 0
-        ? Math.max(...activeQuotes.map(q => q.gross_weight_max / 1000))
+        ? Math.max(...activeQuotes.map(q => q.gross_weight_max))
         : 0;
 
       return {
@@ -314,11 +317,10 @@ export const ShipmentDetailView = ({ shipmentId }: ShipmentDetailViewProps) => {
 
   return (
     <ProtectedRoute allowedRoles={["cs"]}>
-      <div className="flex flex-1 flex-col gap-6 p-4 md:p-6 lg:p-8 pt-8 md:pt-10 lg:pt-12">
+      <div className="flex flex-1 flex-col gap-6 p-4 md:p-6 lg:p-8 pt-4 md:pt-6 lg:pt-8">
         {/* Header with Breadcrumb */}
-        <div className="space-y-4 mt-6">
+        <div className="space-y-4">
           <div className="flex items-center gap-3">
-            <SidebarTrigger className="-ml-1" />
             <Breadcrumb>
               <BreadcrumbList>
                 <BreadcrumbItem>
@@ -386,63 +388,81 @@ export const ShipmentDetailView = ({ shipmentId }: ShipmentDetailViewProps) => {
                   Ship & Voyage Information
                 </CardTitle>
               </CardHeader>
-              <CardContent>
-                <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-                  <div className="space-y-1">
-                    <div className="flex items-center gap-2 text-sm font-bold text-zinc-800 dark:text-zinc-300">
-                      <MapPin className="h-4 w-4" />
-                      Origin Port
+              <CardContent className="pt-2">
+                <div className="flex flex-col space-y-8">
+                  {/* Journey Path Visual */}
+                  <div className="relative flex flex-col md:flex-row items-center justify-between gap-4 py-4">
+                    {/* Origin Node */}
+                    <div className="flex flex-col items-center md:items-start text-center md:text-left z-10 w-full md:w-1/3">
+                      <div className="flex items-center gap-2 text-[10px] font-bold text-zinc-400 uppercase tracking-widest mb-1.5">
+                        <MapPin className="h-3.5 w-3.5 text-brand-primary" />
+                        {ship?.origin?.toLowerCase().includes("djibouti") ? "Origin Port" : "Origin"}
+                      </div>
+                      <h3 className="text-xl font-bold text-zinc-900 dark:text-zinc-50 capitalize leading-tight mb-1">
+                        {isShipLoading ? <Skeleton className="h-7 w-40" /> : ship?.origin?.replace(/_/g, " ") || "N/A"}
+                      </h3>
+                      <div className="flex items-center gap-1.5 text-xs text-zinc-500 font-medium">
+                        <Calendar className="h-3 w-3" />
+                        {isShipLoading ? <Skeleton className="h-4 w-24" /> : ship?.pickup_date ? new Date(ship.pickup_date).toLocaleDateString(undefined, { month: 'short', day: 'numeric', year: 'numeric' }) : "N/A"}
+                      </div>
                     </div>
-                    <p className="text-base font-medium text-zinc-900 dark:text-zinc-100 pl-6 capitalize">
-                      {isShipLoading ? <Skeleton className="h-5 w-32" /> : ship?.origin?.replace(/_/g, " ") || "N/A"}
-                    </p>
+
+                    {/* Decorative Line & Icon */}
+                    <div className="flex-1 flex items-center justify-center relative w-full md:w-auto my-4 md:my-0">
+                      <div className="absolute inset-0 flex items-center justify-center pointer-events-none">
+                        <div className="w-full h-[2px] bg-gradient-to-r from-brand-primary/10 via-brand-primary/40 to-brand-primary/10 rounded-full" />
+                      </div>
+                      <div className="relative z-10 bg-white dark:bg-zinc-950 p-3 rounded-full border border-brand-primary/20 shadow-sm">
+                        <Ship className="h-6 w-6 text-brand-primary animate-pulse" />
+                      </div>
+                    </div>
+
+                    {/* Destination Node */}
+                    <div className="flex flex-col items-center md:items-end text-center md:text-right z-10 w-full md:w-1/3">
+                      <div className="flex items-center gap-2 md:flex-row-reverse text-[10px] font-bold text-zinc-400 uppercase tracking-widest mb-1.5">
+                        <MapPin className="h-3.5 w-3.5 text-brand-primary" />
+                        {ship?.destination?.toLowerCase().includes("djibouti") ? "Destination Port" : "Destination"}
+                      </div>
+                      <h3 className="text-xl font-bold text-zinc-900 dark:text-zinc-50 capitalize leading-tight mb-1">
+                        {isShipLoading ? <Skeleton className="h-7 w-40" /> : ship?.destination?.replace(/_/g, " ") || "N/A"}
+                      </h3>
+                      <div className="flex items-center gap-1.5 md:flex-row-reverse text-xs text-zinc-500 font-medium">
+                        <Calendar className="h-3 w-3" />
+                        {isShipLoading ? <Skeleton className="h-4 w-24" /> : ship?.delivery_date ? new Date(ship.delivery_date).toLocaleDateString(undefined, { month: 'short', day: 'numeric', year: 'numeric' }) : "N/A"}
+                      </div>
+                    </div>
                   </div>
-                  <div className="space-y-1">
-                    <div className="flex items-center gap-2 text-sm font-bold text-zinc-800 dark:text-zinc-300">
-                      <MapPin className="h-4 w-4" />
-                      Destination Port
+
+                  {/* Summary & Status Bar */}
+                  <div className="flex items-center justify-between px-6 py-3.5 rounded-xl bg-zinc-50/50 dark:bg-zinc-900/50 border border-zinc-100 dark:border-zinc-800">
+                    <div className="flex items-center gap-6">
+                      <div className="flex flex-col gap-1">
+                        <span className="text-[10px] uppercase font-bold text-zinc-400 tracking-wider">Status</span>
+                        {isShipLoading ? <Skeleton className="h-6 w-24 rounded-full" /> : ship && (
+                          <Badge
+                            variant="outline"
+                            className={cn(
+                              "capitalize text-[10px] px-2.5 py-0.5 h-6 font-bold",
+                              ship.status === "price_requested" && "bg-yellow-50 text-yellow-700 border-yellow-200",
+                              ship.status === "priced" && "bg-blue-50 text-blue-700 border-blue-200",
+                              ship.status === "assigned" && "bg-green-50 text-green-700 border-green-200"
+                            )}
+                          >
+                            {ship.status.replace(/_/g, " ")}
+                          </Badge>
+                        )}
+                      </div>
+                      <div className="flex flex-col gap-1">
+                        <span className="text-[10px] uppercase font-bold text-zinc-400 tracking-wider">Voyage Status</span>
+                        <div className="flex items-center gap-1.5 text-xs font-bold text-zinc-700 dark:text-zinc-300">
+                          <Package className="h-3.5 w-3.5 text-zinc-400" />
+                          {ship?.status === 'assigned' ? 'In Schedule' : 'Pending Preparation'}
+                        </div>
+                      </div>
                     </div>
-                    <p className="text-base font-medium text-zinc-900 dark:text-zinc-100 pl-6 capitalize">
-                      {isShipLoading ? <Skeleton className="h-5 w-32" /> : ship?.destination?.replace(/_/g, " ") || "N/A"}
-                    </p>
-                  </div>
-                  <div className="space-y-1">
-                    <div className="flex items-center gap-2 text-sm font-bold text-zinc-800 dark:text-zinc-300">
-                      <Calendar className="h-4 w-4" />
-                      Departure Date
-                    </div>
-                    <p className="text-base font-medium text-zinc-900 dark:text-zinc-100 pl-6">
-                      {isShipLoading ? <Skeleton className="h-5 w-24" /> : ship?.pickup_date ? new Date(ship.pickup_date).toLocaleDateString() : "N/A"}
-                    </p>
-                  </div>
-                  <div className="space-y-1">
-                    <div className="flex items-center gap-2 text-sm font-bold text-zinc-800 dark:text-zinc-300">
-                      <Calendar className="h-4 w-4" />
-                      Arrival Date
-                    </div>
-                    <p className="text-base font-medium text-zinc-900 dark:text-zinc-100 pl-6">
-                      {isShipLoading ? <Skeleton className="h-5 w-24" /> : ship?.delivery_date ? new Date(ship.delivery_date).toLocaleDateString() : "N/A"}
-                    </p>
-                  </div>
-                  <div className="space-y-1">
-                    <div className="flex items-center gap-2 text-sm font-bold text-zinc-800 dark:text-zinc-300">
-                      <Package className="h-4 w-4" />
-                      Status
-                    </div>
-                    <div className="pl-6">
-                      {isShipLoading ? <Skeleton className="h-6 w-24 rounded-full" /> : ship && (
-                        <Badge
-                          variant="outline"
-                          className={cn(
-                            "capitalize",
-                            ship.status === "price_requested" && "bg-yellow-50 text-yellow-700 border-yellow-200",
-                            ship.status === "priced" && "bg-blue-50 text-blue-700 border-blue-200",
-                            ship.status === "assigned" && "bg-green-50 text-green-700 border-green-200"
-                          )}
-                        >
-                          {ship.status.replace(/_/g, " ")}
-                        </Badge>
-                      )}
+                    {/* Add any secondary action or additional ship property here */}
+                    <div className="hidden sm:flex text-[11px] text-zinc-400 font-medium italic">
+                      Express Freight Service
                     </div>
                   </div>
                 </div>
@@ -458,34 +478,31 @@ export const ShipmentDetailView = ({ shipmentId }: ShipmentDetailViewProps) => {
                 </CardTitle>
               </CardHeader>
               <CardContent>
-                <div className="space-y-3">
+                <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
                   {[
-                    { label: "Bill of Lading", key: "bill_of_lading_number" },
-                    { label: "Pickup Number", key: "pickup_number" },
-                    { label: "Delivery Number", key: "delivery_number" },
+                    { label: "Bill of Lading", key: "bill_of_lading_number", icon: FileText, color: "text-blue-600 bg-blue-50" },
+                    { label: "Pickup Number", key: "pickup_number", icon: Hash, color: "text-amber-600 bg-amber-50" },
+                    { label: "Delivery Number", key: "delivery_number", icon: Hash, color: "text-emerald-600 bg-emerald-50" },
                   ].map((doc) => (
-                    <div key={doc.key} className="flex items-center justify-between p-4 bg-zinc-50 dark:bg-zinc-900/50 border border-zinc-200 dark:border-zinc-800 rounded-lg transition-colors">
+                    <div key={doc.key} className="group relative flex items-center justify-between p-4 bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 rounded-xl hover:border-brand-primary/50 hover:shadow-md transition-all">
                       <div className="flex items-center gap-3">
-                        <div className="p-2 rounded-md bg-zinc-200 dark:bg-zinc-800">
-                          <FileText className="h-4 w-4 text-zinc-600 dark:text-zinc-400" />
+                        <div className={cn("p-2.5 rounded-lg", doc.color)}>
+                          <doc.icon className="h-5 w-5" />
                         </div>
                         <div>
-                          <span className="text-sm font-medium text-zinc-900 dark:text-zinc-100 block">
+                          <span className="text-sm font-bold text-zinc-900 dark:text-zinc-100 block capitalize">
                             {doc.label}
-                          </span>
-                          <span className="text-xs text-zinc-500 dark:text-zinc-400 font-mono">
-                            {isShipLoading ? <Skeleton className="h-3 w-16" /> : (ship?.shipment_details as any)?.[doc.key] || "N/A"}
                           </span>
                         </div>
                       </div>
-                      <div className="flex gap-1">
-                        <Button variant="ghost" size="icon" className="h-8 w-8 text-zinc-500">
-                          <Eye className="h-4 w-4" />
-                        </Button>
-                        <Button variant="ghost" size="icon" className="h-8 w-8 text-zinc-500">
-                          <Download className="h-4 w-4" />
-                        </Button>
-                      </div>
+                      <Button
+                        variant="ghost"
+                        size="icon"
+                        className="h-10 w-10 text-zinc-400 hover:text-brand-primary hover:bg-brand-primary/5 rounded-full transition-colors"
+                        title={`View ${doc.label}`}
+                      >
+                        <Eye className="h-5 w-5" />
+                      </Button>
                     </div>
                   ))}
                 </div>
@@ -731,7 +748,7 @@ export const ShipmentDetailView = ({ shipmentId }: ShipmentDetailViewProps) => {
                               <TableHead className="font-bold text-zinc-800 dark:text-zinc-300 uppercase text-xs tracking-widest">Assignment Date</TableHead>
                               <TableHead className="font-bold text-zinc-800 dark:text-zinc-300 uppercase text-xs tracking-widest">Containers</TableHead>
                               <TableHead className="font-bold text-zinc-800 dark:text-zinc-300 uppercase text-xs tracking-widest">Transporter</TableHead>
-                              <TableHead className="font-bold text-zinc-800 dark:text-zinc-300 uppercase text-xs tracking-widest">Price</TableHead>
+                              <TableHead className="font-bold text-zinc-800 dark:text-zinc-300 uppercase text-xs tracking-widest text-right">Price (ETB)</TableHead>
                               <TableHead className="font-bold text-zinc-800 dark:text-zinc-300 uppercase text-xs tracking-widest text-right">Actions</TableHead>
                             </TableRow>
                           </TableHeader>
@@ -752,9 +769,9 @@ export const ShipmentDetailView = ({ shipmentId }: ShipmentDetailViewProps) => {
                                   </div>
                                 </TableCell>
                                 <TableCell className="font-medium">{assignment.transporter}</TableCell>
-                                <TableCell className="font-semibold">
-                                  <div className="flex items-center gap-1">
-                                    <DollarSign className="h-3.5 w-3.5 text-zinc-400" />
+                                <TableCell className="font-semibold text-right">
+                                  <div className="flex items-center gap-1 justify-end">
+                                    <span className="text-[10px] font-bold text-zinc-400">ETB</span>
                                     {assignment.price.toLocaleString()}
                                   </div>
                                 </TableCell>
@@ -823,6 +840,7 @@ export const ShipmentDetailView = ({ shipmentId }: ShipmentDetailViewProps) => {
           open={isEditModalOpen}
           onOpenChange={setIsEditModalOpen}
           assignment={editingIndex !== null ? assignments[editingIndex] : null}
+          transporters={availableTransporters}
           onSave={handleSaveEdit}
         />
 

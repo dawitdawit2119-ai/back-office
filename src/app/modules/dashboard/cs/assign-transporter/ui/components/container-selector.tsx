@@ -108,7 +108,7 @@ export function ContainerSelector({
                     {container.id} - {container.type}
                   </div>
                   <div className="text-xs text-zinc-500">
-                    {container.weight}t
+                    {container.weight}
                   </div>
                 </div>
               </div>
@@ -118,7 +118,7 @@ export function ContainerSelector({
         {selectedContainers.length > 0 && (
           <div className="border-t border-zinc-200 dark:border-zinc-800 p-3 text-xs text-zinc-600 dark:text-zinc-400">
             Selected: {selectedContainersData.map((c) => c.id).join(", ")} (
-            {totalWeight}t total)
+            {totalWeight} total)
           </div>
         )}
       </PopoverContent>

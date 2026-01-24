@@ -23,7 +23,6 @@ export function DashboardHeader({
   return (
     <div className="flex flex-col gap-4 p-4 border-b border-zinc-200 dark:border-zinc-800 bg-white dark:bg-zinc-950 sm:flex-row sm:items-center sm:justify-between sticky top-0 z-30">
       <div className="flex items-center gap-4 flex-1">
-        <SidebarTrigger className="-ml-1 scale-110 [&_svg]:size-5" />
         <div className="relative flex-1">
           <Search className="absolute left-3 top-1/2 -translate-y-1/2 size-4 text-zinc-400" />
           <Input

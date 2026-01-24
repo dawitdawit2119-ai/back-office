@@ -116,7 +116,7 @@ export function TransporterQuoteCard({ data }: TransporterQuoteCardProps) {
                                     <div className="flex items-center gap-1.5 text-xs text-zinc-500">
                                         <Scale className="h-3 w-3 text-zinc-400" />
                                         <span className="text-zinc-400">Range:</span>
-                                        <span>{quote.gross_weight_min / 1000}-{quote.gross_weight_max / 1000} Tons</span>
+                                        <span>{quote.gross_weight_min}-{quote.gross_weight_max}</span>
                                     </div>
                                     <div className="flex items-center gap-1.5 text-xs text-zinc-500">
                                         <Calendar className="h-3 w-3 text-zinc-400" />

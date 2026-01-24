@@ -34,7 +34,6 @@ import {
 import Link from "next/link";
 import { useShips } from "../../server/hooks/use-ships";
 import type { Ship } from "../../server/types";
-import { SidebarTrigger } from "@/components/ui/sidebar";
 import { Skeleton } from "@/components/ui/skeleton";
 
 export const AssignTransporterView = () => {
@@ -104,7 +103,6 @@ export const AssignTransporterView = () => {
       <div className="flex flex-1 flex-col gap-4 p-4 md:p-6">
         <div className="flex flex-col gap-4 md:flex-row md:items-center md:justify-between">
           <div className="flex items-center gap-3">
-            <SidebarTrigger className="-ml-1" />
             <div>
               <h1 className="text-2xl font-bold tracking-tight text-zinc-900 dark:text-zinc-50">
                 Transporter Assignment
@@ -540,4 +538,3 @@ export const AssignTransporterView = () => {
     </ProtectedRoute >
   );
 };
-
