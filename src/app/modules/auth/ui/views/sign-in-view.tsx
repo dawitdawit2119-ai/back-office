@@ -98,109 +98,22 @@ export const SignInView = () => {
       // Use the error message directly if it's already user-friendly
       // Otherwise, map it to a friendly message
 
-      // CAPTCHA errors - check first and refresh captcha
+      // Show the actual error message from the context
+      setError(errorMessage);
+
+      // Refresh captcha for captcha-related errors
       if (
         lowerErrorMessage.includes("captcha") ||
         lowerErrorMessage.includes("security code") ||
         lowerErrorMessage.includes("incorrect captcha") ||
         lowerErrorMessage.includes("invalid captcha") ||
         lowerErrorMessage.includes("captcha expired") ||
-        lowerErrorMessage.includes("captcha verification") ||
-        (lowerErrorMessage.includes("400") &&
-          (lowerErrorMessage.includes("captcha") ||
-            lowerErrorMessage.includes("code")))
+        lowerErrorMessage.includes("captcha verification")
       ) {
-        setError(
-          "The security code you entered is incorrect. Please enter the code from the new image below."
-        );
-        // Refresh captcha on error
         setCaptchaSolution("");
         setCaptchaId("");
-        // Trigger captcha refresh
         if (refreshCaptchaRef.current) {
           refreshCaptchaRef.current();
-        }
-        return;
-      }
-
-      // Network/Connection errors
-      if (
-        lowerErrorMessage.includes("failed to fetch") ||
-        lowerErrorMessage.includes("network error") ||
-        lowerErrorMessage.includes("cannot connect") ||
-        lowerErrorMessage.includes("connection")
-      ) {
-        setError(
-          "Unable to connect to the server. Please check your internet connection and try again."
-        );
-      }
-      // Invalid credentials (but not captcha)
-      else if (
-        lowerErrorMessage.includes("invalid email") ||
-        lowerErrorMessage.includes("invalid password") ||
-        lowerErrorMessage.includes("incorrect password") ||
-        lowerErrorMessage.includes("wrong password") ||
-        lowerErrorMessage.includes("credentials") ||
-        (lowerErrorMessage.includes("invalid") &&
-          !lowerErrorMessage.includes("captcha")) ||
-        (lowerErrorMessage.includes("incorrect") &&
-          !lowerErrorMessage.includes("captcha")) ||
-        lowerErrorMessage.includes("401")
-      ) {
-        setError(
-          "The email or password you entered is incorrect. Please check your credentials and try again."
-        );
-      }
-      // Account-related errors
-      else if (
-        lowerErrorMessage.includes("not found") ||
-        lowerErrorMessage.includes("doesn't exist") ||
-        lowerErrorMessage.includes("user not found")
-      ) {
-        setError(
-          "No account found with this email address. Please check your email or contact support."
-        );
-      } else if (
-        lowerErrorMessage.includes("disabled") ||
-        lowerErrorMessage.includes("suspended") ||
-        lowerErrorMessage.includes("inactive")
-      ) {
-        setError(
-          "Your account has been disabled. Please contact support for assistance."
-        );
-      }
-      // Server errors
-      else if (
-        lowerErrorMessage.includes("500") ||
-        lowerErrorMessage.includes("server error") ||
-        lowerErrorMessage.includes("internal server")
-      ) {
-        setError("A server error occurred. Please try again in a few moments.");
-      }
-      // Rate limiting
-      else if (
-        lowerErrorMessage.includes("too many") ||
-        lowerErrorMessage.includes("rate limit") ||
-        lowerErrorMessage.includes("429")
-      ) {
-        setError(
-          "Too many login attempts. Please wait a few minutes before trying again."
-        );
-      }
-      // Generic fallback - use the error message from API if available
-      else {
-        // If the error message is already user-friendly, use it
-        // Otherwise, show a generic message
-        if (
-          errorMessage.length > 0 &&
-          !errorMessage.includes("Invalid credentials") &&
-          !errorMessage.includes("Login failed")
-        ) {
-          setError(errorMessage);
-        } else {
-          setError(
-            "Login failed. Please check your credentials and try again. If the problem persists, contact support."
-          );
         }
       }
     } finally {
