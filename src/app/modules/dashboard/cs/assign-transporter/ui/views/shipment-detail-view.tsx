@@ -163,9 +163,12 @@ export const ShipmentDetailView = ({ shipmentId }: ShipmentDetailViewProps) => {
     console.log("Ship Containers Raw Data:", shipContainers);
     console.log("Is Loading:", isContainersLoading);
 
-    if (shipContainers && !isContainersLoading) {
-      const mappedContainers: Container[] = shipContainers.map((c) => {
+    if (shipContainers?.items && !isContainersLoading) {
+      const mappedContainers: Container[] = shipContainers.items.map((c) => {
         console.log("Container status from API:", c.status);
+        const statusValue = c.status?.toLowerCase();
+        const isAvailable = statusValue === "available" || statusValue === "ready" || statusValue === "pending";
+
         return {
           id: c.container_number || `CTN-${c.id}`, // Use container_number for display
           numericId: c.id, // Keep numeric ID for API submission
