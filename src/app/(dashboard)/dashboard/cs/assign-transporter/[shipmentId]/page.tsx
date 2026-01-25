@@ -1,10 +1,11 @@
 import { ShipmentDetailView } from "@/app/modules/dashboard/cs/assign-transporter/ui/views/shipment-detail-view";
 
-export default function ShipmentDetailPage({
+export default async function ShipmentDetailPage({
   params,
 }: {
-  params: { shipmentId: string };
+  params: Promise<{ shipmentId: string }>;
 }) {
-  return <ShipmentDetailView shipmentId={params.shipmentId} />;
+  const { shipmentId } = await params;
+  return <ShipmentDetailView shipmentId={shipmentId} />;
 }
 

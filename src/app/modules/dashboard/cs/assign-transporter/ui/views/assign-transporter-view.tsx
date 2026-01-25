@@ -34,6 +34,7 @@ import {
 import Link from "next/link";
 import { useShips } from "../../server/hooks/use-ships";
 import type { Ship } from "../../server/types";
+import { Skeleton } from "@/components/ui/skeleton";
 
 export const AssignTransporterView = () => {
   const [searchQuery, setSearchQuery] = useState("");
@@ -101,18 +102,20 @@ export const AssignTransporterView = () => {
     <ProtectedRoute allowedRoles={["cs"]}>
       <div className="flex flex-1 flex-col gap-4 p-4 md:p-6">
         <div className="flex flex-col gap-4 md:flex-row md:items-center md:justify-between">
-          <div>
-            <h1 className="text-2xl font-bold tracking-tight text-zinc-900 dark:text-zinc-50">
-              Transporter Assignment
-            </h1>
-            <p className="text-sm text-zinc-500 dark:text-zinc-400">
-              Review ships and assign transporters for price confirmation
-            </p>
+          <div className="flex items-center gap-3">
+            <div>
+              <h1 className="text-2xl font-bold tracking-tight text-zinc-900 dark:text-zinc-50">
+                Transporter Assignment
+              </h1>
+              <p className="text-sm text-zinc-500 dark:text-zinc-400">
+                Review ships and assign transporters for price confirmation
+              </p>
+            </div>
           </div>
         </div>
 
         {/* Search and Filters */}
-        <div className="flex flex-col gap-4 md:flex-row md:items-center">
+        <div className="flex flex-col gap-4 xl:flex-row xl:items-center mt-6">
           <div className="relative flex-1">
             <Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-zinc-400" />
             <Input
@@ -133,7 +136,7 @@ export const AssignTransporterView = () => {
                 handleFilterChange();
               }}
             >
-              <SelectTrigger className="w-full md:w-[160px]">
+              <SelectTrigger className="w-full xl:w-[160px]">
                 <Filter className="h-4 w-4 mr-2" />
                 <SelectValue placeholder="Status" />
               </SelectTrigger>
@@ -152,7 +155,7 @@ export const AssignTransporterView = () => {
                 handleFilterChange();
               }}
             >
-              <SelectTrigger className="w-full md:w-[180px]">
+              <SelectTrigger className="w-full xl:w-[180px]">
                 <SelectValue placeholder="Origin" />
               </SelectTrigger>
               <SelectContent>
@@ -171,7 +174,7 @@ export const AssignTransporterView = () => {
                 handleFilterChange();
               }}
             >
-              <SelectTrigger className="w-full md:w-[180px]">
+              <SelectTrigger className="w-full xl:w-[180px]">
                 <SelectValue placeholder="Destination" />
               </SelectTrigger>
               <SelectContent>
@@ -186,81 +189,208 @@ export const AssignTransporterView = () => {
           </div>
         </div>
 
-        {/* Loading/Error States */}
-        {isLoading ? (
-          <Card>
-            <CardContent className="py-12">
-              <div className="text-center">
-                <Loader2 className="mx-auto h-8 w-8 animate-spin text-zinc-400" />
-                <p className="mt-4 text-sm text-zinc-500">
-                  Loading ships...
-                </p>
-              </div>
-            </CardContent>
-          </Card>
-        ) : isError ? (
-          <Card>
-            <CardContent className="py-12">
-              <div className="text-center">
-                <Package className="mx-auto h-12 w-12 text-zinc-400" />
-                <p className="mt-4 text-sm text-red-500">
-                  Error loading ships:{" "}
-                  {error instanceof Error ? error.message : "Unknown error"}
-                </p>
-              </div>
-            </CardContent>
-          </Card>
-        ) : filteredShips.length === 0 ? (
-          <Card>
-            <CardContent className="py-12">
-              <div className="text-center">
-                <Package className="mx-auto h-12 w-12 text-zinc-400" />
-                <p className="mt-4 text-sm text-zinc-500">No ships found</p>
-              </div>
-            </CardContent>
-          </Card>
-        ) : (
-          <>
-            {/* Shipments Table with Pagination */}
-            <div className="rounded-lg border border-zinc-200 dark:border-zinc-800 bg-white dark:bg-zinc-900 overflow-hidden">
-              <div className="max-h-[600px] overflow-y-auto">
-                <Table>
-                  <TableHeader className="sticky top-0 bg-white dark:bg-zinc-900 z-10">
+        {/* Shipment Results */}
+        <>
+          {/* Mobile Cards View */}
+          <div className="grid grid-cols-1 gap-4 xl:hidden">
+            {isLoading ? (
+              // Mobile Loading Skeletons
+              Array.from({ length: 3 }).map((_, i) => (
+                <Card key={i} className="overflow-hidden">
+                  <CardHeader className="p-4 bg-zinc-50 dark:bg-zinc-900 border-b">
+                    <div className="flex items-center justify-between">
+                      <Skeleton className="h-4 w-24" />
+                      <Skeleton className="h-5 w-20 rounded-full" />
+                    </div>
+                  </CardHeader>
+                  <CardContent className="p-4 space-y-4">
+                    <div className="grid grid-cols-2 gap-4">
+                      <div className="space-y-2">
+                        <Skeleton className="h-3 w-12" />
+                        <Skeleton className="h-4 w-20" />
+                      </div>
+                      <div className="space-y-2">
+                        <Skeleton className="h-3 w-12" />
+                        <Skeleton className="h-4 w-20" />
+                      </div>
+                    </div>
+                    <Skeleton className="h-9 w-full mt-2" />
+                  </CardContent>
+                </Card>
+              ))
+            ) : isError ? (
+              <Card>
+                <CardContent className="py-12">
+                  <div className="text-center">
+                    <Package className="mx-auto h-12 w-12 text-zinc-400" />
+                    <p className="mt-4 text-sm text-red-500">
+                      Error loading ships: {(error as any)?.message || "Unknown error"}
+                    </p>
+                  </div>
+                </CardContent>
+              </Card>
+            ) : filteredShips.length === 0 ? (
+              <Card>
+                <CardContent className="py-12">
+                  <div className="text-center">
+                    <Package className="mx-auto h-12 w-12 text-zinc-400" />
+                    <p className="mt-4 text-sm text-zinc-500">No ships found</p>
+                  </div>
+                </CardContent>
+              </Card>
+            ) : (
+              paginatedShips.map((ship: Ship) => (
+                <Card key={ship.id} className="overflow-hidden">
+                  <CardHeader className="p-4 bg-zinc-50 dark:bg-zinc-900 border-b">
+                    <div className="flex items-center justify-between">
+                      <span className="font-bold text-zinc-900 dark:text-zinc-100">
+                        {ship.id}
+                      </span>
+                      <Badge
+                        variant="outline"
+                        className={
+                          ship.status === "price_requested"
+                            ? "bg-yellow-50 text-yellow-700 border-yellow-200 dark:bg-yellow-900/20 dark:text-yellow-400 dark:border-yellow-800"
+                            : ship.status === "priced"
+                              ? "bg-blue-50 text-blue-700 border-blue-200 dark:bg-blue-900/20 dark:text-blue-400 dark:border-blue-800"
+                              : ship.status === "assigned"
+                                ? "bg-green-50 text-green-700 border-green-200 dark:bg-green-900/20 dark:text-green-400 dark:border-green-800"
+                                : "bg-gray-50 text-gray-700 border-gray-200 dark:bg-gray-900/20 dark:text-gray-400 dark:border-gray-800"
+                        }
+                      >
+                        {ship.status === "price_requested" && "Price Requested"}
+                        {ship.status === "priced" && "Priced"}
+                        {ship.status === "assigned" && "Assigned"}
+                        {ship.status === "in_transit" && "In Transit"}
+                        {!["price_requested", "priced", "assigned", "in_transit"].includes(ship.status) &&
+                          ship.status.replace(/_/g, " ").replace(/\b\w/g, l => l.toUpperCase())}
+                      </Badge>
+                    </div>
+                  </CardHeader>
+                  <CardContent className="p-4 space-y-4">
+                    <div className="grid grid-cols-2 gap-4">
+                      <div>
+                        <div className="bg-zinc-100/50 dark:bg-zinc-800/50 px-2 py-1 rounded mb-1">
+                          <p className="text-xs uppercase tracking-widest text-zinc-800 dark:text-zinc-300 font-bold">Origin</p>
+                        </div>
+                        <p className="text-sm font-medium px-2">{ship.origin}</p>
+                      </div>
+                      <div>
+                        <div className="bg-zinc-100/50 dark:bg-zinc-800/50 px-2 py-1 rounded mb-1">
+                          <p className="text-xs uppercase tracking-widest text-zinc-800 dark:text-zinc-300 font-bold">Destination</p>
+                        </div>
+                        <p className="text-sm font-medium px-2">{ship.destination}</p>
+                      </div>
+                    </div>
+                    <div className="grid grid-cols-2 gap-4">
+                      <div>
+                        <div className="bg-zinc-100/50 dark:bg-zinc-800/50 px-2 py-1 rounded mb-1">
+                          <p className="text-xs uppercase tracking-widest text-zinc-800 dark:text-zinc-300 font-bold">Departure</p>
+                        </div>
+                        <div className="flex items-center gap-1.5 text-zinc-600 dark:text-zinc-400 px-2">
+                          <Calendar className="h-3 w-3" />
+                          <span className="text-xs">
+                            {(ship.departure_date || ship.pickup_date) ? new Date(
+                              ship.departure_date || ship.pickup_date || ""
+                            ).toLocaleDateString() : "N/A"}
+                          </span>
+                        </div>
+                      </div>
+                      <div>
+                        <div className="bg-zinc-100/50 dark:bg-zinc-800/50 px-2 py-1 rounded mb-1">
+                          <p className="text-xs uppercase tracking-widest text-zinc-800 dark:text-zinc-300 font-bold">Arrival</p>
+                        </div>
+                        <div className="flex items-center gap-1.5 text-zinc-600 dark:text-zinc-400 px-2">
+                          <Calendar className="h-3 w-3" />
+                          <span className="text-xs">
+                            {(ship.arrival_date || ship.delivery_date) ? new Date(
+                              ship.arrival_date || ship.delivery_date || ""
+                            ).toLocaleDateString() : "N/A"}
+                          </span>
+                        </div>
+                      </div>
+                    </div>
+                    <Link
+                      href={`/dashboard/cs/assign-transporter/${ship.id}`}
+                      className="block pt-2"
+                    >
+                      <Button className="w-full" size="sm">
+                        Review & Assign
+                        <ArrowRight className="ml-2 h-3 w-3" />
+                      </Button>
+                    </Link>
+                  </CardContent>
+                </Card>
+              ))
+            )}
+          </div>
+
+          {/* Desktop Shipments Table */}
+          <div className="hidden xl:block rounded-lg border border-zinc-200 dark:border-zinc-800 bg-white dark:bg-zinc-900 overflow-hidden">
+            <div className="max-h-[600px] overflow-y-auto">
+              <Table>
+                <TableHeader className="sticky top-0 bg-zinc-50 dark:bg-zinc-900 z-10 border-b border-zinc-200 dark:border-zinc-800">
+                  <TableRow className="hover:bg-transparent">
+                    <TableHead className="font-bold text-zinc-800 dark:text-zinc-300 uppercase text-xs tracking-widest bg-transparent">
+                      Shipment ID
+                    </TableHead>
+                    <TableHead className="font-bold text-zinc-800 dark:text-zinc-300 uppercase text-xs tracking-widest bg-transparent">
+                      Origin
+                    </TableHead>
+                    <TableHead className="font-bold text-zinc-800 dark:text-zinc-300 uppercase text-xs tracking-widest bg-transparent">
+                      Destination
+                    </TableHead>
+                    <TableHead className="font-bold text-zinc-800 dark:text-zinc-300 uppercase text-xs tracking-widest bg-transparent">
+                      Departure Date
+                    </TableHead>
+                    <TableHead className="font-bold text-zinc-800 dark:text-zinc-300 uppercase text-xs tracking-widest bg-transparent">
+                      Arrival Date
+                    </TableHead>
+                    <TableHead className="font-bold text-zinc-800 dark:text-zinc-300 uppercase text-xs tracking-widest bg-transparent">
+                      Status
+                    </TableHead>
+                    <TableHead className="font-bold text-zinc-800 dark:text-zinc-300 uppercase text-xs tracking-widest text-right bg-transparent">
+                      Actions
+                    </TableHead>
+                  </TableRow>
+                </TableHeader>
+                <TableBody>
+                  {isLoading ? (
+                    // Table Loading Skeletons
+                    Array.from({ length: 5 }).map((_, i) => (
+                      <TableRow key={i}>
+                        <TableCell><Skeleton className="h-4 w-24" /></TableCell>
+                        <TableCell><Skeleton className="h-4 w-32" /></TableCell>
+                        <TableCell><Skeleton className="h-4 w-32" /></TableCell>
+                        <TableCell><Skeleton className="h-4 w-24" /></TableCell>
+                        <TableCell><Skeleton className="h-4 w-24" /></TableCell>
+                        <TableCell><Skeleton className="h-5 w-20 rounded-full" /></TableCell>
+                        <TableCell className="text-right"><Skeleton className="h-8 w-24 ml-auto" /></TableCell>
+                      </TableRow>
+                    ))
+                  ) : isError ? (
                     <TableRow>
-                      <TableHead className="font-semibold text-zinc-400 uppercase text-[10px] tracking-widest bg-white dark:bg-zinc-900">
-                        Shipment ID
-                      </TableHead>
-                      <TableHead className="font-semibold text-zinc-400 uppercase text-[10px] tracking-widest bg-white dark:bg-zinc-900">
-                        Origin
-                      </TableHead>
-                      <TableHead className="font-semibold text-zinc-400 uppercase text-[10px] tracking-widest bg-white dark:bg-zinc-900">
-                        Destination
-                      </TableHead>
-                      <TableHead className="font-semibold text-zinc-400 uppercase text-[10px] tracking-widest bg-white dark:bg-zinc-900">
-                        Departure Date
-                      </TableHead>
-                      <TableHead className="font-semibold text-zinc-400 uppercase text-[10px] tracking-widest bg-white dark:bg-zinc-900">
-                        Arrival Date
-                      </TableHead>
-                      <TableHead className="font-semibold text-zinc-400 uppercase text-[10px] tracking-widest bg-white dark:bg-zinc-900">
-                        Status
-                      </TableHead>
-                      <TableHead className="font-semibold text-zinc-400 uppercase text-[10px] tracking-widest text-right bg-white dark:bg-zinc-900">
-                        Actions
-                      </TableHead>
+                      <TableCell colSpan={7} className="h-32 text-center text-red-500">
+                        Error loading ships: {(error as any)?.message || "Unknown error"}
+                      </TableCell>
                     </TableRow>
-                  </TableHeader>
-                  <TableBody>
-                    {paginatedShips.map((ship: Ship) => (
+                  ) : filteredShips.length === 0 ? (
+                    <TableRow>
+                      <TableCell colSpan={7} className="h-32 text-center text-zinc-500">
+                        No ships found
+                      </TableCell>
+                    </TableRow>
+                  ) : (
+                    paginatedShips.map((ship: Ship) => (
                       <TableRow key={ship.id}>
                         <TableCell className="font-medium text-zinc-900 dark:text-zinc-100">
                           {ship.id}
                         </TableCell>
-                        <TableCell className="text-sm font-medium text-zinc-900 dark:text-zinc-100">
-                          {ship.origin}
+                        <TableCell className="text-sm font-medium text-zinc-900 dark:text-zinc-100 capitalize">
+                          {ship.origin.replace(/_/g, " ")}
                         </TableCell>
-                        <TableCell className="text-sm font-medium text-zinc-900 dark:text-zinc-100">
-                          {ship.destination}
+                        <TableCell className="text-sm font-medium text-zinc-900 dark:text-zinc-100 capitalize">
+                          {ship.destination.replace(/_/g, " ")}
                         </TableCell>
                         <TableCell className="text-zinc-600 dark:text-zinc-400">
                           <div className="flex items-center gap-2">
@@ -314,98 +444,97 @@ export const AssignTransporterView = () => {
                           </Link>
                         </TableCell>
                       </TableRow>
-                    ))}
-                  </TableBody>
-                </Table>
-              </div>
+                    ))
+                  )}
+                </TableBody>
+              </Table>
+            </div>
 
-              {/* Pagination */}
-              {filteredShips.length > 0 && (
-                <div className="flex items-center justify-between border-t border-zinc-200 dark:border-zinc-800 bg-white dark:bg-zinc-900 px-4 py-3">
-                  <div className="flex items-center gap-4">
-                    <div className="text-sm text-zinc-600 dark:text-zinc-400">
-                      Showing {startIndex + 1} to {endIndex} of{" "}
-                      {totalItems} ship{totalItems !== 1 ? "s" : ""}
-                    </div>
-                    <div className="flex items-center gap-2">
-                      <span className="text-sm text-zinc-600 dark:text-zinc-400">Rows per page:</span>
-                      <Select value={perPage.toString()} onValueChange={handlePerPageChange}>
-                        <SelectTrigger className="w-[70px] h-8">
-                          <SelectValue />
-                        </SelectTrigger>
-                        <SelectContent>
-                          <SelectItem value="5">5</SelectItem>
-                          <SelectItem value="10">10</SelectItem>
-                          <SelectItem value="20">20</SelectItem>
-                          <SelectItem value="50">50</SelectItem>
-                          <SelectItem value="100">100</SelectItem>
-                        </SelectContent>
-                      </Select>
-                    </div>
+            {/* Pagination */}
+            {filteredShips.length > 0 && (
+              <div className="flex items-center justify-between border-t border-zinc-200 dark:border-zinc-800 bg-white dark:bg-zinc-900 px-4 py-3">
+                <div className="flex items-center gap-4">
+                  <div className="text-sm text-zinc-600 dark:text-zinc-400">
+                    Showing {startIndex + 1} to {endIndex} of{" "}
+                    {totalItems} ship{totalItems !== 1 ? "s" : ""}
                   </div>
                   <div className="flex items-center gap-2">
-                    <Button
-                      variant="outline"
-                      size="sm"
-                      onClick={() => setPage((p) => Math.max(1, p - 1))}
-                      disabled={page === 1}
-                    >
-                      <ChevronLeft className="h-4 w-4" />
-                      Previous
-                    </Button>
-                    {totalPages > 1 && (
-                      <div className="flex items-center gap-1">
-                        {Array.from({ length: totalPages }, (_, i) => i + 1).map(
-                          (pageNum) => {
-                            // Show first page, last page, current page, and pages around current
-                            if (
-                              pageNum === 1 ||
-                              pageNum === totalPages ||
-                              (pageNum >= page - 1 && pageNum <= page + 1)
-                            ) {
-                              return (
-                                <Button
-                                  key={pageNum}
-                                  variant={pageNum === page ? "default" : "outline"}
-                                  size="sm"
-                                  onClick={() => setPage(pageNum)}
-                                  className="min-w-[2.5rem]"
-                                >
-                                  {pageNum}
-                                </Button>
-                              );
-                            } else if (
-                              pageNum === page - 2 ||
-                              pageNum === page + 2
-                            ) {
-                              return (
-                                <span key={pageNum} className="px-2 text-zinc-400">
-                                  ...
-                                </span>
-                              );
-                            }
-                            return null;
-                          }
-                        )}
-                      </div>
-                    )}
-                    <Button
-                      variant="outline"
-                      size="sm"
-                      onClick={() => setPage((p) => Math.min(totalPages, p + 1))}
-                      disabled={page === totalPages}
-                    >
-                      Next
-                      <ChevronRight className="h-4 w-4" />
-                    </Button>
+                    <span className="text-sm text-zinc-600 dark:text-zinc-400">Rows per page:</span>
+                    <Select value={perPage.toString()} onValueChange={handlePerPageChange}>
+                      <SelectTrigger className="w-[70px] h-8">
+                        <SelectValue />
+                      </SelectTrigger>
+                      <SelectContent>
+                        <SelectItem value="5">5</SelectItem>
+                        <SelectItem value="10">10</SelectItem>
+                        <SelectItem value="20">20</SelectItem>
+                        <SelectItem value="50">50</SelectItem>
+                        <SelectItem value="100">100</SelectItem>
+                      </SelectContent>
+                    </Select>
                   </div>
                 </div>
-              )}
-            </div>
-          </>
-        )}
+                <div className="flex items-center gap-2">
+                  <Button
+                    variant="outline"
+                    size="sm"
+                    onClick={() => setPage((p) => Math.max(1, p - 1))}
+                    disabled={page === 1}
+                  >
+                    <ChevronLeft className="h-4 w-4" />
+                    Previous
+                  </Button>
+                  {totalPages > 1 && (
+                    <div className="flex items-center gap-1">
+                      {Array.from({ length: totalPages }, (_, i) => i + 1).map(
+                        (pageNum) => {
+                          // Show first page, last page, current page, and pages around current
+                          if (
+                            pageNum === 1 ||
+                            pageNum === totalPages ||
+                            (pageNum >= page - 1 && pageNum <= page + 1)
+                          ) {
+                            return (
+                              <Button
+                                key={pageNum}
+                                variant={pageNum === page ? "default" : "outline"}
+                                size="sm"
+                                onClick={() => setPage(pageNum)}
+                                className="min-w-[2.5rem]"
+                              >
+                                {pageNum}
+                              </Button>
+                            );
+                          } else if (
+                            pageNum === page - 2 ||
+                            pageNum === page + 2
+                          ) {
+                            return (
+                              <span key={pageNum} className="px-2 text-zinc-400">
+                                ...
+                              </span>
+                            );
+                          }
+                          return null;
+                        }
+                      )}
+                    </div>
+                  )}
+                  <Button
+                    variant="outline"
+                    size="sm"
+                    onClick={() => setPage((p) => Math.min(totalPages, p + 1))}
+                    disabled={page === totalPages}
+                  >
+                    Next
+                    <ChevronRight className="h-4 w-4" />
+                  </Button>
+                </div>
+              </div>
+            )}
+          </div>
+        </>
       </div>
     </ProtectedRoute >
   );
 };
-

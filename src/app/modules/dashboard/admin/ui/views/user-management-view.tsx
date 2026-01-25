@@ -47,15 +47,17 @@ import {
   UserX,
   RefreshCw,
 } from "lucide-react";
+import { SidebarTrigger } from "@/components/ui/sidebar";
 import { User, UserRole } from "@/types";
 import { api } from "@/lib/api";
 import { cn } from "@/lib/utils";
+import { Skeleton } from "@/components/ui/skeleton";
 
 const createUserSchema = z.object({
   name: z.string().min(2, "Name must be at least 2 characters"),
   email: z.string().email("Please enter a valid email address"),
   phone: z.string().min(10, "Please enter a valid phone number"),
-  role: z.enum(["shipper", "transporter", "cs_team"]),
+  role: z.enum(["shipper", "transporter", "cs"]),
   employeeId: z.string().optional(),
 });
 
@@ -95,7 +97,7 @@ const mockUsers: User[] = [
     name: "Dani Belay",
     email: "dani@wetruck.com",
     phone: "+251911234570",
-    role: "cs_team",
+    role: "cs",
     employeeId: "EMP002",
     createdAt: "2024-01-12T07:00:00Z",
     updatedAt: "2024-01-12T07:00:00Z",
@@ -104,15 +106,15 @@ const mockUsers: User[] = [
 
 const roleLabels: Record<UserRole, string> = {
   admin: "Admin",
-  cs_team: "CS Team",
+  cs: "CS Team",
   shipper: "Shipper",
   transporter: "Transporter",
 };
 
 const roleColors: Record<UserRole, string> = {
   admin: "bg-purple-500",
-  cs_team: "bg-blue-500",
-  shipper: "bg-green-500",
+  cs: "bg-blue-500",
+  shipper: "bg-brand-primary",
   transporter: "bg-orange-500",
 };
 
@@ -148,10 +150,10 @@ export const UserManagementView = () => {
     try {
       // TODO: Replace with actual API call
       // const newUser = await api.createUser(data);
-      
+
       // Mock: Generate temporary password
       const tempPassword = `Temp${Math.random().toString(36).slice(-8)}`;
-      
+
       // Mock: Create user
       const newUser: User = {
         id: Date.now().toString(),
@@ -165,16 +167,16 @@ export const UserManagementView = () => {
       };
 
       setUsers([...users, newUser]);
-      
+
       // TODO: Send credentials via email/SMS
       console.log("Sending credentials:", {
         email: data.email,
         password: tempPassword,
       });
-      
+
       // Show success message
       alert(`User created successfully! Credentials sent to ${data.email}`);
-      
+
       form.reset();
       setIsCreateDialogOpen(false);
     } catch (error) {
@@ -204,17 +206,19 @@ export const UserManagementView = () => {
     <ProtectedRoute allowedRoles={["admin"]}>
       <div className="flex flex-1 flex-col gap-4 p-4 md:p-6">
         <div className="flex flex-col gap-4 md:flex-row md:items-center md:justify-between">
-          <div>
-            <h1 className="text-2xl font-bold tracking-tight text-zinc-900 dark:text-zinc-50">
-              User Management
-            </h1>
-            <p className="text-sm text-zinc-500 dark:text-zinc-400">
-              Create and manage user accounts for Shippers, Transporters, and CS Team
-            </p>
+          <div className="flex items-center gap-3">
+            <div>
+              <h1 className="text-2xl font-bold tracking-tight text-zinc-900 dark:text-zinc-50">
+                User Management
+              </h1>
+              <p className="text-sm text-zinc-500 dark:text-zinc-400">
+                Create and manage user accounts for Shippers, Transporters, and CS Team
+              </p>
+            </div>
           </div>
           <Dialog open={isCreateDialogOpen} onOpenChange={setIsCreateDialogOpen}>
             <DialogTrigger asChild>
-              <Button className="bg-brand-primary hover:bg-brand-secondary">
+              <Button className="bg-brand-primary hover:bg-brand-primary/90">
                 <Plus className="mr-2 h-4 w-4" />
                 Create User
               </Button>
@@ -285,7 +289,7 @@ export const UserManagementView = () => {
                           <SelectContent>
                             <SelectItem value="shipper">Shipper</SelectItem>
                             <SelectItem value="transporter">Transporter</SelectItem>
-                            <SelectItem value="cs_team">CS Team</SelectItem>
+                            <SelectItem value="cs">CS Team</SelectItem>
                           </SelectContent>
                         </Select>
                         <FormMessage />
@@ -313,7 +317,7 @@ export const UserManagementView = () => {
                     >
                       Cancel
                     </Button>
-                    <Button type="submit" disabled={isLoading}>
+                    <Button type="submit" disabled={isLoading} className="bg-brand-primary hover:bg-brand-primary/90">
                       {isLoading ? (
                         <>
                           <RefreshCw className="mr-2 h-4 w-4 animate-spin" />
@@ -334,9 +338,9 @@ export const UserManagementView = () => {
         </div>
 
         {/* Filters */}
-        <Card>
+        <Card className="mt-6">
           <CardContent className="pt-6">
-            <div className="flex flex-col gap-4 md:flex-row md:items-center">
+            <div className="flex flex-col gap-4 xl:flex-row xl:items-center">
               <div className="relative flex-1">
                 <Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-zinc-400" />
                 <Input
@@ -347,7 +351,7 @@ export const UserManagementView = () => {
                 />
               </div>
               <Select value={roleFilter} onValueChange={(value) => setRoleFilter(value as UserRole | "all")}>
-                <SelectTrigger className="w-full md:w-[180px]">
+                <SelectTrigger className="w-full xl:w-[180px]">
                   <SelectValue placeholder="Filter by role" />
                 </SelectTrigger>
                 <SelectContent>
@@ -367,32 +371,144 @@ export const UserManagementView = () => {
             <CardTitle>Users ({filteredUsers.length})</CardTitle>
           </CardHeader>
           <CardContent>
-            <div className="overflow-x-auto">
+            {/* Mobile Users View */}
+            <div className="grid grid-cols-1 gap-4 xl:hidden">
+              {isLoading ? (
+                // Mobile Loading Skeletons
+                Array.from({ length: 3 }).map((_, i) => (
+                  <div key={i} className="p-4 border rounded-lg space-y-3 bg-zinc-50 dark:bg-zinc-900/50">
+                    <div className="flex justify-between items-start">
+                      <div className="space-y-2">
+                        <Skeleton className="h-4 w-32" />
+                        <Skeleton className="h-3 w-20" />
+                      </div>
+                      <Skeleton className="h-5 w-16 rounded-full" />
+                    </div>
+                    <div className="space-y-2">
+                      <Skeleton className="h-3 w-40" />
+                      <Skeleton className="h-3 w-32" />
+                    </div>
+                    <div className="flex justify-between items-center pt-2 border-t">
+                      <Skeleton className="h-5 w-20 rounded-full" />
+                      <div className="flex gap-2">
+                        <Skeleton className="h-8 w-8 rounded-md" />
+                        <Skeleton className="h-8 w-8 rounded-md" />
+                      </div>
+                    </div>
+                  </div>
+                ))
+              ) : filteredUsers.length === 0 ? (
+                <div className="py-8 text-center text-zinc-500">No users found</div>
+              ) : (
+                filteredUsers.map((user) => (
+                  <div key={user.id} className="p-4 border rounded-lg space-y-3 bg-zinc-50 dark:bg-zinc-900/50">
+                    <div className="flex justify-between items-start">
+                      <div>
+                        <p className="font-bold text-zinc-900 dark:text-zinc-100">{user.name}</p>
+                        {user.employeeId && <p className="text-[10px] text-zinc-500">{user.employeeId}</p>}
+                      </div>
+                      <Badge
+                        variant={user.status === "active" || !user.status ? "success" : "destructive"}
+                        className="text-[10px] px-1.5 h-5"
+                      >
+                        {user.status === "active" || !user.status ? "Active" : "Suspended"}
+                      </Badge>
+                    </div>
+
+                    <div className="space-y-1">
+                      <div className="flex items-center gap-2 text-zinc-600 dark:text-zinc-400">
+                        <Mail className="h-3 w-3" />
+                        <span className="text-xs">{user.email}</span>
+                      </div>
+                      {user.phone && (
+                        <div className="flex items-center gap-2 text-zinc-600 dark:text-zinc-400">
+                          <Phone className="h-3 w-3" />
+                          <span className="text-xs">{user.phone}</span>
+                        </div>
+                      )}
+                    </div>
+
+                    <div className="flex justify-between items-center pt-2 border-t mt-2">
+                      <Badge
+                        variant="outline"
+                        className={cn("text-[10px] border-0 text-white px-2", roleColors[user.role])}
+                      >
+                        {roleLabels[user.role]}
+                      </Badge>
+                      <div className="flex items-center gap-1">
+                        <Button
+                          variant="ghost"
+                          size="sm"
+                          onClick={() => handleSendCredentials(user)}
+                          className="h-8 w-8 p-0"
+                        >
+                          <Send className="h-4 w-4" />
+                        </Button>
+                        {user.status === "active" || !user.status ? (
+                          <Button
+                            variant="ghost"
+                            size="sm"
+                            onClick={() => handleSuspendUser(user.id)}
+                            className="h-8 w-8 p-0"
+                          >
+                            <UserX className="h-4 w-4 text-red-500" />
+                          </Button>
+                        ) : (
+                          <Button
+                            variant="ghost"
+                            size="sm"
+                            onClick={() => handleActivateUser(user.id)}
+                            className="h-8 w-8 p-0"
+                          >
+                            <UserCheck className="h-4 w-4 text-green-500" />
+                          </Button>
+                        )}
+                      </div>
+                    </div>
+                  </div>
+                ))
+              )}
+            </div>
+
+            {/* Desktop Users Table */}
+            <div className="hidden xl:block overflow-x-auto">
               <table className="w-full text-left text-sm">
-                <thead>
+                <thead className="bg-zinc-50 dark:bg-zinc-900/50">
                   <tr className="border-b border-zinc-100 dark:border-zinc-800">
-                    <th className="pb-3 font-semibold text-zinc-400 uppercase text-[10px] tracking-widest">
+                    <th className="px-4 py-3 font-bold text-zinc-800 dark:text-zinc-300 uppercase text-xs tracking-widest">
                       User
                     </th>
-                    <th className="pb-3 font-semibold text-zinc-400 uppercase text-[10px] tracking-widest">
+                    <th className="px-4 py-3 font-bold text-zinc-800 dark:text-zinc-300 uppercase text-xs tracking-widest">
                       Contact
                     </th>
-                    <th className="pb-3 font-semibold text-zinc-400 uppercase text-[10px] tracking-widest">
+                    <th className="px-4 py-3 font-bold text-zinc-800 dark:text-zinc-300 uppercase text-xs tracking-widest">
                       Role
                     </th>
-                    <th className="pb-3 font-semibold text-zinc-400 uppercase text-[10px] tracking-widest">
+                    <th className="px-4 py-3 font-bold text-zinc-800 dark:text-zinc-300 uppercase text-xs tracking-widest">
                       Status
                     </th>
-                    <th className="pb-3 font-semibold text-zinc-400 uppercase text-[10px] tracking-widest">
+                    <th className="px-4 py-3 font-bold text-zinc-800 dark:text-zinc-300 uppercase text-xs tracking-widest">
                       Created
                     </th>
-                    <th className="pb-3 font-semibold text-zinc-400 uppercase text-[10px] tracking-widest text-right">
+                    <th className="px-4 py-3 font-bold text-zinc-800 dark:text-zinc-300 uppercase text-xs tracking-widest text-right">
                       Actions
                     </th>
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-zinc-50 dark:divide-zinc-800">
-                  {filteredUsers.length === 0 ? (
+                  {isLoading ? (
+                    // Table Loading Skeletons
+                    Array.from({ length: 5 }).map((_, i) => (
+                      <tr key={i}>
+                        <td className="py-3"><Skeleton className="h-4 w-32" /></td>
+                        <td className="py-3"><Skeleton className="h-4 w-48" /></td>
+                        <td className="py-3"><Skeleton className="h-5 w-20 rounded-full" /></td>
+                        <td className="py-3"><Skeleton className="h-5 w-16 rounded-full" /></td>
+                        <td className="py-3"><Skeleton className="h-4 w-20" /></td>
+                        <td className="py-3 text-right"><Skeleton className="h-8 w-20 ml-auto" /></td>
+                      </tr>
+                    ))
+                  ) : filteredUsers.length === 0 ? (
                     <tr>
                       <td colSpan={6} className="py-8 text-center text-zinc-500">
                         No users found
@@ -504,4 +620,3 @@ export const UserManagementView = () => {
     </ProtectedRoute>
   );
 };
-

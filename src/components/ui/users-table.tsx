@@ -15,7 +15,7 @@ interface UsersTableProps {
 
 export function UsersTable({ onAddUser }: UsersTableProps) {
   return (
-    <Card className="border-zinc-200 dark:border-zinc-800 bg-white dark:bg-zinc-900 shadow-sm">
+    <Card className="border-zinc-200 dark:border-zinc-800 bg-card shadow-sm">
       <CardHeader className="flex flex-row items-center justify-between">
         <CardTitle className="text-sm font-bold uppercase tracking-widest text-zinc-500">System Users</CardTitle>
         <Button variant="ghost" size="sm" onClick={onAddUser} className="text-xs uppercase tracking-widest font-bold">
@@ -23,7 +23,31 @@ export function UsersTable({ onAddUser }: UsersTableProps) {
         </Button>
       </CardHeader>
       <CardContent>
-        <div className="overflow-x-auto">
+        {/* Mobile View */}
+        <div className="grid grid-cols-1 gap-4 md:hidden">
+          {users.map((user) => (
+            <div key={user.id} className="p-4 border rounded-lg bg-zinc-50 dark:bg-zinc-900/50 space-y-3">
+              <div className="flex justify-between items-center">
+                <span className="font-medium text-zinc-900 dark:text-zinc-100">{user.name}</span>
+                <span className={cn(
+                  "text-[9px] uppercase font-bold tracking-tight px-1.5 py-0.5 rounded",
+                  user.status === 'active'
+                    ? "bg-brand-primary text-white"
+                    : "bg-zinc-100 text-zinc-400 dark:bg-zinc-800 dark:text-zinc-500"
+                )}>
+                  {user.status}
+                </span>
+              </div>
+              <div className="flex justify-between text-xs">
+                <span className="text-zinc-500">{user.role}</span>
+                <span className="text-zinc-400">{user.lastActive}</span>
+              </div>
+            </div>
+          ))}
+        </div>
+
+        {/* Desktop View */}
+        <div className="hidden md:block overflow-x-auto">
           <table className="w-full text-left text-sm">
             <thead>
               <tr className="border-b border-zinc-100 dark:border-zinc-800">
@@ -41,8 +65,8 @@ export function UsersTable({ onAddUser }: UsersTableProps) {
                   <td className="py-3">
                     <span className={cn(
                       "text-[9px] uppercase font-bold tracking-tight px-1.5 py-0.5 rounded",
-                      user.status === 'active' 
-                        ? "bg-zinc-900 text-white dark:bg-white dark:text-black" 
+                      user.status === 'active'
+                        ? "bg-brand-primary text-white"
                         : "bg-zinc-100 text-zinc-400 dark:bg-zinc-800 dark:text-zinc-500"
                     )}>
                       {user.status}

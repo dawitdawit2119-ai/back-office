@@ -3,6 +3,7 @@
 import { SidebarProvider } from "@/components/ui/sidebar";
 import { DashboardSidebar } from "../modules/dashboard/ui/components/dashboard-sidebar";
 import { ProtectedRoute } from "@/components/auth/protected-route";
+import { PersistentHeader } from "@/components/ui/persistent-header";
 
 export default function DashboardLayout({
   children,
@@ -14,8 +15,9 @@ export default function DashboardLayout({
       <SidebarProvider>
         <div className="flex min-h-screen w-full">
           <DashboardSidebar />
-          <main className="flex-1 bg-background">
-            <div className="min-h-screen">{children}</div>
+          <main className="flex-1 bg-background flex flex-col">
+            <PersistentHeader />
+            <div className="flex-1 overflow-auto">{children}</div>
           </main>
         </div>
       </SidebarProvider>

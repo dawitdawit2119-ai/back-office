@@ -56,7 +56,7 @@ export const SignInView = () => {
       role: "admin", // default
     },
   });
-  
+
 
   const handleCaptchaVerified = useCallback((id: string, solution: string) => {
     setCaptchaId(id);
@@ -94,128 +94,41 @@ export const SignInView = () => {
       // Get error message from auth context (already user-friendly)
       const errorMessage = err instanceof Error ? err.message : "An unexpected error occurred";
       const lowerErrorMessage = errorMessage.toLowerCase();
-      
+
       // Use the error message directly if it's already user-friendly
       // Otherwise, map it to a friendly message
 
-      // CAPTCHA errors - check first and refresh captcha
+      // Show the actual error message from the context
+      setError(errorMessage);
+
+      // Refresh captcha for captcha-related errors
       if (
         lowerErrorMessage.includes("captcha") ||
         lowerErrorMessage.includes("security code") ||
         lowerErrorMessage.includes("incorrect captcha") ||
         lowerErrorMessage.includes("invalid captcha") ||
         lowerErrorMessage.includes("captcha expired") ||
-        lowerErrorMessage.includes("captcha verification") ||
-        (lowerErrorMessage.includes("400") &&
-          (lowerErrorMessage.includes("captcha") ||
-            lowerErrorMessage.includes("code")))
+        lowerErrorMessage.includes("captcha verification")
       ) {
-        setError(
-          "The security code you entered is incorrect. Please enter the code from the new image below."
-        );
-        // Refresh captcha on error
         setCaptchaSolution("");
         setCaptchaId("");
-        // Trigger captcha refresh
         if (refreshCaptchaRef.current) {
           refreshCaptchaRef.current();
-        }
-        return;
-      }
-
-      // Network/Connection errors
-      if (
-        lowerErrorMessage.includes("failed to fetch") ||
-        lowerErrorMessage.includes("network error") ||
-        lowerErrorMessage.includes("cannot connect") ||
-        lowerErrorMessage.includes("connection")
-      ) {
-        setError(
-          "Unable to connect to the server. Please check your internet connection and try again."
-        );
-      }
-      // Invalid credentials (but not captcha)
-      else if (
-        lowerErrorMessage.includes("invalid email") ||
-        lowerErrorMessage.includes("invalid password") ||
-        lowerErrorMessage.includes("incorrect password") ||
-        lowerErrorMessage.includes("wrong password") ||
-        lowerErrorMessage.includes("credentials") ||
-        (lowerErrorMessage.includes("invalid") &&
-          !lowerErrorMessage.includes("captcha")) ||
-        (lowerErrorMessage.includes("incorrect") &&
-          !lowerErrorMessage.includes("captcha")) ||
-        lowerErrorMessage.includes("401")
-      ) {
-        setError(
-          "The email or password you entered is incorrect. Please check your credentials and try again."
-        );
-      }
-      // Account-related errors
-      else if (
-        lowerErrorMessage.includes("not found") ||
-        lowerErrorMessage.includes("doesn't exist") ||
-        lowerErrorMessage.includes("user not found")
-      ) {
-        setError(
-          "No account found with this email address. Please check your email or contact support."
-        );
-      } else if (
-        lowerErrorMessage.includes("disabled") ||
-        lowerErrorMessage.includes("suspended") ||
-        lowerErrorMessage.includes("inactive")
-      ) {
-        setError(
-          "Your account has been disabled. Please contact support for assistance."
-        );
-      }
-      // Server errors
-      else if (
-        lowerErrorMessage.includes("500") ||
-        lowerErrorMessage.includes("server error") ||
-        lowerErrorMessage.includes("internal server")
-      ) {
-        setError("A server error occurred. Please try again in a few moments.");
-      }
-      // Rate limiting
-      else if (
-        lowerErrorMessage.includes("too many") ||
-        lowerErrorMessage.includes("rate limit") ||
-        lowerErrorMessage.includes("429")
-      ) {
-        setError(
-          "Too many login attempts. Please wait a few minutes before trying again."
-        );
-      }
-      // Generic fallback - use the error message from API if available
-      else {
-        // If the error message is already user-friendly, use it
-        // Otherwise, show a generic message
-        if (
-          errorMessage.length > 0 &&
-          !errorMessage.includes("Invalid credentials") &&
-          !errorMessage.includes("Login failed")
-        ) {
-          setError(errorMessage);
-        } else {
-          setError(
-            "Login failed. Please check your credentials and try again. If the problem persists, contact support."
-          );
         }
       }
     } finally {
       setPending(false);
     }
   };
-  
+
 
   return (
     <div className="min-h-screen flex items-center justify-center bg-background px-4 py-8">
       <div className="flex flex-col gap-6 w-full max-w-[900px] mx-auto">
         <Card className="overflow-hidden border-none shadow-2xl bg-white">
-          <CardContent className="grid p-0 md:grid-cols-2 min-h-[550px]">
+          <CardContent className="grid p-0 md:grid-cols-2 min-h-[600px]">
             {/* Left Side: Form */}
-            <div className="p-8 md:p-12 flex flex-col justify-center">
+            <div className="p-8 md:p-12 flex flex-col justify-center bg-white order-2 md:order-1">
               <Form {...form}>
                 <form
                   onSubmit={form.handleSubmit(onSubmit)}
@@ -245,7 +158,7 @@ export const SignInView = () => {
                               <Input
                                 placeholder="name@wetruck.com"
                                 {...field}
-                                className="pl-9 h-11 border border-gray-200 focus-visible:border-brand-secondary focus-visible:ring-1 focus-visible:ring-brand-secondary focus-visible:ring-offset-0"
+                                className="pl-9 h-11 border border-gray-200 focus-visible:border-brand-primary focus-visible:ring-1 focus-visible:ring-brand-primary focus-visible:ring-offset-0"
                               />
                             </div>
                           </FormControl>
@@ -264,11 +177,11 @@ export const SignInView = () => {
                               Password
                             </FormLabel>
                             <Link
-  href="/forgot-password"
-  className="text-xs text-amber-600 hover:underline"
->
-  Forgot?
-</Link>
+                              href="/forgot-password"
+                              className="text-xs text-amber-600 hover:underline"
+                            >
+                              Forgot?
+                            </Link>
                           </div>
                           <FormControl>
                             <div className="relative">
@@ -277,7 +190,7 @@ export const SignInView = () => {
                                 type={showPassword ? "text" : "password"}
                                 placeholder="••••••••"
                                 {...field}
-                                className="pl-9 pr-10 h-11 border border-gray-200 focus-visible:border-brand-secondary focus-visible:ring-1 focus-visible:ring-brand-secondary focus-visible:ring-offset-0 transition-all"
+                                className="pl-9 pr-10 h-11 border border-gray-200 focus-visible:border-brand-primary focus-visible:ring-1 focus-visible:ring-brand-primary focus-visible:ring-offset-0 transition-all"
                               />
                               <button
                                 type="button"
@@ -326,47 +239,47 @@ export const SignInView = () => {
                       </div>
                     </Alert>
                   )}
-<FormField
-  control={form.control}
-  name="role"
-  render={({ field }) => (
-    <FormItem>
-      <FormLabel className="text-xs font-semibold uppercase tracking-wider text-gray-500">
-        Login As
-      </FormLabel>
-      <FormControl>
-        <div className="flex gap-4 mt-1">
-          <label className="flex items-center gap-2 cursor-pointer text-sm">
-            <input
-              type="radio"
-              value="admin"
-              checked={field.value === "admin"}
-              onChange={() => field.onChange("admin")}
-              className="accent-brand-primary"
-            />
-            Admin
-          </label>
+                  <FormField
+                    control={form.control}
+                    name="role"
+                    render={({ field }) => (
+                      <FormItem>
+                        <FormLabel className="text-xs font-semibold uppercase tracking-wider text-gray-500">
+                          Login As
+                        </FormLabel>
+                        <FormControl>
+                          <div className="flex gap-4 mt-1">
+                            <label className="flex items-center gap-2 cursor-pointer text-sm">
+                              <input
+                                type="radio"
+                                value="admin"
+                                checked={field.value === "admin"}
+                                onChange={() => field.onChange("admin")}
+                                className="accent-brand-primary"
+                              />
+                              Admin
+                            </label>
 
-          <label className="flex items-center gap-2 cursor-pointer text-sm">
-            <input
-              type="radio"
-              value="cs"
-              checked={field.value === "cs"}
-              onChange={() => field.onChange("cs")}
-              className="accent-brand-primary"
-            />
-            CS
-          </label>
-        </div>
-      </FormControl>
-      <FormMessage className="text-xs" />
-    </FormItem>
-  )}
-/>
+                            <label className="flex items-center gap-2 cursor-pointer text-sm">
+                              <input
+                                type="radio"
+                                value="cs"
+                                checked={field.value === "cs"}
+                                onChange={() => field.onChange("cs")}
+                                className="accent-brand-primary"
+                              />
+                              CS
+                            </label>
+                          </div>
+                        </FormControl>
+                        <FormMessage className="text-xs" />
+                      </FormItem>
+                    )}
+                  />
 
                   <Button
                     type="submit"
-                    className="w-full h-11 bg-brand-primary hover:bg-brand-secondary text-white transition-all shadow-md active:scale-[0.98]"
+                    className="w-full h-11 bg-brand-primary hover:bg-brand-primary/90 text-white transition-all shadow-md active:scale-[0.98]"
                     disabled={
                       pending ||
                       !captchaId ||
@@ -387,10 +300,19 @@ export const SignInView = () => {
               </Form>
             </div>
 
-            {/* Right Side: Visual/Brand */}
-            <div className="relative hidden md:flex flex-col items-center justify-center p-12 overflow-hidden bg-brand-secondary">
+            {/* Right Side: Visual/Brand with Background Image */}
+            <div className="relative hidden md:flex flex-col items-center justify-center p-12 overflow-hidden bg-brand-primary order-1 md:order-2">
+              <div className="absolute inset-0 z-0">
+                <Image
+                  src="https://www.wetruck.ai/images/car/4.png"
+                  alt="Logistics Background"
+                  fill
+                  className="object-cover opacity-60 mix-blend-multiply"
+                  priority
+                />
+              </div>
               <div className="relative z-10 flex flex-col items-center justify-center text-center space-y-6 w-full h-full">
-                <div className="bg-white p-8 rounded-3xl shadow-2xl">
+                <div className="bg-white/95 p-8 rounded-3xl shadow-2xl backdrop-blur-sm">
                   <Image
                     src="/images/welogo.png"
                     alt="WeTruck Logo"

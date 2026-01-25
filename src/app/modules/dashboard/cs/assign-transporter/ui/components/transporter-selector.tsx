@@ -61,13 +61,13 @@ export function TransporterSelector({
             transporters.map((transporter) => (
               <div
                 key={transporter.name}
-                className="flex items-center gap-3 p-3 hover:bg-zinc-50 dark:hover:bg-zinc-800 cursor-pointer border-b border-zinc-100 dark:border-zinc-800 last:border-0"
+                className="flex items-center gap-3 p-3 hover:bg-brand-primary/5 dark:hover:bg-brand-primary/10 cursor-pointer border-b border-zinc-100 dark:border-zinc-800 last:border-0"
                 onClick={() => {
                   onSelect(transporter);
                   setOpen(false);
                 }}
               >
-                <Truck className="h-4 w-4 text-zinc-400" />
+                <Truck className="h-4 w-4 text-brand-primary/70" />
                 <div className="flex-1">
                   <div className="text-sm font-medium">
                     {transporter.name}

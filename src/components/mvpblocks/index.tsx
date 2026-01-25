@@ -18,8 +18,8 @@ const stats = [
     change: '+12%',
     changeType: 'positive' as const,
     icon: Users,
-    color: 'text-zinc-900 dark:text-zinc-100',
-    bgColor: 'bg-zinc-100 dark:bg-zinc-800',
+    color: 'text-brand-primary dark:text-brand-accent',
+    bgColor: 'bg-brand-primary/10 dark:bg-brand-primary/20',
   },
   {
     title: 'Revenue',
