@@ -52,6 +52,8 @@ import { User, UserRole } from "@/types";
 import { api } from "@/lib/api";
 import { cn } from "@/lib/utils";
 import { Skeleton } from "@/components/ui/skeleton";
+import { handleApiError } from "@/lib/error-handler";
+import { toast } from "sonner";
 
 const createUserSchema = z.object({
   name: z.string().min(2, "Name must be at least 2 characters"),
@@ -175,13 +177,13 @@ export const UserManagementView = () => {
       });
 
       // Show success message
-      alert(`User created successfully! Credentials sent to ${data.email}`);
+      toast.success("User created successfully! Credentials sent to " + data.email);
 
       form.reset();
       setIsCreateDialogOpen(false);
     } catch (error) {
       console.error("Error creating user:", error);
-      alert("Failed to create user. Please try again.");
+      handleApiError(error, form, "Failed to create user. Please try again.");
     } finally {
       setIsLoading(false);
     }
@@ -189,7 +191,7 @@ export const UserManagementView = () => {
 
   const handleSendCredentials = async (user: User) => {
     // TODO: Implement send credentials API call
-    alert(`Credentials will be sent to ${user.email}`);
+    toast.info(`Credentials will be sent to ${user.email}`);
   };
 
   const handleSuspendUser = async (userId: string) => {
@@ -237,7 +239,7 @@ export const UserManagementView = () => {
                     name="name"
                     render={({ field }) => (
                       <FormItem>
-                        <FormLabel>Full Name</FormLabel>
+                        <FormLabel required>Full Name</FormLabel>
                         <FormControl>
                           <Input placeholder="John Doe" {...field} />
                         </FormControl>
@@ -250,7 +252,7 @@ export const UserManagementView = () => {
                     name="email"
                     render={({ field }) => (
                       <FormItem>
-                        <FormLabel>Email Address</FormLabel>
+                        <FormLabel required>Email Address</FormLabel>
                         <FormControl>
                           <Input type="email" placeholder="user@example.com" {...field} />
                         </FormControl>
@@ -263,7 +265,7 @@ export const UserManagementView = () => {
                     name="phone"
                     render={({ field }) => (
                       <FormItem>
-                        <FormLabel>Phone Number</FormLabel>
+                        <FormLabel required>Phone Number</FormLabel>
                         <FormControl>
                           <Input placeholder="+251911234567" {...field} />
                         </FormControl>
@@ -276,7 +278,7 @@ export const UserManagementView = () => {
                     name="role"
                     render={({ field }) => (
                       <FormItem>
-                        <FormLabel>Role</FormLabel>
+                        <FormLabel required>Role</FormLabel>
                         <Select
                           onValueChange={field.onChange}
                           defaultValue={field.value}

@@ -19,6 +19,16 @@ import { Alert, AlertDescription } from "@/components/ui/alert";
 import { useConfirmPasswordReset } from "../../server/hooks/use-confirm-password-reset";
 
 
+import {
+  Form,
+  FormControl,
+  FormField,
+  FormItem,
+  FormLabel,
+  FormMessage,
+} from "@/components/ui/form";
+import { handleApiError } from "@/lib/error-handler";
+
 const passwordSchema = z
   .object({
     code: z.string().min(1, "Reset code is required"),
@@ -51,12 +61,15 @@ export function ResetPasswordForm() {
     },
   });
 
-  const { errors } = form.formState;
   const onSubmit = async (data: FormData) => {
-    await mutation.mutateAsync({
-      code: data.code,
-      new_password: data.new_password,
-    });
+    try {
+      await mutation.mutateAsync({
+        code: data.code,
+        new_password: data.new_password,
+      });
+    } catch (error) {
+      handleApiError(error, form);
+    }
   };
 
   useEffect(() => {
@@ -79,123 +92,133 @@ export function ResetPasswordForm() {
     );
   }
 
-  const apiError = mutation.error
-    ? (mutation.error as Error).message
-    : null;
-
   return (
-    <form
-      onSubmit={form.handleSubmit(onSubmit)}
-      className="space-y-4"
-    >
-
-      {step === "otp" && (
-        <>
-          <div className="space-y-1">
-            <label className="text-xs font-semibold uppercase tracking-wider text-gray-500">
-              Reset Code (OTP)
-            </label>
-            <Input
-              placeholder="Enter the code sent to your email"
-              {...form.register("code")}
-            />
-            <p className="text-xs text-muted-foreground">
-              Check your inbox and spam folder.
-            </p>
-            {errors.code && (
-              <p className="text-xs text-red-600">
-                {errors.code.message}
-              </p>
-            )}
-          </div>
-
-          <Button
-            type="button"
-            className="w-full"
-            onClick={() => setStep("password")}
-            disabled={!form.watch("code")}
-          >
-            <KeyRound className="mr-2 h-4 w-4" />
-            Verify Code
-          </Button>
-        </>
-      )}
-
-
-      {step === "password" && (
-        <>
-   
-          <div className="relative">
-            <Input
-              type={showNew ? "text" : "password"}
-              placeholder="New password"
-              {...form.register("new_password")}
-              className="pr-10"
-            />
-            <button
-              type="button"
-              onClick={() => setShowNew(!showNew)}
-              className="absolute right-3 top-1/2 -translate-y-1/2 text-gray-400"
-              tabIndex={-1}
-            >
-              {showNew ? <EyeOff size={16} /> : <Eye size={16} />}
-            </button>
-          </div>
-          {errors.new_password && (
-            <p className="text-xs text-red-600">
-              {errors.new_password.message}
-            </p>
-          )}
-
-          {/* Confirm password */}
-          <div className="relative">
-            <Input
-              type={showConfirm ? "text" : "password"}
-              placeholder="Confirm password"
-              {...form.register("confirm_password")}
-              className="pr-10"
-            />
-            <button
-              type="button"
-              onClick={() => setShowConfirm(!showConfirm)}
-              className="absolute right-3 top-1/2 -translate-y-1/2 text-gray-400"
-              tabIndex={-1}
-            >
-              {showConfirm ? (
-                <EyeOff size={16} />
-              ) : (
-                <Eye size={16} />
+    <Form {...form}>
+      <form
+        onSubmit={form.handleSubmit(onSubmit)}
+        className="space-y-4"
+      >
+        {step === "otp" && (
+          <>
+            <FormField
+              control={form.control}
+              name="code"
+              render={({ field }) => (
+                <FormItem>
+                  <FormLabel required className="text-xs font-semibold uppercase tracking-wider text-gray-500">
+                    Reset Code (OTP)
+                  </FormLabel>
+                  <FormControl>
+                    <Input
+                      placeholder="Enter the code sent to your email"
+                      {...field}
+                    />
+                  </FormControl>
+                  <p className="text-xs text-muted-foreground">
+                    Check your inbox and spam folder.
+                  </p>
+                  <FormMessage />
+                </FormItem>
               )}
-            </button>
-          </div>
-          {errors.confirm_password && (
-            <p className="text-xs text-red-600">
-              {errors.confirm_password.message}
-            </p>
-          )}
+            />
 
-          {apiError && (
-            <Alert variant="destructive">
-              <AlertDescription>{apiError}</AlertDescription>
-            </Alert>
-          )}
+            <Button
+              type="button"
+              className="w-full"
+              onClick={() => setStep("password")}
+              disabled={!form.watch("code")}
+            >
+              <KeyRound className="mr-2 h-4 w-4" />
+              Verify Code
+            </Button>
+          </>
+        )}
 
-          <Button
-            type="submit"
-            className="w-full"
-            disabled={mutation.isPending}
-          >
-            {mutation.isPending ? (
-              <>
-                <Loader2 className="mr-2 h-4 w-4 animate-spin" />
-                Updating…
-              </>
-            ) : (
-              "Reset Password"
-            )}
-          </Button>
-        </>
-      )}
-    </form>
+        {step === "password" && (
+          <>
+            <FormField
+              control={form.control}
+              name="new_password"
+              render={({ field }) => (
+                <FormItem>
+                  <FormLabel required className="text-xs font-semibold uppercase tracking-wider text-gray-500">
+                    New Password
+                  </FormLabel>
+                  <FormControl>
+                    <div className="relative">
+                      <Input
+                        type={showNew ? "text" : "password"}
+                        placeholder="New password"
+                        {...field}
+                        className="pr-10"
+                      />
+                      <button
+                        type="button"
+                        onClick={() => setShowNew(!showNew)}
+                        className="absolute right-3 top-1/2 -translate-y-1/2 text-gray-400"
+                        tabIndex={-1}
+                      >
+                        {showNew ? <EyeOff size={16} /> : <Eye size={16} />}
+                      </button>
+                    </div>
+                  </FormControl>
+                  <FormMessage />
+                </FormItem>
+              )}
+            />
+
+            <FormField
+              control={form.control}
+              name="confirm_password"
+              render={({ field }) => (
+                <FormItem>
+                  <FormLabel required className="text-xs font-semibold uppercase tracking-wider text-gray-500">
+                    Confirm Password
+                  </FormLabel>
+                  <FormControl>
+                    <div className="relative">
+                      <Input
+                        type={showConfirm ? "text" : "password"}
+                        placeholder="Confirm password"
+                        {...field}
+                        className="pr-10"
+                      />
+                      <button
+                        type="button"
+                        onClick={() => setShowConfirm(!showConfirm)}
+                        className="absolute right-3 top-1/2 -translate-y-1/2 text-gray-400"
+                        tabIndex={-1}
+                      >
+                        {showConfirm ? (
+                          <EyeOff size={16} />
+                        ) : (
+                          <Eye size={16} />
+                        )}
+                      </button>
+                    </div>
+                  </FormControl>
+                  <FormMessage />
+                </FormItem>
+              )}
+            />
+
+            <Button
+              type="submit"
+              className="w-full"
+              disabled={mutation.isPending}
+            >
+              {mutation.isPending ? (
+                <>
+                  <Loader2 className="mr-2 h-4 w-4 animate-spin" />
+                  Updating…
+                </>
+              ) : (
+                "Reset Password"
+              )}
+            </Button>
+          </>
+        )}
+      </form>
+    </Form>
   );
 }

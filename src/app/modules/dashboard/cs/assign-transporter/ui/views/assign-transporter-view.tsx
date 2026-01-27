@@ -35,10 +35,13 @@ import Link from "next/link";
 import { useShips } from "../../server/hooks/use-ships";
 import type { Ship } from "../../server/types";
 import { Skeleton } from "@/components/ui/skeleton";
+import { handleApiError } from "@/lib/error-handler";
+import { useEffect } from "react";
+import { cn } from "@/lib/utils";
 
 export const AssignTransporterView = () => {
   const [searchQuery, setSearchQuery] = useState("");
-  const [statusFilter, setStatusFilter] = useState<string>("price_requested");
+  const [statusFilter, setStatusFilter] = useState<string>("created");
   const [originFilter, setOriginFilter] = useState<string>("all");
   const [destinationFilter, setDestinationFilter] = useState<string>("all");
   const [page, setPage] = useState(1);
@@ -58,6 +61,13 @@ export const AssignTransporterView = () => {
     destination: destinationFilter,
     search: searchQuery,
   });
+
+  // Handle errors using the central error handler
+  useEffect(() => {
+    if (isError && error) {
+      handleApiError(error);
+    }
+  }, [isError, error]);
 
   // Use ships directly from API response
   const ships = shipsData?.items || [];
@@ -142,10 +152,16 @@ export const AssignTransporterView = () => {
               </SelectTrigger>
               <SelectContent>
                 <SelectItem value="all">All Status</SelectItem>
+                <SelectItem value="created">Created</SelectItem>
                 <SelectItem value="price_requested">Price Requested</SelectItem>
                 <SelectItem value="priced">Priced</SelectItem>
-                <SelectItem value="assigned">Assigned</SelectItem>
+                <SelectItem value="accepted_by_shipper">Accepted By Shipper</SelectItem>
+                <SelectItem value="rejected_by_shipper">Rejected By Shipper</SelectItem>
+                <SelectItem value="allocated">Allocated</SelectItem>
+                <SelectItem value="ready_for_pickup">Ready for Pickup</SelectItem>
                 <SelectItem value="in_transit">In Transit</SelectItem>
+                <SelectItem value="delivered">Delivered</SelectItem>
+                <SelectItem value="completed">Completed</SelectItem>
               </SelectContent>
             </Select>
             <Select
@@ -224,7 +240,7 @@ export const AssignTransporterView = () => {
                   <div className="text-center">
                     <Package className="mx-auto h-12 w-12 text-zinc-400" />
                     <p className="mt-4 text-sm text-red-500">
-                      Error loading ships: {(error as any)?.message || "Unknown error"}
+                      Error loading ships: {error instanceof Error ? error.message : "Unknown error"}
                     </p>
                   </div>
                 </CardContent>
@@ -248,22 +264,21 @@ export const AssignTransporterView = () => {
                       </span>
                       <Badge
                         variant="outline"
-                        className={
-                          ship.status === "price_requested"
-                            ? "bg-yellow-50 text-yellow-700 border-yellow-200 dark:bg-yellow-900/20 dark:text-yellow-400 dark:border-yellow-800"
-                            : ship.status === "priced"
-                              ? "bg-blue-50 text-blue-700 border-blue-200 dark:bg-blue-900/20 dark:text-blue-400 dark:border-blue-800"
-                              : ship.status === "assigned"
-                                ? "bg-green-50 text-green-700 border-green-200 dark:bg-green-900/20 dark:text-green-400 dark:border-green-800"
-                                : "bg-gray-50 text-gray-700 border-gray-200 dark:bg-gray-900/20 dark:text-gray-400 dark:border-gray-800"
-                        }
+                        className={cn(
+                          "whitespace-nowrap",
+                          ship.status === "created" && "bg-zinc-50 text-zinc-700 border-zinc-200",
+                          ship.status === "price_requested" && "bg-amber-50 text-amber-700 border-amber-200",
+                          ship.status === "priced" && "bg-blue-50 text-blue-700 border-blue-200",
+                          ship.status === "accepted_by_shipper" && "bg-green-50 text-green-700 border-green-200",
+                          ship.status === "rejected_by_shipper" && "bg-red-50 text-red-700 border-red-200",
+                          ship.status === "allocated" && "bg-indigo-50 text-indigo-700 border-indigo-200",
+                          ship.status === "ready_for_pickup" && "bg-violet-50 text-violet-700 border-violet-200",
+                          ship.status === "in_transit" && "bg-emerald-50 text-emerald-700 border-emerald-200",
+                          ship.status === "delivered" && "bg-brand-primary/10 text-brand-primary border-brand-primary/20",
+                          ship.status === "completed" && "bg-zinc-900 text-white border-zinc-900"
+                        )}
                       >
-                        {ship.status === "price_requested" && "Price Requested"}
-                        {ship.status === "priced" && "Priced"}
-                        {ship.status === "assigned" && "Assigned"}
-                        {ship.status === "in_transit" && "In Transit"}
-                        {!["price_requested", "priced", "assigned", "in_transit"].includes(ship.status) &&
-                          ship.status.replace(/_/g, " ").replace(/\b\w/g, l => l.toUpperCase())}
+                        {ship.status.replace(/_/g, " ").replace(/\b\w/g, (l) => l.toUpperCase())}
                       </Badge>
                     </div>
                   </CardHeader>
@@ -369,11 +384,9 @@ export const AssignTransporterView = () => {
                       </TableRow>
                     ))
                   ) : isError ? (
-                    <TableRow>
-                      <TableCell colSpan={7} className="h-32 text-center text-red-500">
-                        Error loading ships: {(error as any)?.message || "Unknown error"}
-                      </TableCell>
-                    </TableRow>
+                    <TableCell colSpan={7} className="h-32 text-center text-red-500">
+                      Error loading ships: {error instanceof Error ? error.message : "Unknown error"}
+                    </TableCell>
                   ) : filteredShips.length === 0 ? (
                     <TableRow>
                       <TableCell colSpan={7} className="h-32 text-center text-zinc-500">
@@ -415,22 +428,21 @@ export const AssignTransporterView = () => {
                         <TableCell>
                           <Badge
                             variant="outline"
-                            className={
-                              ship.status === "price_requested"
-                                ? "bg-yellow-50 text-yellow-700 border-yellow-200 dark:bg-yellow-900/20 dark:text-yellow-400 dark:border-yellow-800"
-                                : ship.status === "priced"
-                                  ? "bg-blue-50 text-blue-700 border-blue-200 dark:bg-blue-900/20 dark:text-blue-400 dark:border-blue-800"
-                                  : ship.status === "assigned"
-                                    ? "bg-green-50 text-green-700 border-green-200 dark:bg-green-900/20 dark:text-green-400 dark:border-green-800"
-                                    : "bg-gray-50 text-gray-700 border-gray-200 dark:bg-gray-900/20 dark:text-gray-400 dark:border-gray-800"
-                            }
+                            className={cn(
+                              "whitespace-nowrap",
+                              ship.status === "created" && "bg-zinc-50 text-zinc-700 border-zinc-200",
+                              ship.status === "price_requested" && "bg-amber-50 text-amber-700 border-amber-200",
+                              ship.status === "priced" && "bg-blue-50 text-blue-700 border-blue-200",
+                              ship.status === "accepted_by_shipper" && "bg-green-50 text-green-700 border-green-200",
+                              ship.status === "rejected_by_shipper" && "bg-red-50 text-red-700 border-red-200",
+                              ship.status === "allocated" && "bg-indigo-50 text-indigo-700 border-indigo-200",
+                              ship.status === "ready_for_pickup" && "bg-violet-50 text-violet-700 border-violet-200",
+                              ship.status === "in_transit" && "bg-emerald-50 text-emerald-700 border-emerald-200",
+                              ship.status === "delivered" && "bg-brand-primary/10 text-brand-primary border-brand-primary/20",
+                              ship.status === "completed" && "bg-zinc-900 text-white border-zinc-900"
+                            )}
                           >
-                            {ship.status === "price_requested" && "Price Requested"}
-                            {ship.status === "priced" && "Priced"}
-                            {ship.status === "assigned" && "Assigned"}
-                            {ship.status === "in_transit" && "In Transit"}
-                            {!["price_requested", "priced", "assigned", "in_transit"].includes(ship.status) &&
-                              ship.status.replace(/_/g, " ").replace(/\b\w/g, l => l.toUpperCase())}
+                            {ship.status.replace(/_/g, " ").replace(/\b\w/g, (l) => l.toUpperCase())}
                           </Badge>
                         </TableCell>
                         <TableCell className="text-right">

@@ -4,9 +4,7 @@ import { zodResolver } from "@hookform/resolvers/zod";
 import { useForm } from "react-hook-form";
 import { z } from "zod";
 import {
-  OctagonAlert,
   Loader2,
-  ShieldCheck,
   Mail,
   Lock,
   Eye,
@@ -29,6 +27,7 @@ import { useState, useEffect, useCallback, useRef } from "react";
 import Image from "next/image";
 import Link from "next/link";
 import CaptchaComponent from "@/components/captcha/CaptchaComponent";
+import { handleApiError } from "@/lib/error-handler";
 
 const formSchema = z.object({
   email: z.string().email("Please enter a valid business email"),
@@ -91,17 +90,11 @@ export const SignInView = () => {
         captchaSolution
       );
     } catch (err) {
-      // Get error message from auth context (already user-friendly)
-      const errorMessage = err instanceof Error ? err.message : "An unexpected error occurred";
-      const lowerErrorMessage = errorMessage.toLowerCase();
-
-      // Use the error message directly if it's already user-friendly
-      // Otherwise, map it to a friendly message
-
-      // Show the actual error message from the context
-      setError(errorMessage);
+      handleApiError(err, form);
 
       // Refresh captcha for captcha-related errors
+      const errorMessage = err instanceof Error ? err.message : "";
+      const lowerErrorMessage = errorMessage.toLowerCase();
       if (
         lowerErrorMessage.includes("captcha") ||
         lowerErrorMessage.includes("security code") ||
@@ -149,7 +142,7 @@ export const SignInView = () => {
                       name="email"
                       render={({ field }) => (
                         <FormItem>
-                          <FormLabel className="text-xs font-semibold uppercase tracking-wider text-gray-500">
+                          <FormLabel required className="text-xs font-semibold uppercase tracking-wider text-gray-500">
                             Work Email
                           </FormLabel>
                           <FormControl>
@@ -173,7 +166,7 @@ export const SignInView = () => {
                       render={({ field }) => (
                         <FormItem>
                           <div className="flex items-center justify-between">
-                            <FormLabel className="text-xs font-semibold uppercase tracking-wider text-gray-500">
+                            <FormLabel required className="text-xs font-semibold uppercase tracking-wider text-gray-500">
                               Password
                             </FormLabel>
                             <Link
@@ -226,25 +219,12 @@ export const SignInView = () => {
                     />
                   </div>
 
-                  {error && (
-                    <Alert
-                      variant="destructive"
-                      className="py-2 px-3 border-red-100 bg-red-50"
-                    >
-                      <div className="flex items-center gap-2">
-                        <OctagonAlert className="h-4 w-4" />
-                        <AlertDescription className="text-xs font-medium">
-                          {error}
-                        </AlertDescription>
-                      </div>
-                    </Alert>
-                  )}
                   <FormField
                     control={form.control}
                     name="role"
                     render={({ field }) => (
                       <FormItem>
-                        <FormLabel className="text-xs font-semibold uppercase tracking-wider text-gray-500">
+                        <FormLabel required className="text-xs font-semibold uppercase tracking-wider text-gray-500">
                           Login As
                         </FormLabel>
                         <FormControl>
@@ -330,6 +310,6 @@ export const SignInView = () => {
           &copy; {new Date().getFullYear()} WeTruck TechEnable Solutions PLC.
         </p>
       </div>
-    </div>
+    </div >
   );
 };

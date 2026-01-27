@@ -66,6 +66,7 @@ import { useTransporterQuotes } from "../../server/hooks/use-transporter-quotes"
 import { SidebarTrigger } from "@/components/ui/sidebar";
 import { Skeleton } from "@/components/ui/skeleton";
 import { cn } from "@/lib/utils";
+import { handleApiError } from "@/lib/error-handler";
 
 interface Assignment {
   date: Date;
@@ -98,22 +99,30 @@ export const ShipmentDetailView = ({ shipmentId }: ShipmentDetailViewProps) => {
     data: transporterQuotes,
     isLoading: isQuotesLoading,
     isError: isQuotesError,
+    error: quotesError,
   } = useTransporterQuotes(shipmentId);
-
-  useEffect(() => {
-    if (transporterQuotes) {
-      console.log("Transporter Quotes Response:", transporterQuotes);
-    }
-  }, [transporterQuotes]);
-
-
 
   // Fetch ship containers
   const {
     data: shipContainers,
     isLoading: isContainersLoading,
     isError: isContainersError,
+    error: containersError,
   } = useShipContainers(shipmentId);
+
+  // Handle all query errors
+  useEffect(() => {
+    if (isTransportersError && suggestedTransportersData === undefined) {
+      // Logic inside handleApiError already handles ApiError vs Error
+    }
+  }, [isTransportersError, suggestedTransportersData]);
+
+  useEffect(() => {
+    const error = isShipError ? (ship as any) : isQuotesError ? quotesError : isContainersError ? containersError : null;
+    if (error) {
+      handleApiError(error);
+    }
+  }, [isShipError, isQuotesError, isContainersError, ship, quotesError, containersError]);
 
   // Assignment mutation
   const { mutate: assignTransporter, isPending: isAssigning } = useAssignTransporter();
@@ -123,20 +132,19 @@ export const ShipmentDetailView = ({ shipmentId }: ShipmentDetailViewProps) => {
 
   // Use only transporters from quote API (available transporters with price quotes)
   const availableTransporters: Transporter[] = useMemo(() => {
-    // Extract transporters from quote API with weight ranges from active quotes
-    const fromQuotes = transporterQuotes?.map(tq => {
+    const fromQuotes = transporterQuotes?.map((tq: any) => {
       // Get active quotes for this transporter
-      const activeQuotes = tq.price_quotes?.filter(q =>
+      const activeQuotes = tq.price_quotes?.filter((q: any) =>
         q.status?.toUpperCase() === 'ACTIVE' &&
         new Date(q.valid_to) >= new Date()
       ) || [];
 
       // Calculate min/max weight from all active quotes
       const minWeight = activeQuotes.length > 0
-        ? Math.min(...activeQuotes.map(q => q.gross_weight_min))
+        ? Math.min(...activeQuotes.map((q: any) => q.gross_weight_min))
         : 0;
       const maxWeight = activeQuotes.length > 0
-        ? Math.max(...activeQuotes.map(q => q.gross_weight_max))
+        ? Math.max(...activeQuotes.map((q: any) => q.gross_weight_max))
         : 0;
 
       return {
@@ -445,9 +453,16 @@ export const ShipmentDetailView = ({ shipmentId }: ShipmentDetailViewProps) => {
                             variant="outline"
                             className={cn(
                               "capitalize text-[10px] px-2.5 py-0.5 h-6 font-bold",
-                              ship.status === "price_requested" && "bg-yellow-50 text-yellow-700 border-yellow-200",
+                              ship.status === "created" && "bg-zinc-50 text-zinc-700 border-zinc-200",
+                              ship.status === "price_requested" && "bg-amber-50 text-amber-700 border-amber-200",
                               ship.status === "priced" && "bg-blue-50 text-blue-700 border-blue-200",
-                              ship.status === "assigned" && "bg-green-50 text-green-700 border-green-200"
+                              ship.status === "accepted_by_shipper" && "bg-green-50 text-green-700 border-green-200",
+                              ship.status === "rejected_by_shipper" && "bg-red-50 text-red-700 border-red-200",
+                              ship.status === "allocated" && "bg-indigo-50 text-indigo-700 border-indigo-200",
+                              ship.status === "ready_for_pickup" && "bg-violet-50 text-violet-700 border-violet-200",
+                              ship.status === "in_transit" && "bg-emerald-50 text-emerald-700 border-emerald-200",
+                              ship.status === "delivered" && "bg-brand-primary/10 text-brand-primary border-brand-primary/20",
+                              ship.status === "completed" && "bg-zinc-900 text-white border-zinc-900"
                             )}
                           >
                             {ship.status.replace(/_/g, " ")}

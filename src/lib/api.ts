@@ -3,23 +3,23 @@ const API_BASE_URL =
   process.env.NEXT_PUBLIC_API_BASE_URL ||
   (process.env.NODE_ENV === "development"
     ? (() => {
-        console.warn(
-          "⚠️ NEXT_PUBLIC_API_BASE_URL is not defined. Using default: http://localhost:8000\n" +
-            "Please create a .env.local file with:\n" +
-            "NEXT_PUBLIC_API_BASE_URL=http://localhost:8000"
-        );
-        return "http://localhost:8000";
-      })()
+      console.warn(
+        "⚠️ NEXT_PUBLIC_API_BASE_URL is not defined. Using default: http://localhost:8000\n" +
+        "Please create a .env.local file with:\n" +
+        "NEXT_PUBLIC_API_BASE_URL=http://localhost:8000"
+      );
+      return "http://localhost:8000";
+    })()
     : (() => {
-        throw new Error(
-          "NEXT_PUBLIC_API_BASE_URL is not defined. Please set this environment variable."
-        );
-      })());
+      throw new Error(
+        "NEXT_PUBLIC_API_BASE_URL is not defined. Please set this environment variable."
+      );
+    })());
 
 /* -------------------------------- Types -------------------------------- */
 
 export class ApiError extends Error {
-  constructor(public status: number, message: string) {
+  constructor(public status: number, message: string, public data?: any) {
     super(message);
     this.name = "ApiError";
   }
@@ -133,9 +133,24 @@ export async function apiRequest<T>(
   const body = isJson ? await response.json() : null;
 
   if (!response.ok) {
+    let errorMessage = body?.detail || body?.message || "Request failed";
+
+    // If detail is an array (FastAPI validation error), format it into a readable string
+    if (Array.isArray(body?.detail)) {
+      errorMessage = body.detail
+        .map((err: any) => {
+          const field = err.loc ? err.loc[err.loc.length - 1] : "field";
+          return `${field}: ${err.msg || "invalid value"}`;
+        })
+        .join(", ");
+    } else if (typeof body?.detail === "string") {
+      errorMessage = body.detail;
+    }
+
     throw new ApiError(
       response.status,
-      body?.detail || body?.message || "Request failed"
+      errorMessage,
+      body
     );
   }
 

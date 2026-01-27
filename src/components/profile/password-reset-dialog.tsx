@@ -28,6 +28,8 @@ import {
     type PasswordResetFormValues,
 } from "@/lib/zod/auth/password-reset.schema";
 
+import { handleApiError } from "@/lib/error-handler";
+
 interface PasswordResetDialogProps {
     open: boolean;
     onOpenChange: (open: boolean) => void;
@@ -78,23 +80,11 @@ export function PasswordResetDialog({
             const result = await response.json();
 
             if (!response.ok) {
-                // Handle specific error cases
-                if (response.status === 403) {
-                    form.setError("current_password", {
-                        type: "manual",
-                        message: "Current password is incorrect",
-                    });
-                    return;
-                }
-
-                if (response.status === 401) {
-                    toast.error("Authentication Error", {
-                        description: "Your session has expired. Please log in again.",
-                    });
-                    return;
-                }
-
-                throw new Error(result.detail || "Failed to reset password");
+                // If it's a 422, we can artificially create an ApiError to use handleApiError
+                // or just manually handle it if we don't want to use apiRequest here.
+                // Since handleApiError is designed for ApiError, let's use it.
+                const { ApiError } = await import("@/lib/api");
+                throw new ApiError(response.status, result.detail || result.message || "Request failed", result);
             }
 
             toast.success("Success", {
@@ -105,10 +95,7 @@ export function PasswordResetDialog({
             form.reset();
             onOpenChange(false);
         } catch (error) {
-            toast.error("Error", {
-                description:
-                    error instanceof Error ? error.message : "Failed to reset password",
-            });
+            handleApiError(error, form, "Failed to reset password");
         }
     }
 
@@ -138,8 +125,8 @@ export function PasswordResetDialog({
                             name="current_password"
                             render={({ field }) => (
                                 <FormItem>
-                                    <FormLabel className="text-xs font-semibold uppercase tracking-wider text-gray-500">
-                                        Current Password *
+                                    <FormLabel required className="text-xs font-semibold uppercase tracking-wider text-gray-500">
+                                        Current Password
                                     </FormLabel>
                                     <FormControl>
                                         <div className="relative">
@@ -179,8 +166,8 @@ export function PasswordResetDialog({
                             name="new_password"
                             render={({ field }) => (
                                 <FormItem>
-                                    <FormLabel className="text-xs font-semibold uppercase tracking-wider text-gray-500">
-                                        New Password *
+                                    <FormLabel required className="text-xs font-semibold uppercase tracking-wider text-gray-500">
+                                        New Password
                                     </FormLabel>
                                     <FormControl>
                                         <div className="relative">
@@ -221,8 +208,8 @@ export function PasswordResetDialog({
                             name="confirm_password"
                             render={({ field }) => (
                                 <FormItem>
-                                    <FormLabel className="text-xs font-semibold uppercase tracking-wider text-gray-500">
-                                        Confirm New Password *
+                                    <FormLabel required className="text-xs font-semibold uppercase tracking-wider text-gray-500">
+                                        Confirm New Password
                                     </FormLabel>
                                     <FormControl>
                                         <div className="relative">
