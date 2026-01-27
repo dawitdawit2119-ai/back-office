@@ -123,9 +123,9 @@ export function AssignmentBar({
       calculatedPrice += 10000;
     }
 
-    setPrice(calculatedPrice.toString());
+    setPrice(calculatedPrice > 0 ? calculatedPrice.toString() : "");
     setAutoPriceInfo(
-      `Auto-calculated: ETB ${calculatedPrice.toLocaleString()}`
+      calculatedPrice > 0 ? `Auto-calculated: ETB ${calculatedPrice.toLocaleString()}` : ""
     );
   }, [selectedContainers, selectedTransporter, containers, includeReturningFee, hasReturningContainer]);
 
@@ -237,6 +237,9 @@ export function AssignmentBar({
           placeholder="0"
           value={price}
           onChange={(e) => setPrice(e.target.value)}
+          onFocus={() => {
+            if (price === "0") setPrice("");
+          }}
           disabled={disabled}
           className="h-9"
         />
