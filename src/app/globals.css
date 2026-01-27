@@ -146,6 +146,15 @@
     @apply bg-background text-foreground antialiased;
   }
 
+  button,
+  a,
+  [role="button"],
+  input[type="button"],
+  input[type="submit"],
+  input[type="reset"] {
+    cursor: pointer;
+  }
+
   ::selection {
     @apply bg-brand-primary/30 text-foreground;
   }

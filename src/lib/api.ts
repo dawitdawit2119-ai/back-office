@@ -110,6 +110,14 @@ export async function apiRequest<T>(
     }
   }
 
+  // Logging in development
+  if (process.env.NODE_ENV === "development") {
+    console.log(`🚀 [API Request] ${fetchOptions.method || 'GET'} ${endpoint}`, {
+      headers,
+      body: fetchOptions.body ? JSON.parse(fetchOptions.body as string) : null
+    });
+  }
+
   const response = await fetch(`${API_BASE_URL}${endpoint}`, {
     ...fetchOptions,
     headers,
@@ -152,6 +160,11 @@ export async function apiRequest<T>(
       errorMessage,
       body
     );
+  }
+
+  // Logging in development
+  if (process.env.NODE_ENV === "development") {
+    console.log(`✅ [API Response] ${response.status} ${endpoint}`, body);
   }
 
   return body as T;

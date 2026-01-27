@@ -103,7 +103,7 @@ export const ShipmentDetailView = ({ shipmentId }: ShipmentDetailViewProps) => {
     error: quotesError,
   } = useTransporterQuotes(shipmentId);
 
-  // Fetch ship containers
+  // Fetch ship containers (secondary source, fallback)
   const {
     data: shipContainers,
     isLoading: isContainersLoading,
@@ -169,38 +169,60 @@ export const ShipmentDetailView = ({ shipmentId }: ShipmentDetailViewProps) => {
 
   // Update containers state when API data is loaded
   useEffect(() => {
-    console.log("Ship Containers Raw Data:", shipContainers);
-    console.log("Is Loading:", isContainersLoading);
+    let rawContainers: any[] | undefined = undefined;
+    let sourcePrefix = "";
 
-    if (shipContainers?.items && !isContainersLoading) {
-      const mappedContainers: Container[] = shipContainers.items.map((c) => {
-        console.log("Container status from API:", c.status);
-        const statusValue = c.status?.toLowerCase();
-        const isAvailable = statusValue === "available" || statusValue === "ready" || statusValue === "pending";
+    if (ship?.containers && Array.isArray(ship.containers)) {
+      rawContainers = ship.containers;
+      sourcePrefix = "Ship Detail";
+    } else if (shipContainers) {
+      if (Array.isArray(shipContainers)) {
+        rawContainers = shipContainers;
+        sourcePrefix = "API Array";
+      } else if (typeof shipContainers === 'object' && 'items' in shipContainers && Array.isArray(shipContainers.items)) {
+        rawContainers = shipContainers.items;
+        sourcePrefix = "API Items";
+      } else if (typeof shipContainers === 'object' && 'data' in shipContainers && Array.isArray(shipContainers.data)) {
+        rawContainers = (shipContainers as any).data;
+        sourcePrefix = "API Data Wrapper";
+      }
+    }
+
+    const loading = isShipLoading || isContainersLoading;
+
+    // Log as a string for easier copying from console
+    console.log(`[DEBUG] Syncing Containers from ${sourcePrefix || 'None'}. Loading: ${loading}, Raw Count: ${rawContainers?.length ?? 'N/A'}`);
+
+    if (rawContainers && !loading) {
+      const mappedContainers: Container[] = rawContainers.map((c) => {
+        const statusValue = (c.status || "").toString().toLowerCase();
+        // Be more inclusive with "available" statuses
+        const isAvailable =
+          statusValue === "available" ||
+          statusValue === "ready" ||
+          statusValue === "pending" ||
+          statusValue === "created" ||
+          statusValue === "" ||
+          !c.status;
+
+        console.log(`[DEBUG] Mapping Container ${c.container_number || c.id}, Raw Status: "${c.status}", Is Available: ${isAvailable}`);
 
         return {
-          id: c.container_number || `CTN-${c.id}`, // Use container_number for display
-          numericId: c.id, // Keep numeric ID for API submission
-          type: `${c.container_size} ${c.container_type}`.replace(/_/g, " ").toUpperCase(),
-          weight: c.gross_weight,
+          id: c.container_number || `CTN-${c.id}`,
+          numericId: c.id,
+          type: `${c.container_size || ''} ${c.container_type || ''}`.trim().replace(/_/g, " ").toUpperCase() || "CARGO",
+          weight: c.gross_weight || 0,
           contents: c.container_details?.commodity?.[0] || "Unknown",
           status: (isAvailable ? "available" : "assigned") as "available" | "assigned",
-          isReturning: c.is_returning || false, // Include returning status
-          returnLocationInfo: c.return_location_info || null, // Include return location info
+          isReturning: !!c.is_returning,
+          returnLocationInfo: c.return_location_info || null,
         };
       });
 
-      setContainers(prev => {
-        if (prev.length === 0) {
-          return mappedContainers;
-        }
-        // Merge updates if containers change status, but basic mapping logic stays
-        // For simplicity, we just init if empty. 
-        // Real-time updates would need more complex merging logic.
-        return prev;
-      });
+      console.log(`[DEBUG] Successfully mapped ${mappedContainers.length} containers. Available: ${mappedContainers.filter(c => c.status === 'available').length}`);
+      setContainers(mappedContainers);
     }
-  }, [shipContainers, isContainersLoading]);
+  }, [ship?.containers, shipContainers, isShipLoading, isContainersLoading]);
 
   const [assignments, setAssignments] = useState<Assignment[]>([]);
   const [editingIndex, setEditingIndex] = useState<number | null>(null);

@@ -58,16 +58,16 @@ export function AssignmentBar({
   const hasReturningContainer = selectedContainers.length > 0 && selectedContainers.some((containerId) => {
     const container = containers.find((c) => c.id === containerId);
     if (!container) return false;
-    
+
     // Check if container is returning (isReturning is true)
     const isReturning = container.isReturning === true;
-    
+
     // Check if container has return location info (not null/undefined and is an object with data)
-    const hasReturnLocation = container.returnLocationInfo !== null && 
-                              container.returnLocationInfo !== undefined &&
-                              typeof container.returnLocationInfo === 'object' &&
-                              Object.keys(container.returnLocationInfo).length > 0;
-    
+    const hasReturnLocation = container.returnLocationInfo !== null &&
+      container.returnLocationInfo !== undefined &&
+      typeof container.returnLocationInfo === 'object' &&
+      Object.keys(container.returnLocationInfo).length > 0;
+
     // Debug log (remove in production)
     if (process.env.NODE_ENV === 'development' && selectedContainers.length > 0) {
       console.log('Container check:', {
@@ -78,15 +78,13 @@ export function AssignmentBar({
         result: isReturning || hasReturnLocation
       });
     }
-    
+
     return isReturning || hasReturnLocation;
   });
 
-  // Reset returning fee checkbox when selection changes
+  // Automatically include returning fee if container is returning
   useEffect(() => {
-    if (!hasReturningContainer) {
-      setIncludeReturningFee(false);
-    }
+    setIncludeReturningFee(hasReturningContainer);
   }, [hasReturningContainer]);
 
   // Calculate auto price when selection changes
@@ -246,32 +244,9 @@ export function AssignmentBar({
           <p className="text-[10px] text-zinc-500 mt-1">{autoPriceInfo}</p>
         )}
         {hasReturningContainer && (
-          <div className="mt-2 flex items-center gap-2">
-            <Checkbox
-              id="returning-fee"
-              checked={includeReturningFee}
-              onCheckedChange={(checked) => {
-                setIncludeReturningFee(checked === true);
-                // The useEffect will handle recalculating the price
-                // For manual price entry, we add/subtract 10000
-                if (price && !selectedTransporter?.basePrice) {
-                  // Only adjust if no auto-calculation (manual entry)
-                  const currentPrice = parseFloat(price);
-                  if (checked) {
-                    setPrice((currentPrice + 10000).toString());
-                  } else {
-                    setPrice(Math.max(0, currentPrice - 10000).toString());
-                  }
-                }
-              }}
-              disabled={disabled}
-            />
-            <Label
-              htmlFor="returning-fee"
-              className="text-xs text-zinc-600 dark:text-zinc-400 cursor-pointer"
-            >
-              Add ETB 10,000 (returning container)
-            </Label>
+          <div className="mt-2 flex items-center gap-1.5 text-[10px] font-bold text-brand-primary uppercase tracking-tight">
+            <CheckCircle2 className="h-3 w-3" />
+            <span>Includes ETB 10,000 returning fee</span>
           </div>
         )}
       </div>

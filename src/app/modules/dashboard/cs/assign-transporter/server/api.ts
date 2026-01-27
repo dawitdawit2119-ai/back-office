@@ -3,7 +3,7 @@ import type { ShipItemListResponse, ShipItemListParams, ShipListResponse, ShipLi
 import { getMockShipItems } from "./mock-data";
 
 // Set to true to use mock data, false to use real API
-const USE_MOCK_DATA = true;
+const USE_MOCK_DATA = false;
 
 /**
  * Get list of ship items with optional filters
@@ -172,9 +172,9 @@ export async function getShipContainers(
   params: { page?: number; per_page?: number } = {}
 ): Promise<ContainerResponse> {
   const queryParams = new URLSearchParams();
-  
+
   queryParams.append("ship_id", shipId.toString());
-  
+
   if (params.page !== undefined) {
     queryParams.append("page", params.page.toString());
   }
@@ -185,7 +185,17 @@ export async function getShipContainers(
   const endpoint = `/container/cs?${queryParams.toString()}`;
 
   try {
-    return await apiRequest<ContainerResponse>(endpoint);
+    const response = await apiRequest<ContainerResponse>(endpoint);
+    // Standardize response: check for data wrapper or status/items wrapper
+    if (response && typeof response === 'object') {
+      if ('data' in response && Array.isArray((response as any).data)) {
+        return (response as any).data;
+      }
+      if ('items' in response && Array.isArray((response as any).items)) {
+        return (response as any).items as any; // We'll handle both in the UI
+      }
+    }
+    return response;
   } catch (error) {
     console.error("Error fetching ship containers:", {
       endpoint,

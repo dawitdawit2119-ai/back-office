@@ -60,7 +60,8 @@ export interface ShipmentDetail {
   delivery_facility: Facility;
   shipment_details: ShipmentDetailsInfo;
   status: string;
-  ship_number?: string; // Optional as it wasn't in the provided JSON but might be useful if available or derived
+  ship_number?: string;
+  containers?: ApiContainer[];
 }
 
 // Ship types for /cs/ship endpoint
