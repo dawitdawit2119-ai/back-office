@@ -30,6 +30,7 @@ import {
   Loader2,
   ChevronLeft,
   ChevronRight,
+  RefreshCw,
 } from "lucide-react";
 import Link from "next/link";
 import { useShips } from "../../server/hooks/use-ships";
@@ -41,7 +42,6 @@ import { cn } from "@/lib/utils";
 
 export const AssignTransporterView = () => {
   const [searchQuery, setSearchQuery] = useState("");
-  const [statusFilter, setStatusFilter] = useState<string>("created");
   const [originFilter, setOriginFilter] = useState<string>("all");
   const [destinationFilter, setDestinationFilter] = useState<string>("all");
   const [page, setPage] = useState(1);
@@ -53,10 +53,12 @@ export const AssignTransporterView = () => {
     isLoading,
     isError,
     error,
+    refetch,
+    isFetching,
   } = useShips({
     page,
     per_page: perPage,
-    status: statusFilter,
+    status: "price_requested",
     origin: originFilter,
     destination: destinationFilter,
     search: searchQuery,
@@ -122,6 +124,16 @@ export const AssignTransporterView = () => {
               </p>
             </div>
           </div>
+          <Button
+            variant="outline"
+            size="sm"
+            onClick={() => refetch()}
+            disabled={isFetching}
+            className="w-fit"
+          >
+            <RefreshCw className={cn("h-4 w-4 mr-2", isFetching && "animate-spin")} />
+            Refresh
+          </Button>
         </div>
 
         {/* Search and Filters */}
@@ -139,31 +151,6 @@ export const AssignTransporterView = () => {
             />
           </div>
           <div className="flex gap-2 flex-wrap">
-            <Select
-              value={statusFilter}
-              onValueChange={(value) => {
-                setStatusFilter(value);
-                handleFilterChange();
-              }}
-            >
-              <SelectTrigger className="w-full xl:w-[160px]">
-                <Filter className="h-4 w-4 mr-2" />
-                <SelectValue placeholder="Status" />
-              </SelectTrigger>
-              <SelectContent>
-                <SelectItem value="all">All Status</SelectItem>
-                <SelectItem value="created">Created</SelectItem>
-                <SelectItem value="price_requested">Price Requested</SelectItem>
-                <SelectItem value="priced">Priced</SelectItem>
-                <SelectItem value="accepted_by_shipper">Accepted By Shipper</SelectItem>
-                <SelectItem value="rejected_by_shipper">Rejected By Shipper</SelectItem>
-                <SelectItem value="allocated">Allocated</SelectItem>
-                <SelectItem value="ready_for_pickup">Ready for Pickup</SelectItem>
-                <SelectItem value="in_transit">In Transit</SelectItem>
-                <SelectItem value="delivered">Delivered</SelectItem>
-                <SelectItem value="completed">Completed</SelectItem>
-              </SelectContent>
-            </Select>
             <Select
               value={originFilter}
               onValueChange={(value) => {

@@ -92,6 +92,7 @@ export const ShipmentDetailView = ({ shipmentId }: ShipmentDetailViewProps) => {
     data: ship,
     isLoading: isShipLoading,
     isError: isShipError,
+    error: shipError,
   } = useShipDetail(shipmentId);
 
   // Fetch transporter quotes
@@ -118,11 +119,11 @@ export const ShipmentDetailView = ({ shipmentId }: ShipmentDetailViewProps) => {
   }, [isTransportersError, suggestedTransportersData]);
 
   useEffect(() => {
-    const error = isShipError ? (ship as any) : isQuotesError ? quotesError : isContainersError ? containersError : null;
+    const error = isShipError ? shipError : isQuotesError ? quotesError : isContainersError ? containersError : null;
     if (error) {
       handleApiError(error);
     }
-  }, [isShipError, isQuotesError, isContainersError, ship, quotesError, containersError]);
+  }, [isShipError, isQuotesError, isContainersError, shipError, quotesError, containersError]);
 
   // Assignment mutation
   const { mutate: assignTransporter, isPending: isAssigning } = useAssignTransporter();
@@ -835,7 +836,7 @@ export const ShipmentDetailView = ({ shipmentId }: ShipmentDetailViewProps) => {
                   <div className="text-center py-8 text-sm text-zinc-500 font-medium">No quotes available</div>
                 ) : (
                   <div className="space-y-3">
-                    {transporterQuotes.map((quoteData, index) => (
+                    {transporterQuotes.map((quoteData: any, index: number) => (
                       <TransporterQuoteCard key={index} data={quoteData} />
                     ))}
                   </div>
