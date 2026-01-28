@@ -42,8 +42,6 @@ export function AssignmentBar({
   const [selectedTransporter, setSelectedTransporter] =
     useState<Transporter | null>(null);
   const [price, setPrice] = useState<string>("");
-  const [autoPriceInfo, setAutoPriceInfo] = useState<string>("");
-  const [includeReturningFee, setIncludeReturningFee] = useState<boolean>(false);
   const [errorDialog, setErrorDialog] = useState<{
     open: boolean;
     title: string;
@@ -82,50 +80,7 @@ export function AssignmentBar({
     return isReturning || hasReturnLocation;
   });
 
-  // Automatically include returning fee if container is returning
-  useEffect(() => {
-    setIncludeReturningFee(hasReturningContainer);
-  }, [hasReturningContainer]);
 
-  // Calculate suggested price for display only (no auto-fill)
-  useEffect(() => {
-    if (!selectedTransporter || selectedContainers.length === 0) {
-      setAutoPriceInfo("");
-      return;
-    }
-
-    const selectedContainersData = containers.filter((c) =>
-      selectedContainers.includes(c.id)
-    );
-    const totalWeight = selectedContainersData.reduce(
-      (sum, c) => sum + c.weight,
-      0
-    );
-
-    // Skip calculation if basePrice is missing
-    if (selectedTransporter.basePrice === undefined) {
-      setAutoPriceInfo("");
-      return;
-    }
-
-    let calculatedPrice =
-      selectedTransporter.basePrice * selectedContainers.length;
-
-    // Premium for heavy loads
-    if (totalWeight > 40) {
-      calculatedPrice *= 1.2;
-    }
-
-    // Add returning fee if applicable
-    if (includeReturningFee && hasReturningContainer) {
-      calculatedPrice += 10000;
-    }
-
-    // Only show suggested price as reference text (never auto-fill the input)
-    setAutoPriceInfo(
-      calculatedPrice > 0 ? `Suggested: ETB ${calculatedPrice.toLocaleString()}` : ""
-    );
-  }, [selectedContainers, selectedTransporter, containers, includeReturningFee, hasReturningContainer]);
 
   const showError = (title: string, message: string) => {
     setErrorDialog({
@@ -187,8 +142,6 @@ export function AssignmentBar({
     setSelectedContainers([]);
     setSelectedTransporter(null);
     setPrice("");
-    setAutoPriceInfo("");
-    setIncludeReturningFee(false);
   };
 
   const canConfirm =
@@ -241,9 +194,7 @@ export function AssignmentBar({
           disabled={disabled}
           className="h-9"
         />
-        {autoPriceInfo && (
-          <p className="text-[10px] text-zinc-500 mt-1">{autoPriceInfo}</p>
-        )}
+
         {hasReturningContainer && (
           <div className="mt-2 flex items-center gap-1.5 text-[10px] font-bold text-brand-primary uppercase tracking-tight">
             <CheckCircle2 className="h-3 w-3" />
