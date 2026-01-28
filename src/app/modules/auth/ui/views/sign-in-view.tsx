@@ -86,8 +86,9 @@ export const SignInView = () => {
         data.email,
         data.password,
         data.role,
-        data.email === "admin@wetruck.com" ? "" : captchaId,
-        data.email === "admin@wetruck.com" ? "" : captchaSolution
+        captchaId,
+        captchaSolution
+
       );
     } catch (err: unknown) {
       // Manually handle error to display in page instead of toast
