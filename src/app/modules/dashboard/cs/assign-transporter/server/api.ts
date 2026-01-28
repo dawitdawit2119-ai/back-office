@@ -3,7 +3,7 @@ import type { ShipItemListResponse, ShipItemListParams, ShipListResponse, ShipLi
 import { getMockShipItems } from "./mock-data";
 
 // Set to true to use mock data, false to use real API
-const USE_MOCK_DATA = true;
+const USE_MOCK_DATA = false;
 
 /**
  * Get list of ship items with optional filters
@@ -127,7 +127,7 @@ export async function getShipById(id: string | number): Promise<ShipmentDetail> 
     // The API returns the object directly based on the user request example
     // But checking if it's wrapped in a response object safely
     if (response && typeof response === 'object' && 'data' in response && 'status' in response) {
-      return (response as any).data;
+      return (response as { data: ShipmentDetail }).data;
     }
     return response;
   } catch (error) {
@@ -170,11 +170,11 @@ export async function getSuggestedTransporters(shipId: string | number): Promise
 export async function getShipContainers(
   shipId: string | number,
   params: { page?: number; per_page?: number } = {}
-): Promise<ContainerResponse> {
+): Promise<ContainerResponse | ApiContainer[]> {
   const queryParams = new URLSearchParams();
-  
+
   queryParams.append("ship_id", shipId.toString());
-  
+
   if (params.page !== undefined) {
     queryParams.append("page", params.page.toString());
   }
@@ -185,7 +185,17 @@ export async function getShipContainers(
   const endpoint = `/container/cs?${queryParams.toString()}`;
 
   try {
-    return await apiRequest<ContainerResponse>(endpoint);
+    const response = await apiRequest<ContainerResponse>(endpoint);
+    // Standardize response: check for data wrapper or status/items wrapper
+    if (response && typeof response === 'object') {
+      if ('data' in response && Array.isArray((response as { data: unknown[] }).data)) {
+        return (response as { data: ApiContainer[] }).data;
+      }
+      if ('items' in response && Array.isArray((response as { items: unknown[] }).items)) {
+        return (response as { items: ApiContainer[] }).items; // We'll handle both in the UI
+      }
+    }
+    return response;
   } catch (error) {
     console.error("Error fetching ship containers:", {
       endpoint,

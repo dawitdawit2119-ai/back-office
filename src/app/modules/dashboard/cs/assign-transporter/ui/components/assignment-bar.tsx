@@ -42,8 +42,6 @@ export function AssignmentBar({
   const [selectedTransporter, setSelectedTransporter] =
     useState<Transporter | null>(null);
   const [price, setPrice] = useState<string>("");
-  const [autoPriceInfo, setAutoPriceInfo] = useState<string>("");
-  const [includeReturningFee, setIncludeReturningFee] = useState<boolean>(false);
   const [errorDialog, setErrorDialog] = useState<{
     open: boolean;
     title: string;
@@ -58,16 +56,16 @@ export function AssignmentBar({
   const hasReturningContainer = selectedContainers.length > 0 && selectedContainers.some((containerId) => {
     const container = containers.find((c) => c.id === containerId);
     if (!container) return false;
-    
+
     // Check if container is returning (isReturning is true)
     const isReturning = container.isReturning === true;
-    
+
     // Check if container has return location info (not null/undefined and is an object with data)
-    const hasReturnLocation = container.returnLocationInfo !== null && 
-                              container.returnLocationInfo !== undefined &&
-                              typeof container.returnLocationInfo === 'object' &&
-                              Object.keys(container.returnLocationInfo).length > 0;
-    
+    const hasReturnLocation = container.returnLocationInfo !== null &&
+      container.returnLocationInfo !== undefined &&
+      typeof container.returnLocationInfo === 'object' &&
+      Object.keys(container.returnLocationInfo).length > 0;
+
     // Debug log (remove in production)
     if (process.env.NODE_ENV === 'development' && selectedContainers.length > 0) {
       console.log('Container check:', {
@@ -78,58 +76,11 @@ export function AssignmentBar({
         result: isReturning || hasReturnLocation
       });
     }
-    
+
     return isReturning || hasReturnLocation;
   });
 
-  // Reset returning fee checkbox when selection changes
-  useEffect(() => {
-    if (!hasReturningContainer) {
-      setIncludeReturningFee(false);
-    }
-  }, [hasReturningContainer]);
 
-  // Calculate auto price when selection changes
-  useEffect(() => {
-    if (!selectedTransporter || selectedContainers.length === 0) {
-      setAutoPriceInfo("");
-      setPrice("");
-      return;
-    }
-
-    const selectedContainersData = containers.filter((c) =>
-      selectedContainers.includes(c.id)
-    );
-    const totalWeight = selectedContainersData.reduce(
-      (sum, c) => sum + c.weight,
-      0
-    );
-
-    // Skip calculation if basePrice is missing
-    if (selectedTransporter.basePrice === undefined) {
-      setAutoPriceInfo("");
-      // Don't clear manual price if user entered one, or maybe alert them to enter manually
-      return;
-    }
-
-    let calculatedPrice =
-      selectedTransporter.basePrice * selectedContainers.length;
-
-    // Premium for heavy loads
-    if (totalWeight > 40) {
-      calculatedPrice *= 1.2;
-    }
-
-    // Add returning fee if checkbox is checked
-    if (includeReturningFee && hasReturningContainer) {
-      calculatedPrice += 10000;
-    }
-
-    setPrice(calculatedPrice.toString());
-    setAutoPriceInfo(
-      `Auto-calculated: ETB ${calculatedPrice.toLocaleString()}`
-    );
-  }, [selectedContainers, selectedTransporter, containers, includeReturningFee, hasReturningContainer]);
 
   const showError = (title: string, message: string) => {
     setErrorDialog({
@@ -191,8 +142,6 @@ export function AssignmentBar({
     setSelectedContainers([]);
     setSelectedTransporter(null);
     setPrice("");
-    setAutoPriceInfo("");
-    setIncludeReturningFee(false);
   };
 
   const canConfirm =
@@ -202,7 +151,7 @@ export function AssignmentBar({
     parseFloat(price) > 0;
 
   return (
-    <div className="bg-zinc-50 dark:bg-zinc-900 rounded-lg p-4 md:p-5 flex flex-col sm:flex-row flex-wrap gap-4 items-stretch sm:items-end border border-zinc-200 dark:border-zinc-800">
+    <div className="bg-zinc-50 dark:bg-zinc-900 rounded-lg p-4 md:p-5 flex flex-col sm:flex-row flex-wrap gap-4 items-stretch sm:items-start border border-zinc-200 dark:border-zinc-800">
       <div className="flex-1 min-w-[180px]">
         <Label className="text-sm font-semibold mb-1 block">
           Containers
@@ -239,44 +188,23 @@ export function AssignmentBar({
           placeholder="0"
           value={price}
           onChange={(e) => setPrice(e.target.value)}
+          onFocus={() => {
+            if (price === "0") setPrice("");
+          }}
           disabled={disabled}
           className="h-9"
         />
-        {autoPriceInfo && (
-          <p className="text-[10px] text-zinc-500 mt-1">{autoPriceInfo}</p>
-        )}
+
         {hasReturningContainer && (
-          <div className="mt-2 flex items-center gap-2">
-            <Checkbox
-              id="returning-fee"
-              checked={includeReturningFee}
-              onCheckedChange={(checked) => {
-                setIncludeReturningFee(checked === true);
-                // The useEffect will handle recalculating the price
-                // For manual price entry, we add/subtract 10000
-                if (price && !selectedTransporter?.basePrice) {
-                  // Only adjust if no auto-calculation (manual entry)
-                  const currentPrice = parseFloat(price);
-                  if (checked) {
-                    setPrice((currentPrice + 10000).toString());
-                  } else {
-                    setPrice(Math.max(0, currentPrice - 10000).toString());
-                  }
-                }
-              }}
-              disabled={disabled}
-            />
-            <Label
-              htmlFor="returning-fee"
-              className="text-xs text-zinc-600 dark:text-zinc-400 cursor-pointer"
-            >
-              Add ETB 10,000 (returning container)
-            </Label>
+          <div className="mt-2 flex items-center gap-1.5 text-[10px] font-bold text-brand-primary uppercase tracking-tight">
+            <CheckCircle2 className="h-3 w-3" />
+            <span>Includes ETB 10,000 returning fee</span>
           </div>
         )}
       </div>
 
-      <div className="flex items-end mt-2 sm:mt-0">
+      <div className="flex flex-col h-full justify-start items-stretch sm:items-start">
+        <div className="hidden sm:block h-[20px] mb-1"></div> {/* Spacer to align with labels */}
         <Button
           onClick={handleConfirm}
           disabled={!canConfirm || disabled}

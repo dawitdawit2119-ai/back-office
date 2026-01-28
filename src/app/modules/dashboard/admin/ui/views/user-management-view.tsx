@@ -52,6 +52,8 @@ import { User, UserRole } from "@/types";
 import { api } from "@/lib/api";
 import { cn } from "@/lib/utils";
 import { Skeleton } from "@/components/ui/skeleton";
+import { handleApiError } from "@/lib/error-handler";
+import { toast } from "sonner";
 
 const createUserSchema = z.object({
   name: z.string().min(2, "Name must be at least 2 characters"),
@@ -175,13 +177,13 @@ export const UserManagementView = () => {
       });
 
       // Show success message
-      alert(`User created successfully! Credentials sent to ${data.email}`);
+      toast.success("User created successfully! Credentials sent to " + data.email);
 
       form.reset();
       setIsCreateDialogOpen(false);
     } catch (error) {
       console.error("Error creating user:", error);
-      alert("Failed to create user. Please try again.");
+      handleApiError(error, form, "Failed to create user. Please try again.");
     } finally {
       setIsLoading(false);
     }
@@ -189,7 +191,7 @@ export const UserManagementView = () => {
 
   const handleSendCredentials = async (user: User) => {
     // TODO: Implement send credentials API call
-    alert(`Credentials will be sent to ${user.email}`);
+    toast.info(`Credentials will be sent to ${user.email}`);
   };
 
   const handleSuspendUser = async (userId: string) => {
@@ -200,6 +202,26 @@ export const UserManagementView = () => {
   const handleActivateUser = async (userId: string) => {
     // TODO: Implement activate user API call
     setUsers(users.map(u => u.id === userId ? { ...u, status: "active" } : u));
+  };
+
+  const handleRefresh = async () => {
+    setIsLoading(true);
+    try {
+      const data = await api.getUsers();
+      if (Array.isArray(data)) {
+        setUsers(data);
+        toast.success("Users refreshed from server");
+      } else {
+        // If data is not an array (e.g. empty response or different structure), 
+        // we might want to handle it or just keep current state
+        toast.info("Data refreshed");
+      }
+    } catch (error) {
+      console.error("Refresh failed:", error);
+      handleApiError(error);
+    } finally {
+      setIsLoading(false);
+    }
   };
 
   return (
@@ -216,125 +238,137 @@ export const UserManagementView = () => {
               </p>
             </div>
           </div>
-          <Dialog open={isCreateDialogOpen} onOpenChange={setIsCreateDialogOpen}>
-            <DialogTrigger asChild>
-              <Button className="bg-brand-primary hover:bg-brand-primary/90">
-                <Plus className="mr-2 h-4 w-4" />
-                Create User
-              </Button>
-            </DialogTrigger>
-            <DialogContent className="sm:max-w-[500px]">
-              <DialogHeader>
-                <DialogTitle>Create New User</DialogTitle>
-                <DialogDescription>
-                  Create a new user account and send them login credentials via email.
-                </DialogDescription>
-              </DialogHeader>
-              <Form {...form}>
-                <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-4">
-                  <FormField
-                    control={form.control}
-                    name="name"
-                    render={({ field }) => (
-                      <FormItem>
-                        <FormLabel>Full Name</FormLabel>
-                        <FormControl>
-                          <Input placeholder="John Doe" {...field} />
-                        </FormControl>
-                        <FormMessage />
-                      </FormItem>
-                    )}
-                  />
-                  <FormField
-                    control={form.control}
-                    name="email"
-                    render={({ field }) => (
-                      <FormItem>
-                        <FormLabel>Email Address</FormLabel>
-                        <FormControl>
-                          <Input type="email" placeholder="user@example.com" {...field} />
-                        </FormControl>
-                        <FormMessage />
-                      </FormItem>
-                    )}
-                  />
-                  <FormField
-                    control={form.control}
-                    name="phone"
-                    render={({ field }) => (
-                      <FormItem>
-                        <FormLabel>Phone Number</FormLabel>
-                        <FormControl>
-                          <Input placeholder="+251911234567" {...field} />
-                        </FormControl>
-                        <FormMessage />
-                      </FormItem>
-                    )}
-                  />
-                  <FormField
-                    control={form.control}
-                    name="role"
-                    render={({ field }) => (
-                      <FormItem>
-                        <FormLabel>Role</FormLabel>
-                        <Select
-                          onValueChange={field.onChange}
-                          defaultValue={field.value}
-                        >
+          <div className="flex items-center gap-2">
+            <Button
+              variant="outline"
+              size="sm"
+              onClick={handleRefresh}
+              disabled={isLoading}
+              className="h-10"
+            >
+              <RefreshCw className={cn("mr-2 h-4 w-4", isLoading && "animate-spin")} />
+              Refresh
+            </Button>
+            <Dialog open={isCreateDialogOpen} onOpenChange={setIsCreateDialogOpen}>
+              <DialogTrigger asChild>
+                <Button className="bg-brand-primary hover:bg-brand-primary/90 h-10">
+                  <Plus className="mr-2 h-4 w-4" />
+                  Create User
+                </Button>
+              </DialogTrigger>
+              <DialogContent className="sm:max-w-[500px]">
+                <DialogHeader>
+                  <DialogTitle>Create New User</DialogTitle>
+                  <DialogDescription>
+                    Create a new user account and send them login credentials via email.
+                  </DialogDescription>
+                </DialogHeader>
+                <Form {...form}>
+                  <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-4">
+                    <FormField
+                      control={form.control}
+                      name="name"
+                      render={({ field }) => (
+                        <FormItem>
+                          <FormLabel required>Full Name</FormLabel>
                           <FormControl>
-                            <SelectTrigger>
-                              <SelectValue placeholder="Select a role" />
-                            </SelectTrigger>
+                            <Input placeholder="John Doe" {...field} />
                           </FormControl>
-                          <SelectContent>
-                            <SelectItem value="shipper">Shipper</SelectItem>
-                            <SelectItem value="transporter">Transporter</SelectItem>
-                            <SelectItem value="cs">CS Team</SelectItem>
-                          </SelectContent>
-                        </Select>
-                        <FormMessage />
-                      </FormItem>
-                    )}
-                  />
-                  <FormField
-                    control={form.control}
-                    name="employeeId"
-                    render={({ field }) => (
-                      <FormItem>
-                        <FormLabel>Employee ID (Optional - for CS Team)</FormLabel>
-                        <FormControl>
-                          <Input placeholder="EMP001" {...field} />
-                        </FormControl>
-                        <FormMessage />
-                      </FormItem>
-                    )}
-                  />
-                  <DialogFooter>
-                    <Button
-                      type="button"
-                      variant="outline"
-                      onClick={() => setIsCreateDialogOpen(false)}
-                    >
-                      Cancel
-                    </Button>
-                    <Button type="submit" disabled={isLoading} className="bg-brand-primary hover:bg-brand-primary/90">
-                      {isLoading ? (
-                        <>
-                          <RefreshCw className="mr-2 h-4 w-4 animate-spin" />
-                          Creating...
-                        </>
-                      ) : (
-                        <>
-                          <UserPlus className="mr-2 h-4 w-4" />
-                          Create & Send Credentials
-                        </>
+                          <FormMessage />
+                        </FormItem>
                       )}
-                    </Button>
-                  </DialogFooter>
-                </form>
-              </Form>
-            </DialogContent>
-          </Dialog>
+                    />
+                    <FormField
+                      control={form.control}
+                      name="email"
+                      render={({ field }) => (
+                        <FormItem>
+                          <FormLabel required>Email Address</FormLabel>
+                          <FormControl>
+                            <Input type="email" placeholder="user@example.com" {...field} />
+                          </FormControl>
+                          <FormMessage />
+                        </FormItem>
+                      )}
+                    />
+                    <FormField
+                      control={form.control}
+                      name="phone"
+                      render={({ field }) => (
+                        <FormItem>
+                          <FormLabel required>Phone Number</FormLabel>
+                          <FormControl>
+                            <Input placeholder="+251911234567" {...field} />
+                          </FormControl>
+                          <FormMessage />
+                        </FormItem>
+                      )}
+                    />
+                    <FormField
+                      control={form.control}
+                      name="role"
+                      render={({ field }) => (
+                        <FormItem>
+                          <FormLabel required>Role</FormLabel>
+                          <Select
+                            onValueChange={field.onChange}
+                            defaultValue={field.value}
+                          >
+                            <FormControl>
+                              <SelectTrigger>
+                                <SelectValue placeholder="Select a role" />
+                              </SelectTrigger>
+                            </FormControl>
+                            <SelectContent>
+                              <SelectItem value="shipper">Shipper</SelectItem>
+                              <SelectItem value="transporter">Transporter</SelectItem>
+                              <SelectItem value="cs">CS Team</SelectItem>
+                            </SelectContent>
+                          </Select>
+                          <FormMessage />
+                        </FormItem>
+                      )}
+                    />
+                    <FormField
+                      control={form.control}
+                      name="employeeId"
+                      render={({ field }) => (
+                        <FormItem>
+                          <FormLabel>Employee ID (Optional - for CS Team)</FormLabel>
+                          <FormControl>
+                            <Input placeholder="EMP001" {...field} />
+                          </FormControl>
+                          <FormMessage />
+                        </FormItem>
+                      )}
+                    />
+                    <DialogFooter>
+                      <Button
+                        type="button"
+                        variant="outline"
+                        onClick={() => setIsCreateDialogOpen(false)}
+                      >
+                        Cancel
+                      </Button>
+                      <Button type="submit" disabled={isLoading} className="bg-brand-primary hover:bg-brand-primary/90">
+                        {isLoading ? (
+                          <>
+                            <RefreshCw className="mr-2 h-4 w-4 animate-spin" />
+                            Creating...
+                          </>
+                        ) : (
+                          <>
+                            <UserPlus className="mr-2 h-4 w-4" />
+                            Create & Send Credentials
+                          </>
+                        )}
+                      </Button>
+                    </DialogFooter>
+                  </form>
+                </Form>
+              </DialogContent>
+            </Dialog>
+          </div>
         </div>
 
         {/* Filters */}
@@ -358,7 +392,7 @@ export const UserManagementView = () => {
                   <SelectItem value="all">All Roles</SelectItem>
                   <SelectItem value="shipper">Shipper</SelectItem>
                   <SelectItem value="transporter">Transporter</SelectItem>
-                  <SelectItem value="cs_team">CS Team</SelectItem>
+                  <SelectItem value="cs">CS Team</SelectItem>
                 </SelectContent>
               </Select>
             </div>

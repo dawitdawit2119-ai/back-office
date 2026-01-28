@@ -12,7 +12,7 @@ export function useConfirmPrice() {
             // Invalidate ship detail query to refresh the data
             queryClient.invalidateQueries({ queryKey: ["ship-detail", shipId] });
         },
-        onError: (error: any) => {
+        onError: (error: Error) => {
             toast.error(error?.message || "Failed to confirm price");
         },
     });

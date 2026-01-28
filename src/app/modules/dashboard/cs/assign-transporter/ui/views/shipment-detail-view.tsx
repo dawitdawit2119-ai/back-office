@@ -14,8 +14,6 @@ import {
   TableRow,
 } from "@/components/ui/table";
 import {
-  Download,
-  Eye,
   Edit,
   Trash2,
   FileText,
@@ -25,13 +23,10 @@ import {
   MapPin,
   Package,
   DollarSign,
-  Phone,
-  Mail,
   Loader2,
   AlertTriangle,
   Hash,
-  Copy,
-  ExternalLink,
+  Eye,
 } from "lucide-react";
 import Link from "next/link";
 import {
@@ -54,6 +49,7 @@ import { AssignmentBar } from "../components/assignment-bar";
 import { EditAssignmentModal } from "../components/edit-assignment-modal";
 import type { Container } from "../components/container-selector";
 import type { Transporter } from "../components/transporter-selector";
+import type { TransporterQuote, Quote, SuggestedTransporter, ApiContainer } from "../../server/types";
 import { useSuggestedTransporters } from "../../server/hooks/use-suggested-transporters";
 import { useShipDetail } from "../../server/hooks/use-ship-detail";
 
@@ -63,9 +59,15 @@ import { useConfirmPrice } from "../../server/hooks/use-confirm-price";
 import { toast } from "sonner";
 import { TransporterQuoteCard } from "../components/transporter-quote-card";
 import { useTransporterQuotes } from "../../server/hooks/use-transporter-quotes";
-import { SidebarTrigger } from "@/components/ui/sidebar";
 import { Skeleton } from "@/components/ui/skeleton";
+import {
+  Tooltip,
+  TooltipContent,
+  TooltipProvider,
+  TooltipTrigger,
+} from "@/components/ui/tooltip";
 import { cn } from "@/lib/utils";
+import { handleApiError } from "@/lib/error-handler";
 
 interface Assignment {
   date: Date;
@@ -82,7 +84,6 @@ export const ShipmentDetailView = ({ shipmentId }: ShipmentDetailViewProps) => {
   // Fetch suggested transporters from API
   const {
     data: suggestedTransportersData,
-    isLoading: isTransportersLoading,
     isError: isTransportersError,
   } = useSuggestedTransporters(shipmentId);
 
@@ -91,6 +92,7 @@ export const ShipmentDetailView = ({ shipmentId }: ShipmentDetailViewProps) => {
     data: ship,
     isLoading: isShipLoading,
     isError: isShipError,
+    error: shipError,
   } = useShipDetail(shipmentId);
 
   // Fetch transporter quotes
@@ -98,110 +100,169 @@ export const ShipmentDetailView = ({ shipmentId }: ShipmentDetailViewProps) => {
     data: transporterQuotes,
     isLoading: isQuotesLoading,
     isError: isQuotesError,
+    error: quotesError,
   } = useTransporterQuotes(shipmentId);
 
-  useEffect(() => {
-    if (transporterQuotes) {
-      console.log("Transporter Quotes Response:", transporterQuotes);
-    }
-  }, [transporterQuotes]);
-
-
-
-  // Fetch ship containers
+  // Fetch ship containers (secondary source, fallback)
   const {
     data: shipContainers,
     isLoading: isContainersLoading,
     isError: isContainersError,
+    error: containersError,
   } = useShipContainers(shipmentId);
 
+  // Handle all query errors
+  useEffect(() => {
+    if (isTransportersError && suggestedTransportersData === undefined) {
+      // Logic inside handleApiError already handles ApiError vs Error
+    }
+  }, [isTransportersError, suggestedTransportersData]);
+
+  useEffect(() => {
+    const error = isShipError ? shipError : isQuotesError ? quotesError : isContainersError ? containersError : null;
+    if (error) {
+      handleApiError(error);
+    }
+  }, [isShipError, isQuotesError, isContainersError, shipError, quotesError, containersError]);
+
   // Assignment mutation
-  const { mutate: assignTransporter, isPending: isAssigning } = useAssignTransporter();
+  const { mutate: assignTransporter } = useAssignTransporter();
 
   // Confirm price mutation
   const { mutate: confirmPrice, isPending: isConfirming } = useConfirmPrice();
 
-  // Use only transporters from quote API (available transporters with price quotes)
+  // Use transporters from quotes and suggested transporters
   const availableTransporters: Transporter[] = useMemo(() => {
-    // Extract transporters from quote API with weight ranges from active quotes
-    const fromQuotes = transporterQuotes?.map(tq => {
-      // Get active quotes for this transporter
-      const activeQuotes = tq.price_quotes?.filter(q =>
-        q.status?.toUpperCase() === 'ACTIVE' &&
+    // 1. Map from quote API (priority)
+    const fromQuotes = transporterQuotes?.map((tq: TransporterQuote) => {
+      // Get active quotes (case-insensitive)
+      const activeQuotes = tq.price_quotes?.filter((q: Quote) =>
+        (q.status || "").toUpperCase() === 'ACTIVE' &&
         new Date(q.valid_to) >= new Date()
       ) || [];
 
-      // Calculate min/max weight from all active quotes
-      const minWeight = activeQuotes.length > 0
-        ? Math.min(...activeQuotes.map(q => q.gross_weight_min))
+      // Calculate weight range from all quotes (active or not) to be more helpful
+      const allQuotes = tq.price_quotes || [];
+      const minWeight = allQuotes.length > 0
+        ? Math.min(...allQuotes.map((q: Quote) => q.gross_weight_min || 0))
         : 0;
-      const maxWeight = activeQuotes.length > 0
-        ? Math.max(...activeQuotes.map(q => q.gross_weight_max))
+      const maxWeight = allQuotes.length > 0
+        ? Math.max(...allQuotes.map((q: Quote) => q.gross_weight_max || 0))
         : 0;
+
+      // Get base price from first active quote, or fallback to organization amount
+      let basePrice = activeQuotes.length > 0 ? activeQuotes[0].amount : 0;
+      if (basePrice === 0 && tq.organization?.amount) {
+        basePrice = Number(tq.organization.amount);
+      }
 
       return {
         id: tq.organization.id,
         name: tq.organization.name,
         email: tq.organization.email || '',
         phone: tq.organization.phone || '',
-        containersCovered: 0, // Not provided in quote API
-        basePrice: 0,
+        containersCovered: 0,
+        basePrice,
         minWeight,
         maxWeight,
       };
     }) || [];
 
-    console.log("Available Transporters (from quotes only):", fromQuotes);
+    // 2. Map from suggested transporters (fallback/merging)
+    const fromSuggested = suggestedTransportersData?.map((st: SuggestedTransporter) => ({
+      id: st.id,
+      name: st.name,
+      email: st.email || '',
+      phone: st.phone || '',
+      containersCovered: st.containers_covered || 0,
+      basePrice: 0,
+      minWeight: 0,
+      maxWeight: 0,
+    })) || [];
 
-    return fromQuotes;
-  }, [transporterQuotes]);
+    // Merge: prioritize data from quotes if same transporter exists
+    const merged = [...fromQuotes];
+    fromSuggested.forEach(st => {
+      if (!merged.find(t => t.id === st.id)) {
+        merged.push(st);
+      }
+    });
+
+    console.log("[DEBUG] Final Available Transporters:", merged);
+
+    return merged;
+  }, [transporterQuotes, suggestedTransportersData]);
 
   const [containers, setContainers] = useState<Container[]>([]);
 
   // Update containers state when API data is loaded
   useEffect(() => {
-    console.log("Ship Containers Raw Data:", shipContainers);
-    console.log("Is Loading:", isContainersLoading);
+    let rawContainers: ApiContainer[] | undefined = undefined;
+    let sourcePrefix = "";
 
-    if (shipContainers?.items && !isContainersLoading) {
-      const mappedContainers: Container[] = shipContainers.items.map((c) => {
-        console.log("Container status from API:", c.status);
-        const statusValue = c.status?.toLowerCase();
-        const isAvailable = statusValue === "available" || statusValue === "ready" || statusValue === "pending";
+    if (ship?.containers && Array.isArray(ship.containers)) {
+      rawContainers = ship.containers;
+      sourcePrefix = "Ship Detail";
+    } else if (shipContainers) {
+      if (Array.isArray(shipContainers)) {
+        rawContainers = shipContainers;
+        sourcePrefix = "API Array";
+      } else if (typeof shipContainers === 'object' && 'items' in shipContainers && Array.isArray((shipContainers as any).items)) {
+        rawContainers = (shipContainers as any).items;
+        sourcePrefix = "API Items";
+      } else if (typeof shipContainers === 'object' && 'data' in shipContainers && Array.isArray((shipContainers as any).data)) {
+        rawContainers = (shipContainers as any).data;
+        sourcePrefix = "API Data Wrapper";
+      }
+    }
+
+    const loading = isShipLoading || isContainersLoading;
+
+    // Log as a string for easier copying from console
+    console.log(`[DEBUG] Syncing Containers from ${sourcePrefix || 'None'}. Loading: ${loading}, Raw Count: ${rawContainers?.length ?? 'N/A'}`);
+
+    if (rawContainers && !loading) {
+      const mappedContainers: Container[] = rawContainers.map((c) => {
+        const statusValue = (c.status || "").toString().toLowerCase();
+        // Be more inclusive with "available" statuses
+        const isAvailable =
+          statusValue === "available" ||
+          statusValue === "ready" ||
+          statusValue === "pending" ||
+          statusValue === "created" ||
+          statusValue === "price_requested" ||
+          statusValue === "" ||
+          !c.status;
+
+        console.log(`[DEBUG] Mapping Container ${c.container_number || c.id}, Raw Status: "${c.status}", Is Available: ${isAvailable}`);
 
         return {
-          id: c.container_number || `CTN-${c.id}`, // Use container_number for display
-          numericId: c.id, // Keep numeric ID for API submission
-          type: `${c.container_size} ${c.container_type}`.replace(/_/g, " ").toUpperCase(),
-          weight: c.gross_weight,
+          id: c.container_number || `CTN-${c.id}`,
+          numericId: c.id,
+          type: `${c.container_size || ''} ${c.container_type || ''}`.trim().replace(/_/g, " ").toUpperCase() || "CARGO",
+          weight: c.gross_weight || 0,
           contents: c.container_details?.commodity?.[0] || "Unknown",
-          status: (isAvailable ? "available" : "assigned") as "available" | "assigned",
-          isReturning: c.is_returning || false, // Include returning status
-          returnLocationInfo: c.return_location_info || null, // Include return location info
+          status: (isAvailable ? "price-requested" : "assigned") as "price-requested" | "assigned",
+          isReturning: !!c.is_returning,
+          returnLocationInfo: c.return_location_info || null,
         };
       });
 
-      setContainers(prev => {
-        if (prev.length === 0) {
-          return mappedContainers;
-        }
-        // Merge updates if containers change status, but basic mapping logic stays
-        // For simplicity, we just init if empty. 
-        // Real-time updates would need more complex merging logic.
-        return prev;
-      });
+      console.log(`[DEBUG] Successfully mapped ${mappedContainers.length} containers. Price Requested: ${mappedContainers.filter(c => c.status === 'price-requested').length}`);
+      setContainers(mappedContainers);
     }
-  }, [shipContainers, isContainersLoading]);
+  }, [ship?.containers, shipContainers, isShipLoading, isContainersLoading]);
+
+  // Derive available (unassigned) containers for selector
+  const availableContainers = useMemo(() => {
+    return containers.filter(c => c.status === 'price-requested');
+  }, [containers]);
 
   const [assignments, setAssignments] = useState<Assignment[]>([]);
   const [editingIndex, setEditingIndex] = useState<number | null>(null);
   const [isEditModalOpen, setIsEditModalOpen] = useState(false);
   const [removingIndex, setRemovingIndex] = useState<number | null>(null);
   const [isDeleteDialogOpen, setIsDeleteDialogOpen] = useState(false);
-
-  const availableContainers = containers.filter(
-    (c) => c.status === "available"
-  );
 
   const handleConfirmAssignment = (assignment: {
     containers: string[];
@@ -301,7 +362,7 @@ export const ShipmentDetailView = ({ shipmentId }: ShipmentDetailViewProps) => {
       setContainers(
         containers.map((c) =>
           assignment.containers.some((ac) => ac.id === c.id)
-            ? { ...c, status: "available" as const }
+            ? { ...c, status: "price-requested" as const }
             : c
         )
       );
@@ -311,11 +372,7 @@ export const ShipmentDetailView = ({ shipmentId }: ShipmentDetailViewProps) => {
     }
   };
 
-  const documents = [
-    { name: "Bill of Lading.pdf", type: "BOL" },
-    { name: "Commercial Invoice.pdf", type: "Invoice" },
-    { name: "Packing List.pdf", type: "Packing List" },
-  ];
+
 
   return (
     <ProtectedRoute allowedRoles={["cs"]}>
@@ -445,9 +502,16 @@ export const ShipmentDetailView = ({ shipmentId }: ShipmentDetailViewProps) => {
                             variant="outline"
                             className={cn(
                               "capitalize text-[10px] px-2.5 py-0.5 h-6 font-bold",
-                              ship.status === "price_requested" && "bg-yellow-50 text-yellow-700 border-yellow-200",
+                              ship.status === "created" && "bg-zinc-50 text-zinc-700 border-zinc-200",
+                              ship.status === "price_requested" && "bg-amber-50 text-amber-700 border-amber-200",
                               ship.status === "priced" && "bg-blue-50 text-blue-700 border-blue-200",
-                              ship.status === "assigned" && "bg-green-50 text-green-700 border-green-200"
+                              ship.status === "accepted_by_shipper" && "bg-green-50 text-green-700 border-green-200",
+                              ship.status === "rejected_by_shipper" && "bg-red-50 text-red-700 border-red-200",
+                              ship.status === "allocated" && "bg-indigo-50 text-indigo-700 border-indigo-200",
+                              ship.status === "ready_for_pickup" && "bg-violet-50 text-violet-700 border-violet-200",
+                              ship.status === "in_transit" && "bg-emerald-50 text-emerald-700 border-emerald-200",
+                              ship.status === "delivered" && "bg-brand-primary/10 text-brand-primary border-brand-primary/20",
+                              ship.status === "completed" && "bg-zinc-900 text-white border-zinc-900"
                             )}
                           >
                             {ship.status.replace(/_/g, " ")}
@@ -514,17 +578,14 @@ export const ShipmentDetailView = ({ shipmentId }: ShipmentDetailViewProps) => {
             {/* Ship Containers */}
             <Card className="border-zinc-200 dark:border-zinc-800 shadow-sm">
               <CardHeader className="pb-4">
-                <CardTitle className="text-lg font-semibold flex items-center gap-2">
-                  <Package className="h-5 w-5 text-zinc-600 dark:text-zinc-400" />
-                  Ship Containers
-                  {!isContainersLoading && (
-                    <Badge
-                      variant="outline"
-                      className="ml-2 bg-brand-primary/10 text-brand-primary border-brand-primary/20 dark:bg-brand-primary/20 dark:text-brand-primary dark:border-brand-primary/30"
-                    >
-                      {availableContainers.length} Available
+                <CardTitle className="text-base font-bold text-zinc-900 dark:text-zinc-50 flex items-center justify-between gap-2">
+                  <div className="flex items-center gap-2">
+                    <Package className="h-5 w-5 text-brand-primary" />
+                    Price Requested Containers
+                    <Badge variant="secondary" className="ml-2 bg-brand-primary/10 text-brand-primary border-transparent h-5 text-[10px] font-bold">
+                      {availableContainers.length}
                     </Badge>
-                  )}
+                  </div>
                 </CardTitle>
               </CardHeader>
               <CardContent>
@@ -623,7 +684,7 @@ export const ShipmentDetailView = ({ shipmentId }: ShipmentDetailViewProps) => {
                               <TableCell>{container.weight} tons</TableCell>
                               <TableCell>{container.contents}</TableCell>
                               <TableCell>
-                                <Badge variant="outline" className="bg-brand-primary/10 text-brand-primary border-brand-primary/20">Available</Badge>
+                                <Badge variant="outline" className="bg-brand-primary/10 text-brand-primary border-brand-primary/20">Price Requested</Badge>
                               </TableCell>
                             </TableRow>
                           ))}
@@ -650,16 +711,29 @@ export const ShipmentDetailView = ({ shipmentId }: ShipmentDetailViewProps) => {
                       )}
                     </CardTitle>
                     {!isShipLoading && (
-                      <Button
-                        variant="default"
-                        size="sm"
-                        onClick={() => confirmPrice(shipmentId)}
-                        disabled={isConfirming}
-                        className="bg-brand-primary hover:bg-brand-primary/90 text-white"
-                      >
-                        {isConfirming ? <Loader2 className="h-4 w-4 mr-2 animate-spin" /> : <DollarSign className="h-4 w-4 mr-2" />}
-                        Confirm Price
-                      </Button>
+                      <TooltipProvider>
+                        <Tooltip delayDuration={0}>
+                          <TooltipTrigger asChild>
+                            <div className="inline-block">
+                              <Button
+                                variant="default"
+                                size="sm"
+                                onClick={() => confirmPrice(shipmentId)}
+                                disabled={isConfirming || availableContainers.length > 0}
+                                className="bg-brand-primary hover:bg-brand-primary/90 text-white disabled:opacity-50 disabled:cursor-not-allowed"
+                              >
+                                {isConfirming ? <Loader2 className="h-4 w-4 mr-2 animate-spin" /> : <DollarSign className="h-4 w-4 mr-2" />}
+                                Confirm Price
+                              </Button>
+                            </div>
+                          </TooltipTrigger>
+                          {(isConfirming || availableContainers.length > 0) && (
+                            <TooltipContent>
+                              <p>{availableContainers.length > 0 ? "Please assign all containers" : "Processing..."}</p>
+                            </TooltipContent>
+                          )}
+                        </Tooltip>
+                      </TooltipProvider>
                     )}
                   </div>
                 </CardHeader>
@@ -820,7 +894,7 @@ export const ShipmentDetailView = ({ shipmentId }: ShipmentDetailViewProps) => {
                   <div className="text-center py-8 text-sm text-zinc-500 font-medium">No quotes available</div>
                 ) : (
                   <div className="space-y-3">
-                    {transporterQuotes.map((quoteData, index) => (
+                    {transporterQuotes.map((quoteData: TransporterQuote, index: number) => (
                       <TransporterQuoteCard key={index} data={quoteData} />
                     ))}
                   </div>

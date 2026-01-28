@@ -10,7 +10,7 @@ export interface ShipItem {
   deleted: boolean;
   created_at: string;
   updated_at: string;
-  status: string; // "price_requested" | "priced" | "assigned" | "in_transit"
+  status: "created" | "price_requested" | "priced" | "accepted_by_shipper" | "rejected_by_shipper" | "allocated" | "assigned" | "ready_for_pickup" | "in_transit" | "delivered" | "completed";
 }
 
 export interface ShipItemListResponse {
@@ -60,7 +60,8 @@ export interface ShipmentDetail {
   delivery_facility: Facility;
   shipment_details: ShipmentDetailsInfo;
   status: string;
-  ship_number?: string; // Optional as it wasn't in the provided JSON but might be useful if available or derived
+  ship_number?: string;
+  containers?: ApiContainer[];
 }
 
 // Ship types for /cs/ship endpoint
