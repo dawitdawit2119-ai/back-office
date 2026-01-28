@@ -1,6 +1,6 @@
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { assignTransporter } from "../api";
-import { AssignmentRequest, AssignmentResponse } from "../types";
+import { AssignmentRequest } from "../types";
 import { toast } from "sonner";
 
 export const useAssignTransporter = () => {
@@ -20,7 +20,7 @@ export const useAssignTransporter = () => {
                 toast.error(response.message || "Failed to assign transporter");
             }
         },
-        onError: (error: any) => {
+        onError: (error: Error) => {
             toast.error(error.message || "An error occurred while assigning transporter");
         },
     });

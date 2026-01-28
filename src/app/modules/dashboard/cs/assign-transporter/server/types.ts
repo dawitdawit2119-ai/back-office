@@ -10,7 +10,7 @@ export interface ShipItem {
   deleted: boolean;
   created_at: string;
   updated_at: string;
-  status: "created" | "price_requested" | "priced" | "accepted_by_shipper" | "rejected_by_shipper" | "allocated" | "ready_for_pickup" | "in_transit" | "delivered" | "completed";
+  status: "created" | "price_requested" | "priced" | "accepted_by_shipper" | "rejected_by_shipper" | "allocated" | "assigned" | "ready_for_pickup" | "in_transit" | "delivered" | "completed";
 }
 
 export interface ShipItemListResponse {

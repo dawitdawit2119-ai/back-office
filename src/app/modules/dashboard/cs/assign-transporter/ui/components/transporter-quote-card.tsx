@@ -3,9 +3,8 @@
 import React from 'react';
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
-import { Mail, Phone, Truck, Box, Scale, Calendar, DollarSign, ArrowRight, AlertTriangle } from "lucide-react";
+import { Mail, Phone, Truck, Box, Scale, Calendar, AlertTriangle } from "lucide-react";
 import { TransporterQuote } from '../../server/types';
-import { Separator } from "@/components/ui/separator";
 
 interface TransporterQuoteCardProps {
     data: TransporterQuote;
@@ -29,7 +28,7 @@ export function TransporterQuoteCard({ data }: TransporterQuoteCardProps) {
 
     // If no active quotes, we still want to show the card if there's organization data
     const hasActiveQuotes = activeQuotes && activeQuotes.length > 0;
-    const fallbackAmount = organization.amount ? parseFloat(organization.amount as any) : 0;
+    const fallbackAmount = organization.amount ? Number(organization.amount) : 0;
 
     return (
         <Card className="w-full mb-4 shadow-sm border-zinc-200 dark:border-zinc-800 bg-card overflow-hidden">

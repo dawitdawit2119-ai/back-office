@@ -127,7 +127,7 @@ export async function getShipById(id: string | number): Promise<ShipmentDetail> 
     // The API returns the object directly based on the user request example
     // But checking if it's wrapped in a response object safely
     if (response && typeof response === 'object' && 'data' in response && 'status' in response) {
-      return (response as any).data;
+      return (response as { data: ShipmentDetail }).data;
     }
     return response;
   } catch (error) {
@@ -170,7 +170,7 @@ export async function getSuggestedTransporters(shipId: string | number): Promise
 export async function getShipContainers(
   shipId: string | number,
   params: { page?: number; per_page?: number } = {}
-): Promise<ContainerResponse> {
+): Promise<ContainerResponse | ApiContainer[]> {
   const queryParams = new URLSearchParams();
 
   queryParams.append("ship_id", shipId.toString());
@@ -188,11 +188,11 @@ export async function getShipContainers(
     const response = await apiRequest<ContainerResponse>(endpoint);
     // Standardize response: check for data wrapper or status/items wrapper
     if (response && typeof response === 'object') {
-      if ('data' in response && Array.isArray((response as any).data)) {
-        return (response as any).data;
+      if ('data' in response && Array.isArray((response as { data: unknown[] }).data)) {
+        return (response as { data: ApiContainer[] }).data;
       }
-      if ('items' in response && Array.isArray((response as any).items)) {
-        return (response as any).items as any; // We'll handle both in the UI
+      if ('items' in response && Array.isArray((response as { items: unknown[] }).items)) {
+        return (response as { items: ApiContainer[] }).items; // We'll handle both in the UI
       }
     }
     return response;

@@ -3,18 +3,18 @@ const API_BASE_URL =
   process.env.NEXT_PUBLIC_API_BASE_URL ||
   (process.env.NODE_ENV === "development"
     ? (() => {
-        console.warn(
-          "⚠️ NEXT_PUBLIC_API_BASE_URL is not defined. Using default: http://localhost:8000\n" +
-          "Please create a .env.local file with:\n" +
-          "NEXT_PUBLIC_API_BASE_URL=http://localhost:8000"
-        );
-        return "http://localhost:8000";
-      })()
+      console.warn(
+        "⚠️ NEXT_PUBLIC_API_BASE_URL is not defined. Using default: http://localhost:8000\n" +
+        "Please create a .env.local file with:\n" +
+        "NEXT_PUBLIC_API_BASE_URL=http://localhost:8000"
+      );
+      return "http://localhost:8000";
+    })()
     : (() => {
-        throw new Error(
-          "NEXT_PUBLIC_API_BASE_URL is not defined. Please set this environment variable."
-        );
-      })());
+      throw new Error(
+        "NEXT_PUBLIC_API_BASE_URL is not defined. Please set this environment variable."
+      );
+    })());
 
 export interface CaptchaData {
   captchaId: string;
@@ -91,9 +91,9 @@ export const captchaService = {
         captchaId,
         imageUrl,
       };
-    } catch (error: any) {
+    } catch (error: unknown) {
       console.error("CAPTCHA Fetch Error:", error);
-      const errorMsg = error.message || "Unknown error";
+      const errorMsg = error instanceof Error ? error.message : "Unknown error";
 
       // Make error messages user-friendly
       if (
@@ -132,16 +132,16 @@ export const captchaService = {
         const errorData = await response.json().catch(() => ({}));
         throw new Error(
           errorData.detail ||
-            errorData.message ||
-            `HTTP ${response.status}: ${response.statusText}`
+          errorData.message ||
+          `HTTP ${response.status}: ${response.statusText}`
         );
       }
 
       const data = await response.json();
       return data;
-    } catch (error: any) {
+    } catch (error: unknown) {
       const errorMessage =
-        error.message || "Network error during CAPTCHA verification";
+        error instanceof Error ? error.message : "Network error during CAPTCHA verification";
       const lowerMsg = errorMessage.toLowerCase();
 
       // Make error messages user-friendly

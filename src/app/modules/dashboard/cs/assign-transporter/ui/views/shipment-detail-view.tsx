@@ -14,8 +14,6 @@ import {
   TableRow,
 } from "@/components/ui/table";
 import {
-  Download,
-  Eye,
   Edit,
   Trash2,
   FileText,
@@ -25,13 +23,10 @@ import {
   MapPin,
   Package,
   DollarSign,
-  Phone,
-  Mail,
   Loader2,
   AlertTriangle,
   Hash,
-  Copy,
-  ExternalLink,
+  Eye,
 } from "lucide-react";
 import Link from "next/link";
 import {
@@ -54,6 +49,7 @@ import { AssignmentBar } from "../components/assignment-bar";
 import { EditAssignmentModal } from "../components/edit-assignment-modal";
 import type { Container } from "../components/container-selector";
 import type { Transporter } from "../components/transporter-selector";
+import type { TransporterQuote, Quote, SuggestedTransporter, ApiContainer } from "../../server/types";
 import { useSuggestedTransporters } from "../../server/hooks/use-suggested-transporters";
 import { useShipDetail } from "../../server/hooks/use-ship-detail";
 
@@ -63,7 +59,6 @@ import { useConfirmPrice } from "../../server/hooks/use-confirm-price";
 import { toast } from "sonner";
 import { TransporterQuoteCard } from "../components/transporter-quote-card";
 import { useTransporterQuotes } from "../../server/hooks/use-transporter-quotes";
-import { SidebarTrigger } from "@/components/ui/sidebar";
 import { Skeleton } from "@/components/ui/skeleton";
 import {
   Tooltip,
@@ -89,7 +84,6 @@ export const ShipmentDetailView = ({ shipmentId }: ShipmentDetailViewProps) => {
   // Fetch suggested transporters from API
   const {
     data: suggestedTransportersData,
-    isLoading: isTransportersLoading,
     isError: isTransportersError,
   } = useSuggestedTransporters(shipmentId);
 
@@ -132,7 +126,7 @@ export const ShipmentDetailView = ({ shipmentId }: ShipmentDetailViewProps) => {
   }, [isShipError, isQuotesError, isContainersError, shipError, quotesError, containersError]);
 
   // Assignment mutation
-  const { mutate: assignTransporter, isPending: isAssigning } = useAssignTransporter();
+  const { mutate: assignTransporter } = useAssignTransporter();
 
   // Confirm price mutation
   const { mutate: confirmPrice, isPending: isConfirming } = useConfirmPrice();
@@ -140,9 +134,9 @@ export const ShipmentDetailView = ({ shipmentId }: ShipmentDetailViewProps) => {
   // Use transporters from quotes and suggested transporters
   const availableTransporters: Transporter[] = useMemo(() => {
     // 1. Map from quote API (priority)
-    const fromQuotes = transporterQuotes?.map((tq: any) => {
+    const fromQuotes = transporterQuotes?.map((tq: TransporterQuote) => {
       // Get active quotes (case-insensitive)
-      const activeQuotes = tq.price_quotes?.filter((q: any) =>
+      const activeQuotes = tq.price_quotes?.filter((q: Quote) =>
         (q.status || "").toUpperCase() === 'ACTIVE' &&
         new Date(q.valid_to) >= new Date()
       ) || [];
@@ -150,16 +144,16 @@ export const ShipmentDetailView = ({ shipmentId }: ShipmentDetailViewProps) => {
       // Calculate weight range from all quotes (active or not) to be more helpful
       const allQuotes = tq.price_quotes || [];
       const minWeight = allQuotes.length > 0
-        ? Math.min(...allQuotes.map((q: any) => q.gross_weight_min || 0))
+        ? Math.min(...allQuotes.map((q: Quote) => q.gross_weight_min || 0))
         : 0;
       const maxWeight = allQuotes.length > 0
-        ? Math.max(...allQuotes.map((q: any) => q.gross_weight_max || 0))
+        ? Math.max(...allQuotes.map((q: Quote) => q.gross_weight_max || 0))
         : 0;
 
       // Get base price from first active quote, or fallback to organization amount
       let basePrice = activeQuotes.length > 0 ? activeQuotes[0].amount : 0;
       if (basePrice === 0 && tq.organization?.amount) {
-        basePrice = parseFloat(tq.organization.amount);
+        basePrice = Number(tq.organization.amount);
       }
 
       return {
@@ -175,7 +169,7 @@ export const ShipmentDetailView = ({ shipmentId }: ShipmentDetailViewProps) => {
     }) || [];
 
     // 2. Map from suggested transporters (fallback/merging)
-    const fromSuggested = suggestedTransportersData?.map((st: any) => ({
+    const fromSuggested = suggestedTransportersData?.map((st: SuggestedTransporter) => ({
       id: st.id,
       name: st.name,
       email: st.email || '',
@@ -203,7 +197,7 @@ export const ShipmentDetailView = ({ shipmentId }: ShipmentDetailViewProps) => {
 
   // Update containers state when API data is loaded
   useEffect(() => {
-    let rawContainers: any[] | undefined = undefined;
+    let rawContainers: ApiContainer[] | undefined = undefined;
     let sourcePrefix = "";
 
     if (ship?.containers && Array.isArray(ship.containers)) {
@@ -213,10 +207,10 @@ export const ShipmentDetailView = ({ shipmentId }: ShipmentDetailViewProps) => {
       if (Array.isArray(shipContainers)) {
         rawContainers = shipContainers;
         sourcePrefix = "API Array";
-      } else if (typeof shipContainers === 'object' && 'items' in shipContainers && Array.isArray(shipContainers.items)) {
-        rawContainers = shipContainers.items;
+      } else if (typeof shipContainers === 'object' && 'items' in shipContainers && Array.isArray((shipContainers as any).items)) {
+        rawContainers = (shipContainers as any).items;
         sourcePrefix = "API Items";
-      } else if (typeof shipContainers === 'object' && 'data' in shipContainers && Array.isArray(shipContainers.data)) {
+      } else if (typeof shipContainers === 'object' && 'data' in shipContainers && Array.isArray((shipContainers as any).data)) {
         rawContainers = (shipContainers as any).data;
         sourcePrefix = "API Data Wrapper";
       }
@@ -378,11 +372,7 @@ export const ShipmentDetailView = ({ shipmentId }: ShipmentDetailViewProps) => {
     }
   };
 
-  const documents = [
-    { name: "Bill of Lading.pdf", type: "BOL" },
-    { name: "Commercial Invoice.pdf", type: "Invoice" },
-    { name: "Packing List.pdf", type: "Packing List" },
-  ];
+
 
   return (
     <ProtectedRoute allowedRoles={["cs"]}>
@@ -904,7 +894,7 @@ export const ShipmentDetailView = ({ shipmentId }: ShipmentDetailViewProps) => {
                   <div className="text-center py-8 text-sm text-zinc-500 font-medium">No quotes available</div>
                 ) : (
                   <div className="space-y-3">
-                    {transporterQuotes.map((quoteData: any, index: number) => (
+                    {transporterQuotes.map((quoteData: TransporterQuote, index: number) => (
                       <TransporterQuoteCard key={index} data={quoteData} />
                     ))}
                   </div>
