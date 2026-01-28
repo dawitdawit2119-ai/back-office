@@ -3,7 +3,7 @@
 import React from 'react';
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
-import { Mail, Phone, Truck, Box, Scale, Calendar, DollarSign, ArrowRight } from "lucide-react";
+import { Mail, Phone, Truck, Box, Scale, Calendar, DollarSign, ArrowRight, AlertTriangle } from "lucide-react";
 import { TransporterQuote } from '../../server/types';
 import { Separator } from "@/components/ui/separator";
 
@@ -18,14 +18,18 @@ export function TransporterQuoteCard({ data }: TransporterQuoteCardProps) {
 
     const activeQuotes = price_quotes?.filter(quote => {
         const isValidDate = new Date(quote.valid_to) >= currentDate;
-        // Check for "ACTIVE" (case-insensitive just to be safe, though uppercase is expected)
-        const isActive = quote.status?.toUpperCase() === 'ACTIVE';
+        const isActive = (quote.status || "").toUpperCase() === 'ACTIVE';
+
+        if (!isActive || !isValidDate) {
+            console.log(`[DEBUG] Quote ${quote.id} filtered out: Active=${isActive}, ValidDate=${isValidDate}`);
+        }
+
         return isActive && isValidDate;
     });
 
-    if (!activeQuotes || activeQuotes.length === 0) {
-        return null;
-    }
+    // If no active quotes, we still want to show the card if there's organization data
+    const hasActiveQuotes = activeQuotes && activeQuotes.length > 0;
+    const fallbackAmount = organization.amount ? parseFloat(organization.amount as any) : 0;
 
     return (
         <Card className="w-full mb-4 shadow-sm border-zinc-200 dark:border-zinc-800 bg-card overflow-hidden">
@@ -69,10 +73,10 @@ export function TransporterQuoteCard({ data }: TransporterQuoteCardProps) {
 
             <CardContent className="p-0">
                 <div className="divide-y divide-zinc-100 dark:divide-zinc-800">
-                    {activeQuotes.map((quote) => (
+                    {hasActiveQuotes ? activeQuotes.map((quote) => (
                         <div key={quote.id} className="p-4 hover:bg-zinc-50 dark:hover:bg-zinc-900/50 transition-colors group">
+                            {/* ... existing quote display ... */}
                             <div className="flex flex-col gap-3">
-
                                 {/* Top Row: Price & Status */}
                                 <div className="flex items-start justify-between">
                                     <div className="flex items-baseline gap-1">
@@ -81,7 +85,7 @@ export function TransporterQuoteCard({ data }: TransporterQuoteCardProps) {
                                         </span>
                                         <span className="text-xs font-medium text-zinc-500">{quote.currency}</span>
                                     </div>
-                                    <Badge variant={quote.status === "ACTIVE" ? "default" : "secondary"} className="text-[10px] px-2 h-5">
+                                    <Badge variant={(quote.status || "").toUpperCase() === "ACTIVE" ? "default" : "secondary"} className="text-[10px] px-2 h-5">
                                         {quote.status}
                                     </Badge>
                                 </div>
@@ -124,10 +128,28 @@ export function TransporterQuoteCard({ data }: TransporterQuoteCardProps) {
                                         <span>Until {new Date(quote.valid_to).toLocaleDateString(undefined, { month: 'short', day: 'numeric' })}</span>
                                     </div>
                                 </div>
-
                             </div>
                         </div>
-                    ))}
+                    )) : (
+                        <div className="p-5 text-center bg-zinc-50/30 dark:bg-zinc-900/30">
+                            {fallbackAmount > 0 ? (
+                                <div className="flex flex-col items-center gap-2">
+                                    <div className="flex items-baseline gap-1">
+                                        <span className="text-2xl font-bold text-zinc-900 dark:text-zinc-100">
+                                            {fallbackAmount.toLocaleString()}
+                                        </span>
+                                        <span className="text-xs font-medium text-zinc-500">ETB</span>
+                                    </div>
+                                    <p className="text-xs text-zinc-500 font-medium">Standard rate (no specific quotes)</p>
+                                </div>
+                            ) : (
+                                <div className="flex flex-col items-center gap-2">
+                                    <AlertTriangle className="h-5 w-5 text-amber-500" />
+                                    <p className="text-sm text-zinc-500 font-medium">No active quotes available</p>
+                                </div>
+                            )}
+                        </div>
+                    )}
                 </div>
             </CardContent>
         </Card>

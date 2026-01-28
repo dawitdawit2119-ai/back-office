@@ -9,6 +9,7 @@ import {
   Lock,
   Eye,
   EyeOff,
+  AlertTriangle,
 } from "lucide-react";
 import { Card, CardContent } from "@/components/ui/card";
 import {
@@ -89,11 +90,23 @@ export const SignInView = () => {
         captchaId,
         captchaSolution
       );
-    } catch (err) {
-      handleApiError(err, form);
+    } catch (err: any) {
+      // Manually handle error to display in page instead of toast
+      console.error("Login attempt failed:", err);
+
+      let errorMessage = "An unexpected error occurred. Please try again.";
+
+      if (err.status === 401) {
+        errorMessage = "Invalid email or password. Please check your credentials and try again.";
+      } else if (err.status === 403) {
+        errorMessage = err.message || "Your account doesn't have permission to access this portal.";
+      } else if (err.message) {
+        errorMessage = err.message;
+      }
+
+      setError(errorMessage);
 
       // Refresh captcha for captcha-related errors
-      const errorMessage = err instanceof Error ? err.message : "";
       const lowerErrorMessage = errorMessage.toLowerCase();
       if (
         lowerErrorMessage.includes("captcha") ||
@@ -218,6 +231,15 @@ export const SignInView = () => {
                       }}
                     />
                   </div>
+
+                  {error && (
+                    <Alert variant="destructive" className="bg-red-50 text-red-700 border-red-200 py-2">
+                      <AlertDescription className="text-xs flex items-center gap-2 font-medium">
+                        <AlertTriangle className="h-4 w-4 shrink-0" />
+                        {error}
+                      </AlertDescription>
+                    </Alert>
+                  )}
 
                   <FormField
                     control={form.control}

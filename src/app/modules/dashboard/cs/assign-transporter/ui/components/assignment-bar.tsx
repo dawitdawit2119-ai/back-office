@@ -87,11 +87,10 @@ export function AssignmentBar({
     setIncludeReturningFee(hasReturningContainer);
   }, [hasReturningContainer]);
 
-  // Calculate auto price when selection changes
+  // Calculate suggested price for display only (no auto-fill)
   useEffect(() => {
     if (!selectedTransporter || selectedContainers.length === 0) {
       setAutoPriceInfo("");
-      setPrice("");
       return;
     }
 
@@ -106,7 +105,6 @@ export function AssignmentBar({
     // Skip calculation if basePrice is missing
     if (selectedTransporter.basePrice === undefined) {
       setAutoPriceInfo("");
-      // Don't clear manual price if user entered one, or maybe alert them to enter manually
       return;
     }
 
@@ -118,14 +116,14 @@ export function AssignmentBar({
       calculatedPrice *= 1.2;
     }
 
-    // Add returning fee if checkbox is checked
+    // Add returning fee if applicable
     if (includeReturningFee && hasReturningContainer) {
       calculatedPrice += 10000;
     }
 
-    setPrice(calculatedPrice > 0 ? calculatedPrice.toString() : "");
+    // Only show suggested price as reference text (never auto-fill the input)
     setAutoPriceInfo(
-      calculatedPrice > 0 ? `Auto-calculated: ETB ${calculatedPrice.toLocaleString()}` : ""
+      calculatedPrice > 0 ? `Suggested: ETB ${calculatedPrice.toLocaleString()}` : ""
     );
   }, [selectedContainers, selectedTransporter, containers, includeReturningFee, hasReturningContainer]);
 
@@ -200,7 +198,7 @@ export function AssignmentBar({
     parseFloat(price) > 0;
 
   return (
-    <div className="bg-zinc-50 dark:bg-zinc-900 rounded-lg p-4 md:p-5 flex flex-col sm:flex-row flex-wrap gap-4 items-stretch sm:items-end border border-zinc-200 dark:border-zinc-800">
+    <div className="bg-zinc-50 dark:bg-zinc-900 rounded-lg p-4 md:p-5 flex flex-col sm:flex-row flex-wrap gap-4 items-stretch sm:items-start border border-zinc-200 dark:border-zinc-800">
       <div className="flex-1 min-w-[180px]">
         <Label className="text-sm font-semibold mb-1 block">
           Containers
@@ -254,7 +252,8 @@ export function AssignmentBar({
         )}
       </div>
 
-      <div className="flex items-end mt-2 sm:mt-0">
+      <div className="flex flex-col h-full justify-start items-stretch sm:items-start">
+        <div className="hidden sm:block h-[20px] mb-1"></div> {/* Spacer to align with labels */}
         <Button
           onClick={handleConfirm}
           disabled={!canConfirm || disabled}

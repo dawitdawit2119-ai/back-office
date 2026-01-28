@@ -24,7 +24,7 @@ export interface Container {
   type: string;
   weight: number;
   contents: string;
-  status: "available" | "assigned";
+  status: "price-requested" | "assigned";
   isReturning?: boolean; // Whether this container is returning
   returnLocationInfo?: ReturnLocationInfo | null; // Return location information
 }
@@ -47,7 +47,7 @@ export function ContainerSelector({
   const [open, setOpen] = useState(false);
 
   const availableContainers = containers.filter(
-    (c) => c.status === "available"
+    (c) => c.status === "price-requested"
   );
 
   const toggleContainer = (containerId: string) => {
