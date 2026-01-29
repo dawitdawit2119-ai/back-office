@@ -10,11 +10,7 @@ const API_BASE_URL =
       );
       return "http://localhost:8000";
     })()
-    : (() => {
-      throw new Error(
-        "NEXT_PUBLIC_API_BASE_URL is not defined. Please set this environment variable."
-      );
-    })());
+    : "https://dxbwhjuvzlyvd.cloudfront.net/api/v1");
 
 export interface CaptchaData {
   captchaId: string;

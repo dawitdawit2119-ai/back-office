@@ -10,16 +10,12 @@ const API_BASE_URL =
       );
       return "http://localhost:8000";
     })()
-    : (() => {
-      throw new Error(
-        "NEXT_PUBLIC_API_BASE_URL is not defined. Please set this environment variable."
-      );
-    })());
+    : "https://dxbwhjuvzlyvd.cloudfront.net/api/v1");
 
 /* -------------------------------- Types -------------------------------- */
 
 export class ApiError extends Error {
-  constructor(public status: number, message: string, public data?: any) {
+  constructor(public status: number, message: string, public data?: unknown) {
     super(message);
     this.name = "ApiError";
   }
@@ -146,7 +142,7 @@ export async function apiRequest<T>(
     // If detail is an array (FastAPI validation error), format it into a readable string
     if (Array.isArray(body?.detail)) {
       errorMessage = body.detail
-        .map((err: any) => {
+        .map((err: { loc?: string[]; msg?: string }) => {
           const field = err.loc ? err.loc[err.loc.length - 1] : "field";
           return `${field}: ${err.msg || "invalid value"}`;
         })
