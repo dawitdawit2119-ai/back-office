@@ -4,7 +4,7 @@ frontend:
     preBuild:
       commands:
         - echo "[Amplify] preBuild start - amplify.yml is in use"
-        - npm ci
+        - npm ci --no-audit
         - echo "[Amplify] preBuild done"
     build:
       commands:
