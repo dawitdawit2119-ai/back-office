@@ -6,6 +6,8 @@ frontend:
         - npm ci
     build:
       commands:
+        # Amplify Console env vars are not always visible to Next.js at build time; write NEXT_PUBLIC_* to .env.production
+        - env | grep -e '^NEXT_PUBLIC_' > .env.production || true
         # Use Webpack (no Turbopack) in Amplify for stability; Turbopack can fail in CI
         - npx next build
   artifacts:
