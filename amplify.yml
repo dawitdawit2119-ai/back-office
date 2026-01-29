@@ -10,7 +10,7 @@ frontend:
       commands:
         - echo "[Amplify] Build phase start - running next build"
         - env | grep -e '^NEXT_PUBLIC_' > .env.production || true
-        - npx next build
+        - npx next build > build.log 2>&1; EXIT=$?; echo "=== LAST 150 LINES OF BUILD OUTPUT (exit code=$EXIT) ==="; tail -150 build.log; exit $EXIT
         - echo "[Amplify] Build phase done - next build finished"
   artifacts:
     baseDirectory: .next
