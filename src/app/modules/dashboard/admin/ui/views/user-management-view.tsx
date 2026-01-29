@@ -39,15 +39,11 @@ import {
   Mail,
   Phone,
   UserPlus,
-  MoreVertical,
-  Edit,
-  Trash2,
   Send,
   UserCheck,
   UserX,
   RefreshCw,
 } from "lucide-react";
-import { SidebarTrigger } from "@/components/ui/sidebar";
 import { User, UserRole } from "@/types";
 import { api } from "@/lib/api";
 import { cn } from "@/lib/utils";
@@ -177,7 +173,9 @@ export const UserManagementView = () => {
       });
 
       // Show success message
-      toast.success("User created successfully! Credentials sent to " + data.email);
+      toast.success(
+        "User created successfully! Credentials sent to " + data.email,
+      );
 
       form.reset();
       setIsCreateDialogOpen(false);
@@ -196,12 +194,16 @@ export const UserManagementView = () => {
 
   const handleSuspendUser = async (userId: string) => {
     // TODO: Implement suspend user API call
-    setUsers(users.map(u => u.id === userId ? { ...u, status: "suspended" } : u));
+    setUsers(
+      users.map((u) => (u.id === userId ? { ...u, status: "suspended" } : u)),
+    );
   };
 
   const handleActivateUser = async (userId: string) => {
     // TODO: Implement activate user API call
-    setUsers(users.map(u => u.id === userId ? { ...u, status: "active" } : u));
+    setUsers(
+      users.map((u) => (u.id === userId ? { ...u, status: "active" } : u)),
+    );
   };
 
   const handleRefresh = async () => {
@@ -212,7 +214,7 @@ export const UserManagementView = () => {
         setUsers(data);
         toast.success("Users refreshed from server");
       } else {
-        // If data is not an array (e.g. empty response or different structure), 
+        // If data is not an array (e.g. empty response or different structure),
         // we might want to handle it or just keep current state
         toast.info("Data refreshed");
       }
@@ -234,7 +236,8 @@ export const UserManagementView = () => {
                 User Management
               </h1>
               <p className="text-sm text-zinc-500 dark:text-zinc-400">
-                Create and manage user accounts for Shippers, Transporters, and CS Team
+                Create and manage user accounts for Shippers, Transporters, and
+                CS Team
               </p>
             </div>
           </div>
@@ -246,10 +249,15 @@ export const UserManagementView = () => {
               disabled={isLoading}
               className="h-10"
             >
-              <RefreshCw className={cn("mr-2 h-4 w-4", isLoading && "animate-spin")} />
+              <RefreshCw
+                className={cn("mr-2 h-4 w-4", isLoading && "animate-spin")}
+              />
               Refresh
             </Button>
-            <Dialog open={isCreateDialogOpen} onOpenChange={setIsCreateDialogOpen}>
+            <Dialog
+              open={isCreateDialogOpen}
+              onOpenChange={setIsCreateDialogOpen}
+            >
               <DialogTrigger asChild>
                 <Button className="bg-brand-primary hover:bg-brand-primary/90 h-10">
                   <Plus className="mr-2 h-4 w-4" />
@@ -260,11 +268,15 @@ export const UserManagementView = () => {
                 <DialogHeader>
                   <DialogTitle>Create New User</DialogTitle>
                   <DialogDescription>
-                    Create a new user account and send them login credentials via email.
+                    Create a new user account and send them login credentials
+                    via email.
                   </DialogDescription>
                 </DialogHeader>
                 <Form {...form}>
-                  <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-4">
+                  <form
+                    onSubmit={form.handleSubmit(onSubmit)}
+                    className="space-y-4"
+                  >
                     <FormField
                       control={form.control}
                       name="name"
@@ -285,7 +297,11 @@ export const UserManagementView = () => {
                         <FormItem>
                           <FormLabel required>Email Address</FormLabel>
                           <FormControl>
-                            <Input type="email" placeholder="user@example.com" {...field} />
+                            <Input
+                              type="email"
+                              placeholder="user@example.com"
+                              {...field}
+                            />
                           </FormControl>
                           <FormMessage />
                         </FormItem>
@@ -321,7 +337,9 @@ export const UserManagementView = () => {
                             </FormControl>
                             <SelectContent>
                               <SelectItem value="shipper">Shipper</SelectItem>
-                              <SelectItem value="transporter">Transporter</SelectItem>
+                              <SelectItem value="transporter">
+                                Transporter
+                              </SelectItem>
                               <SelectItem value="cs">CS Team</SelectItem>
                             </SelectContent>
                           </Select>
@@ -334,7 +352,9 @@ export const UserManagementView = () => {
                       name="employeeId"
                       render={({ field }) => (
                         <FormItem>
-                          <FormLabel>Employee ID (Optional - for CS Team)</FormLabel>
+                          <FormLabel>
+                            Employee ID (Optional - for CS Team)
+                          </FormLabel>
                           <FormControl>
                             <Input placeholder="EMP001" {...field} />
                           </FormControl>
@@ -350,7 +370,11 @@ export const UserManagementView = () => {
                       >
                         Cancel
                       </Button>
-                      <Button type="submit" disabled={isLoading} className="bg-brand-primary hover:bg-brand-primary/90">
+                      <Button
+                        type="submit"
+                        disabled={isLoading}
+                        className="bg-brand-primary hover:bg-brand-primary/90"
+                      >
                         {isLoading ? (
                           <>
                             <RefreshCw className="mr-2 h-4 w-4 animate-spin" />
@@ -384,7 +408,12 @@ export const UserManagementView = () => {
                   className="pl-9"
                 />
               </div>
-              <Select value={roleFilter} onValueChange={(value) => setRoleFilter(value as UserRole | "all")}>
+              <Select
+                value={roleFilter}
+                onValueChange={(value) =>
+                  setRoleFilter(value as UserRole | "all")
+                }
+              >
                 <SelectTrigger className="w-full xl:w-[180px]">
                   <SelectValue placeholder="Filter by role" />
                 </SelectTrigger>
@@ -410,7 +439,10 @@ export const UserManagementView = () => {
               {isLoading ? (
                 // Mobile Loading Skeletons
                 Array.from({ length: 3 }).map((_, i) => (
-                  <div key={i} className="p-4 border rounded-lg space-y-3 bg-zinc-50 dark:bg-zinc-900/50">
+                  <div
+                    key={i}
+                    className="p-4 border rounded-lg space-y-3 bg-zinc-50 dark:bg-zinc-900/50"
+                  >
                     <div className="flex justify-between items-start">
                       <div className="space-y-2">
                         <Skeleton className="h-4 w-32" />
@@ -432,20 +464,37 @@ export const UserManagementView = () => {
                   </div>
                 ))
               ) : filteredUsers.length === 0 ? (
-                <div className="py-8 text-center text-zinc-500">No users found</div>
+                <div className="py-8 text-center text-zinc-500">
+                  No users found
+                </div>
               ) : (
                 filteredUsers.map((user) => (
-                  <div key={user.id} className="p-4 border rounded-lg space-y-3 bg-zinc-50 dark:bg-zinc-900/50">
+                  <div
+                    key={user.id}
+                    className="p-4 border rounded-lg space-y-3 bg-zinc-50 dark:bg-zinc-900/50"
+                  >
                     <div className="flex justify-between items-start">
                       <div>
-                        <p className="font-bold text-zinc-900 dark:text-zinc-100">{user.name}</p>
-                        {user.employeeId && <p className="text-[10px] text-zinc-500">{user.employeeId}</p>}
+                        <p className="font-bold text-zinc-900 dark:text-zinc-100">
+                          {user.name}
+                        </p>
+                        {user.employeeId && (
+                          <p className="text-[10px] text-zinc-500">
+                            {user.employeeId}
+                          </p>
+                        )}
                       </div>
                       <Badge
-                        variant={user.status === "active" || !user.status ? "success" : "destructive"}
+                        variant={
+                          user.status === "active" || !user.status
+                            ? "success"
+                            : "destructive"
+                        }
                         className="text-[10px] px-1.5 h-5"
                       >
-                        {user.status === "active" || !user.status ? "Active" : "Suspended"}
+                        {user.status === "active" || !user.status
+                          ? "Active"
+                          : "Suspended"}
                       </Badge>
                     </div>
 
@@ -465,7 +514,10 @@ export const UserManagementView = () => {
                     <div className="flex justify-between items-center pt-2 border-t mt-2">
                       <Badge
                         variant="outline"
-                        className={cn("text-[10px] border-0 text-white px-2", roleColors[user.role])}
+                        className={cn(
+                          "text-[10px] border-0 text-white px-2",
+                          roleColors[user.role],
+                        )}
                       >
                         {roleLabels[user.role]}
                       </Badge>
@@ -534,17 +586,32 @@ export const UserManagementView = () => {
                     // Table Loading Skeletons
                     Array.from({ length: 5 }).map((_, i) => (
                       <tr key={i}>
-                        <td className="py-3"><Skeleton className="h-4 w-32" /></td>
-                        <td className="py-3"><Skeleton className="h-4 w-48" /></td>
-                        <td className="py-3"><Skeleton className="h-5 w-20 rounded-full" /></td>
-                        <td className="py-3"><Skeleton className="h-5 w-16 rounded-full" /></td>
-                        <td className="py-3"><Skeleton className="h-4 w-20" /></td>
-                        <td className="py-3 text-right"><Skeleton className="h-8 w-20 ml-auto" /></td>
+                        <td className="py-3">
+                          <Skeleton className="h-4 w-32" />
+                        </td>
+                        <td className="py-3">
+                          <Skeleton className="h-4 w-48" />
+                        </td>
+                        <td className="py-3">
+                          <Skeleton className="h-5 w-20 rounded-full" />
+                        </td>
+                        <td className="py-3">
+                          <Skeleton className="h-5 w-16 rounded-full" />
+                        </td>
+                        <td className="py-3">
+                          <Skeleton className="h-4 w-20" />
+                        </td>
+                        <td className="py-3 text-right">
+                          <Skeleton className="h-8 w-20 ml-auto" />
+                        </td>
                       </tr>
                     ))
                   ) : filteredUsers.length === 0 ? (
                     <tr>
-                      <td colSpan={6} className="py-8 text-center text-zinc-500">
+                      <td
+                        colSpan={6}
+                        className="py-8 text-center text-zinc-500"
+                      >
                         No users found
                       </td>
                     </tr>
@@ -583,7 +650,7 @@ export const UserManagementView = () => {
                             variant="outline"
                             className={cn(
                               "text-xs font-semibold border-0 text-white",
-                              roleColors[user.role]
+                              roleColors[user.role],
                             )}
                           >
                             {roleLabels[user.role]}

@@ -3,23 +3,27 @@ const API_BASE_URL =
   process.env.NEXT_PUBLIC_API_BASE_URL ||
   (process.env.NODE_ENV === "development"
     ? (() => {
-      console.warn(
-        "⚠️ NEXT_PUBLIC_API_BASE_URL is not defined. Using default: http://localhost:8000\n" +
-        "Please create a .env.local file with:\n" +
-        "NEXT_PUBLIC_API_BASE_URL=http://localhost:8000"
-      );
-      return "http://localhost:8000";
-    })()
+        console.warn(
+          "⚠️ NEXT_PUBLIC_API_BASE_URL is not defined. Using default: http://localhost:8000\n" +
+            "Please create a .env.local file with:\n" +
+            "NEXT_PUBLIC_API_BASE_URL=http://localhost:8000",
+        );
+        return "http://localhost:8000";
+      })()
     : (() => {
-      throw new Error(
-        "NEXT_PUBLIC_API_BASE_URL is not defined. Please set this environment variable."
-      );
-    })());
+        throw new Error(
+          "NEXT_PUBLIC_API_BASE_URL is not defined. Please set this environment variable.",
+        );
+      })());
 
 /* -------------------------------- Types -------------------------------- */
 
 export class ApiError extends Error {
-  constructor(public status: number, message: string, public data?: any) {
+  constructor(
+    public status: number,
+    message: string,
+    public data?: unknown,
+  ) {
     super(message);
     this.name = "ApiError";
   }
@@ -93,7 +97,7 @@ function getAccessToken(): string | null {
 export async function apiRequest<T>(
   endpoint: string,
   options: RequestOptions = {},
-  isRetry = false
+  isRetry = false,
 ): Promise<T> {
   const { requireAuth = true, ...fetchOptions } = options;
 
@@ -112,10 +116,15 @@ export async function apiRequest<T>(
 
   // Logging in development
   if (process.env.NODE_ENV === "development") {
-    console.log(`🚀 [API Request] ${fetchOptions.method || 'GET'} ${endpoint}`, {
-      headers,
-      body: fetchOptions.body ? JSON.parse(fetchOptions.body as string) : null
-    });
+    console.log(
+      `🚀 [API Request] ${fetchOptions.method || "GET"} ${endpoint}`,
+      {
+        headers,
+        body: fetchOptions.body
+          ? JSON.parse(fetchOptions.body as string)
+          : null,
+      },
+    );
   }
 
   const response = await fetch(`${API_BASE_URL}${endpoint}`, {
@@ -146,8 +155,10 @@ export async function apiRequest<T>(
     // If detail is an array (FastAPI validation error), format it into a readable string
     if (Array.isArray(body?.detail)) {
       errorMessage = body.detail
-        .map((err: any) => {
-          const field = err.loc ? err.loc[err.loc.length - 1] : "field";
+        .map((err: { loc?: unknown[]; msg?: string }) => {
+          const field = Array.isArray(err.loc)
+            ? err.loc[err.loc.length - 1]
+            : "field";
           return `${field}: ${err.msg || "invalid value"}`;
         })
         .join(", ");
@@ -155,11 +166,7 @@ export async function apiRequest<T>(
       errorMessage = body.detail;
     }
 
-    throw new ApiError(
-      response.status,
-      errorMessage,
-      body
-    );
+    throw new ApiError(response.status, errorMessage, body);
   }
 
   // Logging in development
@@ -180,7 +187,7 @@ export const api = {
     password: string,
     role: "ADMIN" | "CS",
     captchaId?: string,
-    captchaSolution?: string
+    captchaSolution?: string,
   ) =>
     apiRequest<{
       expires_in: number;

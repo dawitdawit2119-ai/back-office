@@ -8,7 +8,7 @@ import {
 } from "@/components/ui/popover";
 import { Button } from "@/components/ui/button";
 import { Checkbox } from "@/components/ui/checkbox";
-import { ChevronDown, Package } from "lucide-react";
+import { ChevronDown } from "lucide-react";
 import { cn } from "@/lib/utils";
 
 export interface ReturnLocationInfo {
@@ -47,16 +47,14 @@ export function ContainerSelector({
   const [open, setOpen] = useState(false);
 
   const availableContainers = containers.filter(
-    (c) => c.status === "price-requested"
+    (c) => c.status === "price-requested",
   );
 
   const toggleContainer = (containerId: string) => {
     if (disabled) return;
 
     if (selectedContainers.includes(containerId)) {
-      onSelectionChange(
-        selectedContainers.filter((id) => id !== containerId)
-      );
+      onSelectionChange(selectedContainers.filter((id) => id !== containerId));
     } else {
       if (selectedContainers.length >= maxSelection) {
         return;
@@ -66,12 +64,12 @@ export function ContainerSelector({
   };
 
   const selectedContainersData = availableContainers.filter((c) =>
-    selectedContainers.includes(c.id)
+    selectedContainers.includes(c.id),
   );
 
   const totalWeight = selectedContainersData.reduce(
     (sum, c) => sum + c.weight,
-    0
+    0,
   );
 
   return (
@@ -84,8 +82,9 @@ export function ContainerSelector({
         >
           <span>
             {selectedContainers.length > 0
-              ? `${selectedContainers.length} container${selectedContainers.length > 1 ? "s" : ""
-              } selected`
+              ? `${selectedContainers.length} container${
+                  selectedContainers.length > 1 ? "s" : ""
+                } selected`
               : `Select containers (max ${maxSelection})`}
           </span>
           <ChevronDown className="h-4 w-4 opacity-50" />
@@ -104,7 +103,7 @@ export function ContainerSelector({
                 className={cn(
                   "flex items-center gap-3 p-3 hover:bg-brand-primary/5 dark:hover:bg-brand-primary/10 cursor-pointer",
                   selectedContainers.includes(container.id) &&
-                  "bg-brand-primary/10 dark:bg-brand-primary/20"
+                    "bg-brand-primary/10 dark:bg-brand-primary/20",
                 )}
                 onClick={() => toggleContainer(container.id)}
               >
@@ -134,4 +133,3 @@ export function ContainerSelector({
     </Popover>
   );
 }
-

@@ -2,7 +2,7 @@
 
 import { useState, useMemo } from "react";
 import { ProtectedRoute } from "@/components/auth/protected-route";
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { Card, CardContent, CardHeader } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Badge } from "@/components/ui/badge";
@@ -25,9 +25,7 @@ import {
   Search,
   Package,
   Calendar,
-  Filter,
   ArrowRight,
-  Loader2,
   ChevronLeft,
   ChevronRight,
   RefreshCw,
@@ -72,7 +70,7 @@ export const AssignTransporterView = () => {
   }, [isError, error]);
 
   // Use ships directly from API response
-  const ships = shipsData?.items || [];
+  const ships = useMemo(() => shipsData?.items || [], [shipsData?.items]);
 
   // No client side filtering needed anymore
   const filteredShips = ships;
@@ -85,9 +83,7 @@ export const AssignTransporterView = () => {
   }, [ships]);
 
   const uniqueDestinations = useMemo(() => {
-    const destinations = new Set(
-      ships.map((s: Ship) => s.destination)
-    );
+    const destinations = new Set(ships.map((s: Ship) => s.destination));
     return Array.from(destinations).sort() as string[];
   }, [ships]);
 
@@ -131,7 +127,9 @@ export const AssignTransporterView = () => {
             disabled={isFetching}
             className="w-fit"
           >
-            <RefreshCw className={cn("h-4 w-4 mr-2", isFetching && "animate-spin")} />
+            <RefreshCw
+              className={cn("h-4 w-4 mr-2", isFetching && "animate-spin")}
+            />
             Refresh
           </Button>
         </div>
@@ -227,7 +225,8 @@ export const AssignTransporterView = () => {
                   <div className="text-center">
                     <Package className="mx-auto h-12 w-12 text-zinc-400" />
                     <p className="mt-4 text-sm text-red-500">
-                      Error loading ships: {error instanceof Error ? error.message : "Unknown error"}
+                      Error loading ships:{" "}
+                      {error instanceof Error ? error.message : "Unknown error"}
                     </p>
                   </div>
                 </CardContent>
@@ -253,19 +252,31 @@ export const AssignTransporterView = () => {
                         variant="outline"
                         className={cn(
                           "whitespace-nowrap",
-                          ship.status === "created" && "bg-zinc-50 text-zinc-700 border-zinc-200",
-                          ship.status === "price_requested" && "bg-amber-50 text-amber-700 border-amber-200",
-                          ship.status === "priced" && "bg-blue-50 text-blue-700 border-blue-200",
-                          ship.status === "accepted_by_shipper" && "bg-green-50 text-green-700 border-green-200",
-                          ship.status === "rejected_by_shipper" && "bg-red-50 text-red-700 border-red-200",
-                          ship.status === "allocated" && "bg-indigo-50 text-indigo-700 border-indigo-200",
-                          ship.status === "ready_for_pickup" && "bg-violet-50 text-violet-700 border-violet-200",
-                          ship.status === "in_transit" && "bg-emerald-50 text-emerald-700 border-emerald-200",
-                          ship.status === "delivered" && "bg-brand-primary/10 text-brand-primary border-brand-primary/20",
-                          ship.status === "completed" && "bg-zinc-900 text-white border-zinc-900"
+                          ship.status === "created" &&
+                            "bg-zinc-50 text-zinc-700 border-zinc-200",
+                          ship.status === "price_requested" &&
+                            "bg-amber-50 text-amber-700 border-amber-200",
+                          ship.status === "priced" &&
+                            "bg-blue-50 text-blue-700 border-blue-200",
+                          ship.status === "accepted_by_shipper" &&
+                            "bg-green-50 text-green-700 border-green-200",
+                          ship.status === "rejected_by_shipper" &&
+                            "bg-red-50 text-red-700 border-red-200",
+                          ship.status === "allocated" &&
+                            "bg-indigo-50 text-indigo-700 border-indigo-200",
+                          ship.status === "ready_for_pickup" &&
+                            "bg-violet-50 text-violet-700 border-violet-200",
+                          ship.status === "in_transit" &&
+                            "bg-emerald-50 text-emerald-700 border-emerald-200",
+                          ship.status === "delivered" &&
+                            "bg-brand-primary/10 text-brand-primary border-brand-primary/20",
+                          ship.status === "completed" &&
+                            "bg-zinc-900 text-white border-zinc-900",
                         )}
                       >
-                        {ship.status.replace(/_/g, " ").replace(/\b\w/g, (l) => l.toUpperCase())}
+                        {ship.status
+                          .replace(/_/g, " ")
+                          .replace(/\b\w/g, (l) => l.toUpperCase())}
                       </Badge>
                     </div>
                   </CardHeader>
@@ -273,41 +284,57 @@ export const AssignTransporterView = () => {
                     <div className="grid grid-cols-2 gap-4">
                       <div>
                         <div className="bg-zinc-100/50 dark:bg-zinc-800/50 px-2 py-1 rounded mb-1">
-                          <p className="text-xs uppercase tracking-widest text-zinc-800 dark:text-zinc-300 font-bold">Origin</p>
+                          <p className="text-xs uppercase tracking-widest text-zinc-800 dark:text-zinc-300 font-bold">
+                            Origin
+                          </p>
                         </div>
-                        <p className="text-sm font-medium px-2">{ship.origin}</p>
+                        <p className="text-sm font-medium px-2">
+                          {ship.origin}
+                        </p>
                       </div>
                       <div>
                         <div className="bg-zinc-100/50 dark:bg-zinc-800/50 px-2 py-1 rounded mb-1">
-                          <p className="text-xs uppercase tracking-widest text-zinc-800 dark:text-zinc-300 font-bold">Destination</p>
+                          <p className="text-xs uppercase tracking-widest text-zinc-800 dark:text-zinc-300 font-bold">
+                            Destination
+                          </p>
                         </div>
-                        <p className="text-sm font-medium px-2">{ship.destination}</p>
+                        <p className="text-sm font-medium px-2">
+                          {ship.destination}
+                        </p>
                       </div>
                     </div>
                     <div className="grid grid-cols-2 gap-4">
                       <div>
                         <div className="bg-zinc-100/50 dark:bg-zinc-800/50 px-2 py-1 rounded mb-1">
-                          <p className="text-xs uppercase tracking-widest text-zinc-800 dark:text-zinc-300 font-bold">Departure</p>
+                          <p className="text-xs uppercase tracking-widest text-zinc-800 dark:text-zinc-300 font-bold">
+                            Departure
+                          </p>
                         </div>
                         <div className="flex items-center gap-1.5 text-zinc-600 dark:text-zinc-400 px-2">
                           <Calendar className="h-3 w-3" />
                           <span className="text-xs">
-                            {(ship.departure_date || ship.pickup_date) ? new Date(
-                              ship.departure_date || ship.pickup_date || ""
-                            ).toLocaleDateString() : "N/A"}
+                            {ship.departure_date || ship.pickup_date
+                              ? new Date(
+                                  ship.departure_date || ship.pickup_date || "",
+                                ).toLocaleDateString()
+                              : "N/A"}
                           </span>
                         </div>
                       </div>
                       <div>
                         <div className="bg-zinc-100/50 dark:bg-zinc-800/50 px-2 py-1 rounded mb-1">
-                          <p className="text-xs uppercase tracking-widest text-zinc-800 dark:text-zinc-300 font-bold">Arrival</p>
+                          <p className="text-xs uppercase tracking-widest text-zinc-800 dark:text-zinc-300 font-bold">
+                            Arrival
+                          </p>
                         </div>
                         <div className="flex items-center gap-1.5 text-zinc-600 dark:text-zinc-400 px-2">
                           <Calendar className="h-3 w-3" />
                           <span className="text-xs">
-                            {(ship.arrival_date || ship.delivery_date) ? new Date(
-                              ship.arrival_date || ship.delivery_date || ""
-                            ).toLocaleDateString() : "N/A"}
+                            {ship.arrival_date || ship.delivery_date
+                              ? new Date(
+                                  ship.arrival_date || ship.delivery_date || "",
+                                ).toLocaleDateString()
+                              : "N/A"}
                           </span>
                         </div>
                       </div>
@@ -361,22 +388,43 @@ export const AssignTransporterView = () => {
                     // Table Loading Skeletons
                     Array.from({ length: 5 }).map((_, i) => (
                       <TableRow key={i}>
-                        <TableCell><Skeleton className="h-4 w-24" /></TableCell>
-                        <TableCell><Skeleton className="h-4 w-32" /></TableCell>
-                        <TableCell><Skeleton className="h-4 w-32" /></TableCell>
-                        <TableCell><Skeleton className="h-4 w-24" /></TableCell>
-                        <TableCell><Skeleton className="h-4 w-24" /></TableCell>
-                        <TableCell><Skeleton className="h-5 w-20 rounded-full" /></TableCell>
-                        <TableCell className="text-right"><Skeleton className="h-8 w-24 ml-auto" /></TableCell>
+                        <TableCell>
+                          <Skeleton className="h-4 w-24" />
+                        </TableCell>
+                        <TableCell>
+                          <Skeleton className="h-4 w-32" />
+                        </TableCell>
+                        <TableCell>
+                          <Skeleton className="h-4 w-32" />
+                        </TableCell>
+                        <TableCell>
+                          <Skeleton className="h-4 w-24" />
+                        </TableCell>
+                        <TableCell>
+                          <Skeleton className="h-4 w-24" />
+                        </TableCell>
+                        <TableCell>
+                          <Skeleton className="h-5 w-20 rounded-full" />
+                        </TableCell>
+                        <TableCell className="text-right">
+                          <Skeleton className="h-8 w-24 ml-auto" />
+                        </TableCell>
                       </TableRow>
                     ))
                   ) : isError ? (
-                    <TableCell colSpan={7} className="h-32 text-center text-red-500">
-                      Error loading ships: {error instanceof Error ? error.message : "Unknown error"}
+                    <TableCell
+                      colSpan={7}
+                      className="h-32 text-center text-red-500"
+                    >
+                      Error loading ships:{" "}
+                      {error instanceof Error ? error.message : "Unknown error"}
                     </TableCell>
                   ) : filteredShips.length === 0 ? (
                     <TableRow>
-                      <TableCell colSpan={7} className="h-32 text-center text-zinc-500">
+                      <TableCell
+                        colSpan={7}
+                        className="h-32 text-center text-zinc-500"
+                      >
                         No ships found
                       </TableCell>
                     </TableRow>
@@ -396,9 +444,13 @@ export const AssignTransporterView = () => {
                           <div className="flex items-center gap-2">
                             <Calendar className="h-3 w-3" />
                             <span className="text-sm">
-                              {(ship.departure_date || ship.pickup_date) ? new Date(
-                                ship.departure_date || ship.pickup_date || ""
-                              ).toLocaleDateString() : "N/A"}
+                              {ship.departure_date || ship.pickup_date
+                                ? new Date(
+                                    ship.departure_date ||
+                                      ship.pickup_date ||
+                                      "",
+                                  ).toLocaleDateString()
+                                : "N/A"}
                             </span>
                           </div>
                         </TableCell>
@@ -406,9 +458,13 @@ export const AssignTransporterView = () => {
                           <div className="flex items-center gap-2">
                             <Calendar className="h-3 w-3" />
                             <span className="text-sm">
-                              {(ship.arrival_date || ship.delivery_date) ? new Date(
-                                ship.arrival_date || ship.delivery_date || ""
-                              ).toLocaleDateString() : "N/A"}
+                              {ship.arrival_date || ship.delivery_date
+                                ? new Date(
+                                    ship.arrival_date ||
+                                      ship.delivery_date ||
+                                      "",
+                                  ).toLocaleDateString()
+                                : "N/A"}
                             </span>
                           </div>
                         </TableCell>
@@ -417,19 +473,31 @@ export const AssignTransporterView = () => {
                             variant="outline"
                             className={cn(
                               "whitespace-nowrap",
-                              ship.status === "created" && "bg-zinc-50 text-zinc-700 border-zinc-200",
-                              ship.status === "price_requested" && "bg-amber-50 text-amber-700 border-amber-200",
-                              ship.status === "priced" && "bg-blue-50 text-blue-700 border-blue-200",
-                              ship.status === "accepted_by_shipper" && "bg-green-50 text-green-700 border-green-200",
-                              ship.status === "rejected_by_shipper" && "bg-red-50 text-red-700 border-red-200",
-                              ship.status === "allocated" && "bg-indigo-50 text-indigo-700 border-indigo-200",
-                              ship.status === "ready_for_pickup" && "bg-violet-50 text-violet-700 border-violet-200",
-                              ship.status === "in_transit" && "bg-emerald-50 text-emerald-700 border-emerald-200",
-                              ship.status === "delivered" && "bg-brand-primary/10 text-brand-primary border-brand-primary/20",
-                              ship.status === "completed" && "bg-zinc-900 text-white border-zinc-900"
+                              ship.status === "created" &&
+                                "bg-zinc-50 text-zinc-700 border-zinc-200",
+                              ship.status === "price_requested" &&
+                                "bg-amber-50 text-amber-700 border-amber-200",
+                              ship.status === "priced" &&
+                                "bg-blue-50 text-blue-700 border-blue-200",
+                              ship.status === "accepted_by_shipper" &&
+                                "bg-green-50 text-green-700 border-green-200",
+                              ship.status === "rejected_by_shipper" &&
+                                "bg-red-50 text-red-700 border-red-200",
+                              ship.status === "allocated" &&
+                                "bg-indigo-50 text-indigo-700 border-indigo-200",
+                              ship.status === "ready_for_pickup" &&
+                                "bg-violet-50 text-violet-700 border-violet-200",
+                              ship.status === "in_transit" &&
+                                "bg-emerald-50 text-emerald-700 border-emerald-200",
+                              ship.status === "delivered" &&
+                                "bg-brand-primary/10 text-brand-primary border-brand-primary/20",
+                              ship.status === "completed" &&
+                                "bg-zinc-900 text-white border-zinc-900",
                             )}
                           >
-                            {ship.status.replace(/_/g, " ").replace(/\b\w/g, (l) => l.toUpperCase())}
+                            {ship.status
+                              .replace(/_/g, " ")
+                              .replace(/\b\w/g, (l) => l.toUpperCase())}
                           </Badge>
                         </TableCell>
                         <TableCell className="text-right">
@@ -454,12 +522,17 @@ export const AssignTransporterView = () => {
               <div className="flex items-center justify-between border-t border-zinc-200 dark:border-zinc-800 bg-white dark:bg-zinc-900 px-4 py-3">
                 <div className="flex items-center gap-4">
                   <div className="text-sm text-zinc-600 dark:text-zinc-400">
-                    Showing {startIndex + 1} to {endIndex} of{" "}
-                    {totalItems} ship{totalItems !== 1 ? "s" : ""}
+                    Showing {startIndex + 1} to {endIndex} of {totalItems} ship
+                    {totalItems !== 1 ? "s" : ""}
                   </div>
                   <div className="flex items-center gap-2">
-                    <span className="text-sm text-zinc-600 dark:text-zinc-400">Rows per page:</span>
-                    <Select value={perPage.toString()} onValueChange={handlePerPageChange}>
+                    <span className="text-sm text-zinc-600 dark:text-zinc-400">
+                      Rows per page:
+                    </span>
+                    <Select
+                      value={perPage.toString()}
+                      onValueChange={handlePerPageChange}
+                    >
                       <SelectTrigger className="w-[70px] h-8">
                         <SelectValue />
                       </SelectTrigger>
@@ -496,7 +569,9 @@ export const AssignTransporterView = () => {
                             return (
                               <Button
                                 key={pageNum}
-                                variant={pageNum === page ? "default" : "outline"}
+                                variant={
+                                  pageNum === page ? "default" : "outline"
+                                }
                                 size="sm"
                                 onClick={() => setPage(pageNum)}
                                 className="min-w-[2.5rem]"
@@ -509,13 +584,16 @@ export const AssignTransporterView = () => {
                             pageNum === page + 2
                           ) {
                             return (
-                              <span key={pageNum} className="px-2 text-zinc-400">
+                              <span
+                                key={pageNum}
+                                className="px-2 text-zinc-400"
+                              >
                                 ...
                               </span>
                             );
                           }
                           return null;
-                        }
+                        },
                       )}
                     </div>
                   )}
@@ -534,6 +612,6 @@ export const AssignTransporterView = () => {
           </div>
         </>
       </div>
-    </ProtectedRoute >
+    </ProtectedRoute>
   );
 };

@@ -33,9 +33,11 @@ export const useCaptcha = (): UseCaptchaReturn => {
       const data = await captchaService.getCaptcha();
       setCaptchaData(data);
       setIsVerified(false);
-    } catch (err: any) {
-      if (err.name !== "AbortError") {
+    } catch (err: unknown) {
+      if (err instanceof Error && err.name !== "AbortError") {
         setError(err.message);
+      } else if (typeof err === "object" && err !== null && "message" in err) {
+        setError(String(err.message));
       }
     } finally {
       setIsLoading(false);
@@ -56,8 +58,18 @@ export const useCaptcha = (): UseCaptchaReturn => {
         await captchaService.verifyCaptcha(captchaData.captchaId, solution);
         setIsVerified(true);
         return true;
-      } catch (err: any) {
-        setError(err.message);
+      } catch (err: unknown) {
+        if (err instanceof Error) {
+          setError(err.message);
+        } else if (
+          typeof err === "object" &&
+          err !== null &&
+          "message" in err
+        ) {
+          setError(String(err.message));
+        } else {
+          setError("Verification failed");
+        }
         // Auto-refresh CAPTCHA on failure
         setTimeout(fetchCaptcha, 1500);
         return false;
@@ -65,7 +77,7 @@ export const useCaptcha = (): UseCaptchaReturn => {
         setIsLoading(false);
       }
     },
-    [captchaData, fetchCaptcha]
+    [captchaData, fetchCaptcha],
   );
 
   const resetCaptcha = useCallback(() => {
@@ -106,4 +118,3 @@ export const useCaptcha = (): UseCaptchaReturn => {
     cleanup,
   };
 };
-

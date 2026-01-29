@@ -3,8 +3,6 @@ import { Input } from "@/components/ui/input";
 import { Search, RefreshCw, Download } from "lucide-react";
 import { cn } from "@/lib/utils";
 
-import { SidebarTrigger } from "@/components/ui/sidebar";
-
 interface DashboardHeaderProps {
   searchQuery: string;
   onSearchChange: (query: string) => void;
@@ -41,7 +39,9 @@ export function DashboardHeader({
           className="bg-white dark:bg-zinc-900 border-zinc-200 dark:border-zinc-800"
           disabled={isRefreshing}
         >
-          <RefreshCw className={cn("size-4 mr-2", isRefreshing && "animate-spin")} />
+          <RefreshCw
+            className={cn("size-4 mr-2", isRefreshing && "animate-spin")}
+          />
           Refresh
         </Button>
         <Button
