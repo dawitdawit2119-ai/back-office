@@ -224,7 +224,7 @@ export const AssignTransporterView = () => {
                   <div className="text-center">
                     <Package className="mx-auto h-12 w-12 text-zinc-400" />
                     <p className="mt-4 text-sm text-red-500">
-                      Error loading ships: {(error as any)?.message || "Unknown error"}
+                      Error loading ships: {error instanceof Error ? error.message : "Unknown error"}
                     </p>
                   </div>
                 </CardContent>
@@ -371,7 +371,7 @@ export const AssignTransporterView = () => {
                   ) : isError ? (
                     <TableRow>
                       <TableCell colSpan={7} className="h-32 text-center text-red-500">
-                        Error loading ships: {(error as any)?.message || "Unknown error"}
+                        Error loading ships: {error instanceof Error ? error.message : "Unknown error"}
                       </TableCell>
                     </TableRow>
                   ) : filteredShips.length === 0 ? (

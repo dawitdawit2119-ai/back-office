@@ -127,7 +127,7 @@ export async function getShipById(id: string | number): Promise<ShipmentDetail> 
     // The API returns the object directly based on the user request example
     // But checking if it's wrapped in a response object safely
     if (response && typeof response === 'object' && 'data' in response && 'status' in response) {
-      return (response as any).data;
+      return (response as { data: ShipmentDetail }).data;
     }
     return response;
   } catch (error) {

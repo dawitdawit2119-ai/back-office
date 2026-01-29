@@ -20,8 +20,8 @@ export const useAssignTransporter = () => {
                 toast.error(response.message || "Failed to assign transporter");
             }
         },
-        onError: (error: any) => {
-            toast.error(error.message || "An error occurred while assigning transporter");
+        onError: (error: unknown) => {
+            toast.error(error instanceof Error ? error.message : "An error occurred while assigning transporter");
         },
     });
 };

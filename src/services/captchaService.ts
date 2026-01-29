@@ -91,9 +91,9 @@ export const captchaService = {
         captchaId,
         imageUrl,
       };
-    } catch (error: any) {
+    } catch (error: unknown) {
       console.error("CAPTCHA Fetch Error:", error);
-      const errorMsg = error.message || "Unknown error";
+      const errorMsg = error instanceof Error ? error.message : "Unknown error";
 
       // Make error messages user-friendly
       if (
@@ -139,9 +139,9 @@ export const captchaService = {
 
       const data = await response.json();
       return data;
-    } catch (error: any) {
+    } catch (error: unknown) {
       const errorMessage =
-        error.message || "Network error during CAPTCHA verification";
+        error instanceof Error ? error.message : "Network error during CAPTCHA verification";
       const lowerMsg = errorMessage.toLowerCase();
 
       // Make error messages user-friendly

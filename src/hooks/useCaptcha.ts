@@ -33,8 +33,8 @@ export const useCaptcha = (): UseCaptchaReturn => {
       const data = await captchaService.getCaptcha();
       setCaptchaData(data);
       setIsVerified(false);
-    } catch (err: any) {
-      if (err.name !== "AbortError") {
+    } catch (err: unknown) {
+      if (err instanceof Error && err.name !== "AbortError") {
         setError(err.message);
       }
     } finally {
@@ -56,8 +56,8 @@ export const useCaptcha = (): UseCaptchaReturn => {
         await captchaService.verifyCaptcha(captchaData.captchaId, solution);
         setIsVerified(true);
         return true;
-      } catch (err: any) {
-        setError(err.message);
+      } catch (err: unknown) {
+        setError(err instanceof Error ? err.message : "Verification failed");
         // Auto-refresh CAPTCHA on failure
         setTimeout(fetchCaptcha, 1500);
         return false;
