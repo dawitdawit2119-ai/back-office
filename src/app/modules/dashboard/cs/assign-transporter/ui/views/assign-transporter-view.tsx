@@ -371,9 +371,11 @@ export const AssignTransporterView = () => {
                       </TableRow>
                     ))
                   ) : isError ? (
-                    <TableCell colSpan={7} className="h-32 text-center text-red-500">
-                      Error loading ships: {error instanceof Error ? error.message : "Unknown error"}
-                    </TableCell>
+                    <TableRow>
+                      <TableCell colSpan={7} className="h-32 text-center text-red-500">
+                        Error loading ships: {error instanceof Error ? error.message : "Unknown error"}
+                      </TableCell>
+                    </TableRow>
                   ) : filteredShips.length === 0 ? (
                     <TableRow>
                       <TableCell colSpan={7} className="h-32 text-center text-zinc-500">
