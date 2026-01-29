@@ -6,7 +6,8 @@ frontend:
         - npm ci
     build:
       commands:
-        - npm run build
+        # Use Webpack (no Turbopack) in Amplify for stability; Turbopack can fail in CI
+        - npx next build
   artifacts:
     baseDirectory: .next
     files:
