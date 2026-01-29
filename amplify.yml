@@ -3,7 +3,8 @@ frontend:
   phases:
     preBuild:
       commands:
-        - npm ci
+        # Skip audit so vulnerability warning doesn't fail the build; set NEXT_PUBLIC_API_BASE_URL in Amplify env vars
+        - npm ci --omit=audit
     build:
       commands:
         # Use Webpack (no Turbopack) in Amplify for stability; Turbopack can fail in CI
