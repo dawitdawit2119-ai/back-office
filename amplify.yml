@@ -1,41 +1,19 @@
 version: 1
 frontend:
-  phases:
-    preBuild:
-      commands:
-        - echo "[Amplify] preBuild start - amplify.yml is in use"
-        - npm ci --no-audit
-        - echo "[Amplify] preBuild done"
-    build:
-      commands:
-        - echo "[Amplify] Build phase start - running next build"
-        - env | grep -e '^NEXT_PUBLIC_' > .env.production || true
-        - npx next build > build.log 2>&1; EXIT=$?; echo "=== LAST 150 LINES OF BUILD OUTPUT (exit code=$EXIT) ==="; tail -150 build.log; exit $EXIT
-        - echo "[Amplify] Build phase done - next build finished"
-  artifacts:
-    baseDirectory: .next
-    files:
-      - '**/*'
-  cache:
-    paths:
-      - node_modules/**/*
-      - .next/cache/**/*
-customHeaders:
-  - pattern: '**/*'
-    headers:
-      - key: 'X-Frame-Options'
-        value: 'DENY'
-      - key: 'X-Content-Type-Options'
-        value: 'nosniff'
-      - key: 'X-XSS-Protection'
-        value: '1; mode=block'
-      - key: 'Strict-Transport-Security'
-        value: 'max-age=31536000; includeSubDomains'
-      - key: 'Referrer-Policy'
-        value: 'strict-origin-when-cross-origin'
-redirects:
-  - source: '/<*>'
-    target: '/index.html'
-    status: '200'
-
-
+    phases:
+        preBuild:
+            commands:
+                - echo "[Amplify] preBuild start"
+                - npm ci --no-audit
+        build:
+            commands:
+                - echo "[Amplify] Build start"
+                - npm run build
+    artifacts:
+        baseDirectory: .next
+        files:
+            - '**/*'
+    cache:
+        paths:
+            - node_modules/**/*
+            - .next/cache/**/*
