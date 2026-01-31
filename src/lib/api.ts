@@ -145,6 +145,11 @@ export async function apiRequest<T>(
     throw new ApiError(401, "Session expired");
   }
 
+  // 204 No Content has no body
+  if (response.status === 204) {
+    return null as T;
+  }
+
   const contentType = response.headers.get("content-type");
   const isJson = contentType?.includes("application/json");
   const body = isJson ? await response.json() : null;

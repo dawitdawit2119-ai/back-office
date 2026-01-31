@@ -19,8 +19,16 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
+import {
+  Popover,
+  PopoverContent,
+  PopoverTrigger,
+} from "@/components/ui/popover";
+import { Checkbox } from "@/components/ui/checkbox";
 import { Container } from "./container-selector";
 import { Transporter } from "./transporter-selector";
+import { ChevronDown } from "lucide-react";
+import { cn } from "@/lib/utils";
 
 interface Assignment {
   date: Date;
@@ -34,7 +42,13 @@ interface EditAssignmentModalProps {
   onOpenChange: (open: boolean) => void;
   assignment: Assignment | null;
   transporters: Transporter[];
-  onSave: (assignment: { transporter: string; price: number }) => void;
+  /** Containers that can be selected (e.g. assignment's + available from ship) */
+  availableContainersForEdit: Container[];
+  onSave: (data: {
+    transporter: string;
+    price: number;
+    containerIds: number[];
+  }) => void;
 }
 
 export function EditAssignmentModal({
@@ -42,17 +56,35 @@ export function EditAssignmentModal({
   onOpenChange,
   assignment,
   transporters,
+  availableContainersForEdit,
   onSave,
 }: EditAssignmentModalProps) {
   const [transporter, setTransporter] = useState(assignment?.transporter || "");
   const [price, setPrice] = useState(assignment?.price.toString() || "");
+  const [selectedContainerIds, setSelectedContainerIds] = useState<string[]>(
+    assignment?.containers.map((c) => c.id) ?? [],
+  );
+  const [containersOpen, setContainersOpen] = useState(false);
 
   useEffect(() => {
     if (assignment) {
       setTransporter(assignment.transporter);
       setPrice(assignment.price.toString());
+      setSelectedContainerIds(assignment.containers.map((c) => c.id));
     }
   }, [assignment]);
+
+  const toggleContainer = (containerId: string) => {
+    setSelectedContainerIds((prev) =>
+      prev.includes(containerId)
+        ? prev.filter((id) => id !== containerId)
+        : [...prev, containerId],
+    );
+  };
+
+  const selectedContainersData = availableContainersForEdit.filter((c) =>
+    selectedContainerIds.includes(c.id),
+  );
 
   const handleSave = () => {
     if (!price || parseFloat(price) <= 0) {
@@ -65,9 +97,19 @@ export function EditAssignmentModal({
       return;
     }
 
+    const containerIds = selectedContainersData
+      .map((c) => c.numericId)
+      .filter((id): id is number => id != null);
+
+    if (containerIds.length === 0) {
+      alert("Please select at least one container.");
+      return;
+    }
+
     onSave({
       transporter,
       price: parseFloat(price),
+      containerIds,
     });
 
     onOpenChange(false);
@@ -81,18 +123,77 @@ export function EditAssignmentModal({
         <DialogHeader>
           <DialogTitle>Edit Assignment</DialogTitle>
           <DialogDescription>
-            Update transporter and price for this assignment
+            Update containers, transporter and price for this assignment
           </DialogDescription>
         </DialogHeader>
 
         <div className="space-y-4 py-4">
           <div>
             <Label>Containers</Label>
-            <div className="mt-2 p-3 bg-zinc-50 dark:bg-zinc-900 rounded-md">
-              {assignment.containers
-                .map((c) => `${c.id} (${c.weight})`)
-                .join(", ")}
-            </div>
+            <Popover open={containersOpen} onOpenChange={setContainersOpen}>
+              <PopoverTrigger asChild>
+                <Button
+                  variant="outline"
+                  className={cn(
+                    "w-full justify-between mt-2",
+                    !selectedContainerIds.length && "text-zinc-500",
+                  )}
+                >
+                  <span>
+                    {selectedContainerIds.length > 0
+                      ? `${selectedContainerIds.length} container${
+                          selectedContainerIds.length > 1 ? "s" : ""
+                        } selected`
+                      : "Select containers"}
+                  </span>
+                  <ChevronDown className="h-4 w-4 opacity-50" />
+                </Button>
+              </PopoverTrigger>
+              <PopoverContent
+                className="w-[var(--radix-popover-trigger-width)] p-0"
+                align="start"
+              >
+                <div className="max-h-[220px] overflow-y-auto">
+                  {availableContainersForEdit.length === 0 ? (
+                    <div className="p-4 text-sm text-zinc-500 text-center">
+                      No containers available
+                    </div>
+                  ) : (
+                    availableContainersForEdit.map((container) => (
+                      <div
+                        key={container.id}
+                        className={cn(
+                          "flex items-center gap-3 px-3 py-2.5 hover:bg-zinc-100 dark:hover:bg-zinc-800 cursor-pointer",
+                          selectedContainerIds.includes(container.id) &&
+                            "bg-brand-primary/10 dark:bg-brand-primary/20",
+                        )}
+                        onClick={() => toggleContainer(container.id)}
+                      >
+                        <Checkbox
+                          checked={selectedContainerIds.includes(container.id)}
+                          onCheckedChange={() => toggleContainer(container.id)}
+                        />
+                        <div className="flex-1 min-w-0">
+                          <div className="text-sm font-medium">
+                            {container.id} – {container.type}
+                          </div>
+                          <div className="text-xs text-zinc-500">
+                            {container.weight}
+                            {container.weightUnit ? ` ${container.weightUnit}` : ""}
+                          </div>
+                        </div>
+                      </div>
+                    ))
+                  )}
+                </div>
+                {selectedContainersData.length > 0 && (
+                  <div className="border-t border-zinc-200 dark:border-zinc-800 px-3 py-2 text-xs text-zinc-600 dark:text-zinc-400">
+                    Selected:{" "}
+                    {selectedContainersData.map((c) => c.id).join(", ")}
+                  </div>
+                )}
+              </PopoverContent>
+            </Popover>
           </div>
 
           <div>
@@ -128,7 +229,10 @@ export function EditAssignmentModal({
           <Button variant="outline" onClick={() => onOpenChange(false)}>
             Cancel
           </Button>
-          <Button onClick={handleSave} className="bg-brand-primary hover:bg-brand-primary/90">
+          <Button
+            onClick={handleSave}
+            className="bg-brand-primary hover:bg-brand-primary/90"
+          >
             Save
           </Button>
         </DialogFooter>
@@ -136,4 +240,3 @@ export function EditAssignmentModal({
     </Dialog>
   );
 }
-

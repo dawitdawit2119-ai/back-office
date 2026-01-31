@@ -11,6 +11,8 @@ import type {
   ApiContainer,
   AssignmentRequest,
   AssignmentResponse,
+  ShipItemUpdateRequest,
+  ShipItemUpdateResponse,
   TransporterQuoteResponse,
 } from "./types";
 import { getMockShipItems } from "./mock-data";
@@ -279,6 +281,56 @@ export async function assignTransporter(
       }${endpoint}`,
       error,
       data,
+    });
+    throw error;
+  }
+}
+
+/**
+ * Update a ship item
+ * PATCH /ship-item/{ship_item_id}
+ */
+export async function updateShipItem(
+  shipItemId: number,
+  data: ShipItemUpdateRequest,
+): Promise<ShipItemUpdateResponse> {
+  const endpoint = `/ship-item/${shipItemId}`;
+
+  try {
+    return await apiRequest<ShipItemUpdateResponse>(endpoint, {
+      method: "PATCH",
+      body: JSON.stringify(data),
+    });
+  } catch (error) {
+    console.error("Error updating ship item:", {
+      endpoint,
+      fullUrl: `${process.env.NEXT_PUBLIC_API_BASE_URL || "http://localhost:8000"}${endpoint}`,
+      error,
+      shipItemId,
+      data,
+    });
+    throw error;
+  }
+}
+
+/**
+ * Delete a ship item
+ * DELETE /api/v1/ship-item/{ship_item_id}
+ * Success: 204 No Content. Validation error: 422 with detail[].
+ */
+export async function deleteShipItem(shipItemId: number): Promise<void> {
+  const endpoint = `/ship-item/${shipItemId}`;
+
+  try {
+    await apiRequest<void>(endpoint, {
+      method: "DELETE",
+    });
+  } catch (error) {
+    console.error("Error deleting ship item:", {
+      endpoint,
+      fullUrl: `${process.env.NEXT_PUBLIC_API_BASE_URL || "http://localhost:8000"}${endpoint}`,
+      error,
+      shipItemId,
     });
     throw error;
   }

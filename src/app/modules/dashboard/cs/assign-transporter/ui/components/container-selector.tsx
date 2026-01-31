@@ -23,6 +23,8 @@ export interface Container {
   numericId?: number; // Added for API submission
   type: string;
   weight: number;
+  /** Unit from API (e.g. kg, tons) - gross_weight_unit */
+  weightUnit?: string;
   contents: string;
   status: "price-requested" | "assigned";
   isReturning?: boolean; // Whether this container is returning
@@ -117,6 +119,7 @@ export function ContainerSelector({
                   </div>
                   <div className="text-xs text-zinc-500">
                     {container.weight}
+                    {container.weightUnit ? ` ${container.weightUnit}` : ""}
                   </div>
                 </div>
               </div>

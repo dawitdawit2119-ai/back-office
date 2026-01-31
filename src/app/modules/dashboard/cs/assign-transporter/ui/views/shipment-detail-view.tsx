@@ -22,7 +22,6 @@ import {
   Calendar,
   MapPin,
   Package,
-  DollarSign,
   Loader2,
   AlertTriangle,
   Hash,
@@ -59,7 +58,10 @@ import { useSuggestedTransporters } from "../../server/hooks/use-suggested-trans
 import { useShipDetail } from "../../server/hooks/use-ship-detail";
 
 import { useAssignTransporter } from "../../server/hooks/use-assign-transporter";
+import { useUpdateShipItem } from "../../server/hooks/use-update-ship-item";
+import { useDeleteShipItem } from "../../server/hooks/use-delete-ship-item";
 import { useShipContainers } from "../../server/hooks/use-ship-containers";
+import { useShipItems } from "../../server/hooks/use-ship-items";
 import { useConfirmPrice } from "../../server/hooks/use-confirm-price";
 import { toast } from "sonner";
 import { TransporterQuoteCard } from "../components/transporter-quote-card";
@@ -75,6 +77,8 @@ import { cn } from "@/lib/utils";
 import { handleApiError } from "@/lib/error-handler";
 
 interface Assignment {
+  /** From API (ship-item id); required for PATCH */
+  shipItemId?: number;
   date: Date;
   containers: Container[];
   transporter: string;
@@ -117,6 +121,13 @@ export const ShipmentDetailView = ({ shipmentId }: ShipmentDetailViewProps) => {
     per_page: 100,
   });
 
+  // Fetch assignment history from GET /ship-item?ship_id={shipmentId}
+  const shipIdNum = parseInt(shipmentId, 10);
+  const { data: shipItemsData } = useShipItems({
+    ship_id: Number.isNaN(shipIdNum) ? undefined : shipIdNum,
+    per_page: 100,
+  });
+
   // Handle all query errors
   useEffect(() => {
     if (isTransportersError && suggestedTransportersData === undefined) {
@@ -144,8 +155,10 @@ export const ShipmentDetailView = ({ shipmentId }: ShipmentDetailViewProps) => {
     containersError,
   ]);
 
-  // Assignment mutation
+  // Assignment mutations
   const { mutate: assignTransporter } = useAssignTransporter();
+  const { mutate: updateShipItem, isPending: isUpdating } = useUpdateShipItem();
+  const { mutate: deleteShipItem, isPending: isDeleting } = useDeleteShipItem();
 
   // Confirm price mutation
   const { mutate: confirmPrice, isPending: isConfirming } = useConfirmPrice();
@@ -282,6 +295,7 @@ export const ShipmentDetailView = ({ shipmentId }: ShipmentDetailViewProps) => {
               .replace(/_/g, " ")
               .toUpperCase() || "CARGO",
           weight: c.gross_weight || 0,
+          weightUnit: c.gross_weight_unit || undefined,
           contents: c.container_details?.commodity?.[0] || "Unknown",
           status: (isAvailable ? "price-requested" : "assigned") as
             | "price-requested"
@@ -303,11 +317,71 @@ export const ShipmentDetailView = ({ shipmentId }: ShipmentDetailViewProps) => {
     return containers.filter((c) => c.status === "price-requested");
   }, [containers]);
 
-  const [assignments, setAssignments] = useState<Assignment[]>([]);
+  // Assignment History from GET /ship-item?ship_id={shipmentId}
+  const displayAssignments = useMemo((): Assignment[] => {
+    const items = shipItemsData?.items ?? [];
+    return items.map((item) => {
+      const rawContainers = (item.containers ?? []) as ApiContainer[];
+      const mappedContainers: Container[] = rawContainers.map((c) => {
+        const statusValue = (c.status || "").toString().toLowerCase();
+        const isAvailable =
+          statusValue === "available" ||
+          statusValue === "ready" ||
+          statusValue === "pending" ||
+          statusValue === "created" ||
+          statusValue === "price_requested" ||
+          statusValue === "" ||
+          !c.status;
+        return {
+          id: c.container_number || `CTN-${c.id}`,
+          numericId: c.id,
+          type:
+            `${c.container_size || ""} ${c.container_type || ""}`
+              .trim()
+              .replace(/_/g, " ")
+              .toUpperCase() || "CARGO",
+          weight: c.gross_weight || 0,
+          contents: c.container_details?.commodity?.[0] || "Unknown",
+          status: (isAvailable ? "price-requested" : "assigned") as
+            | "price-requested"
+            | "assigned",
+          isReturning: !!c.is_returning,
+          returnLocationInfo: c.return_location_info || null,
+        };
+      });
+      // Resolve transporter name: use API name, or lookup by transporter_id so edit modal Select has a matching option
+      const transporterName =
+        item.transporter_name ??
+        (item.transporter_id != null
+          ? availableTransporters.find((t) => t.id === item.transporter_id)
+              ?.name
+          : null) ??
+        "—";
+      return {
+        shipItemId: item.id,
+        date: new Date(item.created_at),
+        containers: mappedContainers,
+        transporter: transporterName,
+        price: parseFloat(String(item.computed_price)) || 0,
+      };
+    });
+  }, [shipItemsData?.items, availableTransporters]);
+
   const [editingIndex, setEditingIndex] = useState<number | null>(null);
   const [isEditModalOpen, setIsEditModalOpen] = useState(false);
   const [removingIndex, setRemovingIndex] = useState<number | null>(null);
   const [isDeleteDialogOpen, setIsDeleteDialogOpen] = useState(false);
+
+  // Containers selectable in edit modal: current assignment's + available (price-requested), deduped
+  const editModalContainers = useMemo(() => {
+    if (editingIndex === null) return [];
+    const assignment = displayAssignments[editingIndex];
+    if (!assignment) return [];
+    const byId = new Map<string, Container>();
+    assignment.containers.forEach((c) => byId.set(c.id, c));
+    availableContainers.forEach((c) => byId.set(c.id, c));
+    return Array.from(byId.values());
+  }, [editingIndex, displayAssignments, availableContainers]);
 
   const handleConfirmAssignment = (assignment: {
     containers: string[];
@@ -354,20 +428,10 @@ export const ShipmentDetailView = ({ shipmentId }: ShipmentDetailViewProps) => {
 
     assignTransporter(payload, {
       onSuccess: () => {
-        // Optimistic update or wait for refetch
-        // We'll update local state for immediate feedback
-        const newAssignment: Assignment = {
-          date: new Date(),
-          containers: assignedContainersObj,
-          transporter: assignment.transporter.name,
-          price: assignment.price,
-        };
-
-        setAssignments([...assignments, newAssignment]);
-
-        // Update container status
-        setContainers(
-          containers.map((c) =>
+        // Ship items query is invalidated in useAssignTransporter; refetch will update Assignment History
+        // Update container status locally so Price Requested table updates
+        setContainers((prev) =>
+          prev.map((c) =>
             assignment.containers.includes(c.id)
               ? { ...c, status: "assigned" as const }
               : c,
@@ -382,18 +446,41 @@ export const ShipmentDetailView = ({ shipmentId }: ShipmentDetailViewProps) => {
     setIsEditModalOpen(true);
   };
 
-  const handleSaveEdit = (data: { transporter: string; price: number }) => {
-    if (editingIndex !== null) {
-      const updated = [...assignments];
-      updated[editingIndex] = {
-        ...updated[editingIndex],
-        transporter: data.transporter,
-        price: data.price,
-      };
-      setAssignments(updated);
+  const handleSaveEdit = (data: {
+    transporter: string;
+    price: number;
+    containerIds: number[];
+  }) => {
+    if (editingIndex === null) {
+      setIsEditModalOpen(false);
+      return;
     }
-    setIsEditModalOpen(false);
-    setEditingIndex(null);
+    const assignment = displayAssignments[editingIndex];
+    if (!assignment?.shipItemId) {
+      setIsEditModalOpen(false);
+      setEditingIndex(null);
+      return;
+    }
+    const transporter = availableTransporters.find(
+      (t) => t.name === data.transporter,
+    );
+    const transporterId = transporter?.id ?? 0;
+    updateShipItem(
+      {
+        shipItemId: assignment.shipItemId,
+        data: {
+          transporter_id: transporterId,
+          container_ids: data.containerIds,
+          computed_price: data.price,
+        },
+      },
+      {
+        onSettled: () => {
+          setIsEditModalOpen(false);
+          setEditingIndex(null);
+        },
+      },
+    );
   };
 
   const handleRemoveClick = (index: number) => {
@@ -402,20 +489,19 @@ export const ShipmentDetailView = ({ shipmentId }: ShipmentDetailViewProps) => {
   };
 
   const handleConfirmRemove = () => {
-    if (removingIndex !== null) {
-      const assignment = assignments[removingIndex];
-      // Return containers to available
-      setContainers(
-        containers.map((c) =>
-          assignment.containers.some((ac) => ac.id === c.id)
-            ? { ...c, status: "price-requested" as const }
-            : c,
-        ),
-      );
-      setAssignments(assignments.filter((_, i) => i !== removingIndex));
+    if (removingIndex === null) return;
+    const assignment = displayAssignments[removingIndex];
+    if (!assignment?.shipItemId) {
       setIsDeleteDialogOpen(false);
       setRemovingIndex(null);
+      return;
     }
+    deleteShipItem(assignment.shipItemId, {
+      onSettled: () => {
+        setIsDeleteDialogOpen(false);
+        setRemovingIndex(null);
+      },
+    });
   };
 
   return (
@@ -734,7 +820,7 @@ export const ShipmentDetailView = ({ shipmentId }: ShipmentDetailViewProps) => {
                               Type
                             </TableHead>
                             <TableHead className="font-bold text-zinc-800 dark:text-zinc-300 uppercase text-xs tracking-widest">
-                              Weight (tons)
+                              Weight
                             </TableHead>
                             <TableHead className="font-bold text-zinc-800 dark:text-zinc-300 uppercase text-xs tracking-widest">
                               Contents
@@ -810,7 +896,10 @@ export const ShipmentDetailView = ({ shipmentId }: ShipmentDetailViewProps) => {
                                 </p>
                               </div>
                               <p className="text-xs px-2">
-                                {container.weight} tons
+                                {container.weight}
+                                {container.weightUnit
+                                  ? ` ${container.weightUnit}`
+                                  : ""}
                               </p>
                             </div>
                             <div>
@@ -838,7 +927,7 @@ export const ShipmentDetailView = ({ shipmentId }: ShipmentDetailViewProps) => {
                               Type
                             </TableHead>
                             <TableHead className="font-bold text-zinc-800 dark:text-zinc-300 uppercase text-xs tracking-widest">
-                              Weight (tons)
+                              Weight
                             </TableHead>
                             <TableHead className="font-bold text-zinc-800 dark:text-zinc-300 uppercase text-xs tracking-widest">
                               Contents
@@ -855,7 +944,12 @@ export const ShipmentDetailView = ({ shipmentId }: ShipmentDetailViewProps) => {
                                 {container.id}
                               </TableCell>
                               <TableCell>{container.type}</TableCell>
-                              <TableCell>{container.weight} tons</TableCell>
+                              <TableCell>
+                                {container.weight}
+                                {container.weightUnit
+                                  ? ` ${container.weightUnit}`
+                                  : ""}
+                              </TableCell>
                               <TableCell>{container.contents}</TableCell>
                               <TableCell>
                                 <Badge
@@ -875,24 +969,31 @@ export const ShipmentDetailView = ({ shipmentId }: ShipmentDetailViewProps) => {
               </CardContent>
             </Card>
 
-            {/* Assignment History */}
-            {(isShipLoading || assignments.length > 0) && (
+            {/* Assignment History - from GET /ship-item?ship_id={shipmentId} */}
+            {(isShipLoading || displayAssignments.length > 0) && (
               <Card className="border-zinc-200 dark:border-zinc-800 shadow-sm">
                 <CardHeader className="pb-4">
                   <div className="flex items-center justify-between">
                     <CardTitle className="text-lg font-semibold flex items-center gap-2">
-                      <DollarSign className="h-5 w-5 text-zinc-600 dark:text-zinc-400" />
                       Assignment History
                       {!isShipLoading && (
                         <Badge
                           variant="outline"
                           className="ml-2 bg-zinc-100 text-zinc-700 border-zinc-200 dark:bg-zinc-800 dark:text-zinc-300 dark:border-zinc-700"
                         >
-                          {assignments.length}
+                          {displayAssignments.length}
                         </Badge>
                       )}
                     </CardTitle>
-                    {!isShipLoading && (
+                    {!isShipLoading && ship && ship.status === "priced" && (
+                      <Badge
+                        variant="outline"
+                        className="bg-emerald-50 text-emerald-700 border-emerald-200 dark:bg-emerald-950/50 dark:text-emerald-400 dark:border-emerald-800"
+                      >
+                        Priced
+                      </Badge>
+                    )}
+                    {!isShipLoading && ship && ship.status !== "priced" && (
                       <TooltipProvider>
                         <Tooltip delayDuration={0}>
                           <TooltipTrigger asChild>
@@ -908,9 +1009,7 @@ export const ShipmentDetailView = ({ shipmentId }: ShipmentDetailViewProps) => {
                               >
                                 {isConfirming ? (
                                   <Loader2 className="h-4 w-4 mr-2 animate-spin" />
-                                ) : (
-                                  <DollarSign className="h-4 w-4 mr-2" />
-                                )}
+                                ) : null}
                                 Confirm Price
                               </Button>
                             </div>
@@ -993,7 +1092,7 @@ export const ShipmentDetailView = ({ shipmentId }: ShipmentDetailViewProps) => {
                   ) : (
                     <>
                       <div className="grid grid-cols-1 gap-4 xl:hidden">
-                        {assignments.map((assignment, index) => (
+                        {displayAssignments.map((assignment, index) => (
                           <div
                             key={index}
                             className="p-4 border rounded-lg bg-zinc-50 dark:bg-zinc-900/50"
@@ -1006,7 +1105,6 @@ export const ShipmentDetailView = ({ shipmentId }: ShipmentDetailViewProps) => {
                                 </span>
                               </div>
                               <div className="flex items-center gap-1 font-bold">
-                                <DollarSign className="h-3.5 w-3.5" />
                                 {assignment.price.toLocaleString()}
                               </div>
                             </div>
@@ -1038,24 +1136,29 @@ export const ShipmentDetailView = ({ shipmentId }: ShipmentDetailViewProps) => {
                                 ))}
                               </div>
                             </div>
-                            <div className="flex gap-2 pt-2 border-t">
-                              <Button
-                                variant="outline"
-                                size="sm"
-                                onClick={() => handleEdit(index)}
-                                className="flex-1 h-8"
-                              >
-                                <Edit className="h-3.5 w-3.5 mr-1.5" /> Edit
-                              </Button>
-                              <Button
-                                variant="outline"
-                                size="sm"
-                                onClick={() => handleRemoveClick(index)}
-                                className="flex-1 h-8 text-red-600"
-                              >
-                                <Trash2 className="h-3.5 w-3.5 mr-1.5" /> Remove
-                              </Button>
-                            </div>
+                            {assignment.shipItemId != null && (
+                              <div className="flex gap-2 pt-2 border-t">
+                                <Button
+                                  variant="outline"
+                                  size="sm"
+                                  onClick={() => handleEdit(index)}
+                                  disabled={isUpdating || isDeleting}
+                                  className="flex-1 h-8"
+                                >
+                                  <Edit className="h-3.5 w-3.5 mr-1.5" /> Edit
+                                </Button>
+                                <Button
+                                  variant="outline"
+                                  size="sm"
+                                  onClick={() => handleRemoveClick(index)}
+                                  disabled={isUpdating || isDeleting}
+                                  className="flex-1 h-8 text-red-600"
+                                >
+                                  <Trash2 className="h-3.5 w-3.5 mr-1.5" />{" "}
+                                  Remove
+                                </Button>
+                              </div>
+                            )}
                           </div>
                         ))}
                       </div>
@@ -1081,7 +1184,7 @@ export const ShipmentDetailView = ({ shipmentId }: ShipmentDetailViewProps) => {
                             </TableRow>
                           </TableHeader>
                           <TableBody>
-                            {assignments.map((assignment, index) => (
+                            {displayAssignments.map((assignment, index) => (
                               <TableRow key={index}>
                                 <TableCell>
                                   <div className="flex items-center gap-2">
@@ -1116,26 +1219,34 @@ export const ShipmentDetailView = ({ shipmentId }: ShipmentDetailViewProps) => {
                                   </div>
                                 </TableCell>
                                 <TableCell className="text-right">
-                                  <div className="flex gap-2 justify-end">
-                                    <Button
-                                      variant="outline"
-                                      size="sm"
-                                      onClick={() => handleEdit(index)}
-                                      className="h-8"
-                                    >
-                                      <Edit className="h-3.5 w-3.5 mr-1.5" />{" "}
-                                      Edit
-                                    </Button>
-                                    <Button
-                                      variant="outline"
-                                      size="sm"
-                                      onClick={() => handleRemoveClick(index)}
-                                      className="h-8 text-red-600"
-                                    >
-                                      <Trash2 className="h-3.5 w-3.5 mr-1.5" />{" "}
-                                      Remove
-                                    </Button>
-                                  </div>
+                                  {assignment.shipItemId != null ? (
+                                    <div className="flex gap-2 justify-end">
+                                      <Button
+                                        variant="outline"
+                                        size="sm"
+                                        onClick={() => handleEdit(index)}
+                                        disabled={isUpdating || isDeleting}
+                                        className="h-8"
+                                      >
+                                        <Edit className="h-3.5 w-3.5 mr-1.5" />{" "}
+                                        Edit
+                                      </Button>
+                                      <Button
+                                        variant="outline"
+                                        size="sm"
+                                        onClick={() => handleRemoveClick(index)}
+                                        disabled={isUpdating || isDeleting}
+                                        className="h-8 text-red-600"
+                                      >
+                                        <Trash2 className="h-3.5 w-3.5 mr-1.5" />{" "}
+                                        Remove
+                                      </Button>
+                                    </div>
+                                  ) : (
+                                    <span className="text-xs text-zinc-400">
+                                      —
+                                    </span>
+                                  )}
                                 </TableCell>
                               </TableRow>
                             ))}
@@ -1199,8 +1310,11 @@ export const ShipmentDetailView = ({ shipmentId }: ShipmentDetailViewProps) => {
         <EditAssignmentModal
           open={isEditModalOpen}
           onOpenChange={setIsEditModalOpen}
-          assignment={editingIndex !== null ? assignments[editingIndex] : null}
+          assignment={
+            editingIndex !== null ? displayAssignments[editingIndex] : null
+          }
           transporters={availableTransporters}
+          availableContainersForEdit={editModalContainers}
           onSave={handleSaveEdit}
         />
 
@@ -1219,24 +1333,25 @@ export const ShipmentDetailView = ({ shipmentId }: ShipmentDetailViewProps) => {
                 Are you sure you want to remove this assignment? The containers
                 will be returned to the available pool.
               </DialogDescription>
-              {removingIndex !== null && assignments[removingIndex] && (
+              {removingIndex !== null && displayAssignments[removingIndex] && (
                 <div className="mt-4 p-3 bg-zinc-50 dark:bg-zinc-900/50 rounded-lg border border-zinc-200 dark:border-zinc-800 text-sm space-y-1.5">
                   <div>
                     <span className="text-zinc-500">Transporter: </span>
                     <span className="font-medium">
-                      {assignments[removingIndex].transporter}
+                      {displayAssignments[removingIndex].transporter}
                     </span>
                   </div>
                   <div>
                     <span className="text-zinc-500">Containers: </span>
                     <span className="font-medium">
-                      {assignments[removingIndex].containers.length}
+                      {displayAssignments[removingIndex].containers.length}
                     </span>
                   </div>
                   <div>
                     <span className="text-zinc-500">Price: </span>
                     <span className="font-medium">
-                      ${assignments[removingIndex].price.toLocaleString()}
+                      ETB{" "}
+                      {displayAssignments[removingIndex].price.toLocaleString()}
                     </span>
                   </div>
                 </div>
