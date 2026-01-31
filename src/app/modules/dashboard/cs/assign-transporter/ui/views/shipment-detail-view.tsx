@@ -106,13 +106,16 @@ export const ShipmentDetailView = ({ shipmentId }: ShipmentDetailViewProps) => {
     error: quotesError,
   } = useTransporterQuotes(shipmentId);
 
-  // Fetch ship containers (secondary source, fallback)
+  // Fetch ship containers from GET /cs/ship/{ship_id}/containers (secondary source, fallback)
   const {
     data: shipContainers,
     isLoading: isContainersLoading,
     isError: isContainersError,
     error: containersError,
-  } = useShipContainers(shipmentId);
+  } = useShipContainers(shipmentId, {
+    assigned_on_ship_item: false,
+    per_page: 100,
+  });
 
   // Handle all query errors
   useEffect(() => {
