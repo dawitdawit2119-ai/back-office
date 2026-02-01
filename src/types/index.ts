@@ -138,3 +138,27 @@ export interface DashboardStats {
   totalUsers: number;
 }
 
+// Organization Types
+export type OrganizationType = "shipper" | "transporter";
+
+export interface Organization {
+  id: string;
+  name: string;
+  type: OrganizationType;
+  contactEmail: string;
+  contactPhone: string;
+  address?: string;
+  status?: "active" | "suspended" | "inactive";
+  createdAt?: string;
+  updatedAt?: string;
+}
+
+export interface OrganizationDocument {
+  id: string;
+  organizationId: string;
+  documentType: string;
+  fileUrl: string;
+  fileName?: string;
+  uploadedAt: string;
+  status?: "pending" | "approved" | "rejected";
+}

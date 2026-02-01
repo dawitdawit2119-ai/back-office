@@ -3,18 +3,18 @@ const API_BASE_URL =
   process.env.NEXT_PUBLIC_API_BASE_URL ||
   (process.env.NODE_ENV === "development"
     ? (() => {
-        console.warn(
-          "⚠️ NEXT_PUBLIC_API_BASE_URL is not defined. Using default: http://localhost:8000\n" +
-            "Please create a .env.local file with:\n" +
-            "NEXT_PUBLIC_API_BASE_URL=http://localhost:8000",
-        );
-        return "http://localhost:8000";
-      })()
+      console.warn(
+        "⚠️ NEXT_PUBLIC_API_BASE_URL is not defined. Using default: http://localhost:8000\n" +
+        "Please create a .env.local file with:\n" +
+        "NEXT_PUBLIC_API_BASE_URL=http://localhost:8000",
+      );
+      return "http://localhost:8000";
+    })()
     : (() => {
-        throw new Error(
-          "NEXT_PUBLIC_API_BASE_URL is not defined. Please set this environment variable.",
-        );
-      })());
+      throw new Error(
+        "NEXT_PUBLIC_API_BASE_URL is not defined. Please set this environment variable.",
+      );
+    })());
 
 /* -------------------------------- Types -------------------------------- */
 
@@ -259,7 +259,40 @@ export const api = {
 
   /* ------------------------------ Other ------------------------------ */
 
-  getOrganizations: () => apiRequest("/organization"),
+  // SUSPENDED: Organization and User Registration APIs
+  // These endpoints are temporarily disabled per requirements
+  // Uncomment when ready to re-enable
+
+  /* ------------------------------ Organizations ------------------------------ */
+
+getOrganizations: (params?: { page?: number; per_page?: number }) => {
+  const qs = new URLSearchParams();
+
+  if (params?.page) qs.append("page", String(params.page));
+  if (params?.per_page) qs.append("per_page", String(params.per_page));
+
+  const query = qs.toString() ? `?${qs.toString()}` : "";
+
+  return apiRequest<{
+    status: boolean;
+    message: string;
+    total: number;
+    page: number;
+    per_page: number;
+    pages: number;
+    items: {
+      id: number;
+      name: string;
+      type: "shipper" | "transporter" | "backoffice";
+      email: string | null;
+      phone: string | null;
+      created_at: string;
+      updated_at: string;
+      deleted: boolean;
+    }[];
+  }>(`/organization/${query}`);
+},
+
 
   getTrucks: () => apiRequest("/truck"),
 };
