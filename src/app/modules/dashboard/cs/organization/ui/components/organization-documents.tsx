@@ -10,9 +10,7 @@ import { apiRequest } from "@/lib/api";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 
-/* -------------------------------------------------------------------------- */
-/*                                   Types                                    */
-/* -------------------------------------------------------------------------- */
+
 
 type OrganizationDocument = {
   id: number;
@@ -23,30 +21,29 @@ type OrganizationDocument = {
   created_at?: string;
 };
 
-/* -------------------------------------------------------------------------- */
-/*                                Component                                   */
-/* -------------------------------------------------------------------------- */
+type Props = {
+  organizationId: number;
+};
 
-export function OrganizationDocuments() {
+
+export function OrganizationDocuments({ organizationId }: Props) {
   const qc = useQueryClient();
 
-  /* ================= Fetch documents ================= */
 
   const {
     data: documents = [],
     isLoading,
     error,
   } = useQuery<OrganizationDocument[]>({
-    queryKey: ["organization-documents"],
+    queryKey: ["organization-documents", organizationId],
     queryFn: () =>
       apiRequest<OrganizationDocument[]>(
-        "/organization/documents/list",
+        `/organization/${organizationId}/documents`,
       ),
   });
 
-  /* ================= Upload document ================= */
 
-  const upload = useMutation({
+  const uploadMutation = useMutation({
     mutationFn: (formData: FormData) =>
       apiRequest("/organization/documents", {
         method: "POST",
@@ -54,50 +51,61 @@ export function OrganizationDocuments() {
       }),
     onSuccess: () => {
       qc.invalidateQueries({
-        queryKey: ["organization-documents"],
+        queryKey: ["organization-documents", organizationId],
       });
     },
   });
 
   return (
     <div className="space-y-4">
-      <h3 className="font-semibold">Documents</h3>
+      <div className="flex items-center justify-between">
+        <h3 className="font-semibold">Documents</h3>
 
-      {/* Upload */}
-      <Input
-        type="file"
-        onChange={(e) => {
-          const file = e.target.files?.[0];
-          if (!file) return;
+        {/* Upload button */}
+        <label>
+          <Input
+            type="file"
+            className="hidden"
+            onChange={(e) => {
+              const file = e.target.files?.[0];
+              if (!file) return;
 
-          const fd = new FormData();
-          fd.append("file", file);
-          fd.append("document_type", "OTHER");
+              const fd = new FormData();
+              fd.append("file", file);
+              fd.append("document_type", "OTHER");
 
-          upload.mutate(fd);
-        }}
-      />
+              uploadMutation.mutate(fd);
+            }}
+          />
 
-      {/* Loading / Error */}
+          <Button size="sm" disabled={uploadMutation.isPending}>
+            {uploadMutation.isPending ? "Uploading..." : "Upload Document"}
+          </Button>
+        </label>
+      </div>
+
+      {/* Loading */}
       {isLoading && (
         <p className="text-sm text-muted-foreground">
           Loading documents…
         </p>
       )}
 
+      {/* Error */}
       {error && (
         <p className="text-sm text-destructive">
           Failed to load documents
         </p>
       )}
 
-      {/* Documents list */}
+      {/* Empty */}
       {!isLoading && documents.length === 0 && (
         <p className="text-sm text-muted-foreground">
           No documents uploaded yet
         </p>
       )}
 
+      {/* Documents list */}
       <ul className="space-y-2 text-sm">
         {documents.map((doc) => (
           <li

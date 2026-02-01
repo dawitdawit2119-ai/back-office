@@ -82,7 +82,8 @@ export default function OrganizationDetailPage() {
       </Card>
 
       {/* ================= Documents ================= */}
-      <OrganizationDocuments />
+      <OrganizationDocuments organizationId={Number(id)} />
+
     </div>
   );
 }
