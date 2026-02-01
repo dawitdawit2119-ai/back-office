@@ -283,11 +283,12 @@ export const ShipmentDetailView = ({ shipmentId }: ShipmentDetailViewProps) => {
           !c.status;
 
         console.log(
-          `[DEBUG] Mapping Container ${c.container_number || c.id}, Raw Status: "${c.status}", Is Available: ${isAvailable}`,
+          `[DEBUG] Mapping Container id=${c.id}, Raw Status: "${c.status}", Is Available: ${isAvailable}`,
         );
 
         return {
-          id: c.container_number || `CTN-${c.id}`,
+          id: String(c.id),
+          containerName: c.container_number || undefined,
           numericId: c.id,
           type:
             `${c.container_size || ""} ${c.container_type || ""}`
@@ -333,7 +334,8 @@ export const ShipmentDetailView = ({ shipmentId }: ShipmentDetailViewProps) => {
           statusValue === "" ||
           !c.status;
         return {
-          id: c.container_number || `CTN-${c.id}`,
+          id: String(c.id),
+          containerName: c.container_number || undefined,
           numericId: c.id,
           type:
             `${c.container_size || ""} ${c.container_type || ""}`
@@ -399,7 +401,7 @@ export const ShipmentDetailView = ({ shipmentId }: ShipmentDetailViewProps) => {
     const numericContainerIds: number[] = [];
     const assignedContainersObj: Container[] = [];
 
-    // UI passes container string IDs (e.g. "CTN-27"), we need to map back to numeric IDs or stored numericId
+    // UI passes container string IDs (API id as string, e.g. "27"); we use stored numericId for the API
     assignment.containers.forEach((uiId) => {
       const container = containers.find((c) => c.id === uiId);
       if (container && container.numericId) {
@@ -814,7 +816,7 @@ export const ShipmentDetailView = ({ shipmentId }: ShipmentDetailViewProps) => {
                         <TableHeader>
                           <TableRow className="bg-zinc-50 dark:bg-zinc-900/50 hover:bg-transparent">
                             <TableHead className="font-bold text-zinc-800 dark:text-zinc-300 uppercase text-xs tracking-widest">
-                              Container ID
+                              Container Name
                             </TableHead>
                             <TableHead className="font-bold text-zinc-800 dark:text-zinc-300 uppercase text-xs tracking-widest">
                               Type
@@ -875,7 +877,7 @@ export const ShipmentDetailView = ({ shipmentId }: ShipmentDetailViewProps) => {
                           <div className="flex justify-between items-start mb-2">
                             <div>
                               <p className="text-xs font-mono font-bold text-zinc-900 dark:text-zinc-100">
-                                {container.id}
+                                {container.containerName ?? container.id}
                               </p>
                               <p className="text-[10px] text-zinc-500">
                                 {container.type}
@@ -921,7 +923,7 @@ export const ShipmentDetailView = ({ shipmentId }: ShipmentDetailViewProps) => {
                         <TableHeader>
                           <TableRow className="bg-zinc-50 dark:bg-zinc-900/50 hover:bg-transparent">
                             <TableHead className="font-bold text-zinc-800 dark:text-zinc-300 uppercase text-xs tracking-widest">
-                              Container ID
+                              Container Name
                             </TableHead>
                             <TableHead className="font-bold text-zinc-800 dark:text-zinc-300 uppercase text-xs tracking-widest">
                               Type
@@ -941,7 +943,7 @@ export const ShipmentDetailView = ({ shipmentId }: ShipmentDetailViewProps) => {
                           {availableContainers.map((container) => (
                             <TableRow key={container.id}>
                               <TableCell className="font-medium font-mono text-zinc-900 dark:text-zinc-100">
-                                {container.id}
+                                {container.containerName ?? container.id}
                               </TableCell>
                               <TableCell>{container.type}</TableCell>
                               <TableCell>

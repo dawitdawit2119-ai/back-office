@@ -130,7 +130,7 @@ export function AssignmentBar({
       }
     }
 
-    // The price already includes the returning fee if checkbox was checked
+    // An additional container return fee (ETB 10,000) applies when returning containers are selected
     // (handled by useEffect for auto-calculation or checkbox handler for manual entry)
     const finalPrice = parseFloat(price);
 
@@ -175,7 +175,7 @@ export function AssignmentBar({
         />
       </div>
 
-      <div className="w-full sm:w-[140px]">
+      <div className="w-full sm:flex-1 sm:min-w-[140px] flex flex-col">
         <Label
           htmlFor="price-input"
           className="text-sm font-semibold mb-1 block"
@@ -193,13 +193,16 @@ export function AssignmentBar({
             if (price === "0") setPrice("");
           }}
           disabled={disabled}
-          className="h-9"
+          className="h-9 w-full sm:w-[140px]"
         />
-
         {hasReturningContainer && (
-          <div className="mt-2 flex items-center gap-1.5 text-[10px] font-bold text-brand-primary uppercase tracking-tight">
-            <CheckCircle2 className="h-3 w-3" />
-            <span>Includes ETB 10,000 returning fee</span>
+          <div className="mt-2 w-full flex items-center gap-1.5 text-[10px] font-bold text-brand-primary uppercase tracking-tight">
+            <CheckCircle2 className="h-3 w-3 shrink-0" />
+            <span>
+              There will be an additional ETB 10,000
+              <br />
+              for container return fee
+            </span>
           </div>
         )}
       </div>
