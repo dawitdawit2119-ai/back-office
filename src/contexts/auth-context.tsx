@@ -54,11 +54,7 @@ const API_BASE =
         );
         return "http://localhost:8000";
       })()
-    : (() => {
-        throw new Error(
-          "NEXT_PUBLIC_API_BASE_URL is not defined. Please set this environment variable."
-        );
-      })());
+    : "https://dxbwhjuvzlyvd.cloudfront.net/api/v1");
 
 export function AuthProvider({ children }: { children: React.ReactNode }) {
   const [user, setUser] = useState<AuthUser | null>(null);

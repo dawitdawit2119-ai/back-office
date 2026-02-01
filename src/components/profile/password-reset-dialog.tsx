@@ -35,7 +35,8 @@ interface PasswordResetDialogProps {
     onOpenChange: (open: boolean) => void;
 }
 
-const API_BASE = process.env.NEXT_PUBLIC_API_BASE_URL!;
+const API_BASE =
+  process.env.NEXT_PUBLIC_API_BASE_URL || "https://dxbwhjuvzlyvd.cloudfront.net/api/v1";
 
 export function PasswordResetDialog({
     open,

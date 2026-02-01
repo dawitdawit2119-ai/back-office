@@ -35,6 +35,8 @@ export const useCaptcha = (): UseCaptchaReturn => {
       setIsVerified(false);
     } catch (err: unknown) {
       if (err instanceof Error && err.name !== "AbortError") {
+    } catch (err: unknown) {
+      if (err instanceof Error && err.name !== "AbortError") {
         setError(err.message);
       } else if (typeof err === "object" && err !== null && "message" in err) {
         setError(String(err.message));
