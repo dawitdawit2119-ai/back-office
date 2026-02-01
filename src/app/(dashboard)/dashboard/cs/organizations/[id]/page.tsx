@@ -43,7 +43,7 @@ export default function OrganizationDetailPage() {
   } = useQuery<Organization>({
     queryKey: ["organization", id],
     queryFn: () =>
-      apiRequest<Organization>(`/api/v1/organization/${id}`),
+      apiRequest<Organization>(`/organization/${id}`),
     enabled: Number.isFinite(id),
   });
 

@@ -20,10 +20,6 @@ import { getMockShipItems } from "./mock-data";
 // Set to true to use mock data, false to use real API
 const USE_MOCK_DATA = false;
 
-/**
- * Get list of ship items with optional filters
- * Currently using mock data for UI development
- */
 export async function getShipItems(
   params: ShipItemListParams = {},
 ): Promise<ShipItemListResponse> {
@@ -79,9 +75,6 @@ export async function getShipItems(
   }
 }
 
-/**
- * Get list of ships from /cs/ship endpoint
- */
 export async function getShips(
   params: ShipListParams = {},
 ): Promise<ShipListResponse> {
@@ -141,9 +134,6 @@ export async function getShips(
   }
 }
 
-/**
- * Get ship details by ID from /cs/ship/{id} endpoint
- */
 export async function getShipById(
   id: string | number,
 ): Promise<ShipmentDetail> {
@@ -151,8 +141,7 @@ export async function getShipById(
 
   try {
     const response = await apiRequest<ShipmentDetail>(endpoint);
-    // The API returns the object directly based on the user request example
-    // But checking if it's wrapped in a response object safely
+
     if (
       response &&
       typeof response === "object" &&
@@ -175,9 +164,6 @@ export async function getShipById(
   }
 }
 
-/**
- * Get suggested transporters for a ship from /cs/ship/{id}/suggested endpoint
- */
 export async function getSuggestedTransporters(
   shipId: string | number,
 ): Promise<SuggestedTransporter[]> {
@@ -199,10 +185,6 @@ export async function getSuggestedTransporters(
   }
 }
 
-/**
- * Get ship containers from GET /cs/ship/{ship_id}/containers
- * Supports pagination and assigned_on_ship_item filter
- */
 export async function getShipContainers(
   shipId: string | number,
   params: {
@@ -259,10 +241,6 @@ export async function getShipContainers(
   }
 }
 
-/**
- * Assign transporter to ship items
- * POST /ship-item/
- */
 export async function assignTransporter(
   data: AssignmentRequest,
 ): Promise<AssignmentResponse> {
@@ -286,10 +264,6 @@ export async function assignTransporter(
   }
 }
 
-/**
- * Update a ship item
- * PATCH /ship-item/{ship_item_id}
- */
 export async function updateShipItem(
   shipItemId: number,
   data: ShipItemUpdateRequest,
@@ -313,11 +287,6 @@ export async function updateShipItem(
   }
 }
 
-/**
- * Delete a ship item
- * DELETE /api/v1/ship-item/{ship_item_id}
- * Success: 204 No Content. Validation error: 422 with detail[].
- */
 export async function deleteShipItem(shipItemId: number): Promise<void> {
   const endpoint = `/ship-item/${shipItemId}`;
 
