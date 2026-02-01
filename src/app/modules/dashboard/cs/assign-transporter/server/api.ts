@@ -388,7 +388,7 @@ export async function getShipItemDocuments(
   const endpoint = `/ship-item/${shipItemId}/documents/cs`;
 
   try {
-    const response = await apiRequest<any>(endpoint);
+    const response = await apiRequest<ShipItemDocument[] | ShipItemDocumentsResponse>(endpoint);
 
     // Log for debugging as requested
     if (process.env.NODE_ENV === "development") {
