@@ -39,26 +39,26 @@ export type UpdateOrganizationInput = Partial<CreateOrganizationInput>;
 
 export function fetchOrganizations(page = 1, perPage = 20) {
   return apiRequest<OrganizationListResponse>(
-    `/api/v1/organization/?page=${page}&per_page=${perPage}`,
+    `/organization/?page=${page}&per_page=${perPage}`,
   );
 }
 
 export function createOrganization(data: CreateOrganizationInput) {
-  return apiRequest(`/api/v1/organization/`, {
+  return apiRequest(`/organization/`, {
     method: "POST",
     body: JSON.stringify(data),
   });
 }
 
 export function updateOrganization(id: number, data: UpdateOrganizationInput) {
-  return apiRequest(`/api/v1/organization/${id}`, {
+  return apiRequest(`organization/${id}`, {
     method: "PATCH",
     body: JSON.stringify(data),
   });
 }
 
 export function deleteOrganization(id: number) {
-  return apiRequest(`/api/v1/organization/${id}`, {
+  return apiRequest(`/organization/${id}`, {
     method: "DELETE",
   });
 }
@@ -83,7 +83,7 @@ export interface OrganizationDocument {
 }
 
 export async function fetchOrganizationDocuments() {
-  const res = await apiRequest<any>(`/api/v1/organization/documents/list`);
+  const res = await apiRequest<any>(`/organization/documents/list`);
   return Array.isArray(res) ? res : res.items ?? [];
 }
 
@@ -95,7 +95,7 @@ export function uploadOrganizationDocument(
   form.append("document_type", document_type);
   form.append("file", file);
 
-  return apiRequest(`/api/v1/organization/documents`, {
+  return apiRequest(`/organization/documents`, {
     method: "POST",
     body: form,
   });
@@ -103,7 +103,7 @@ export function uploadOrganizationDocument(
 
 export function deleteOrganizationDocument(documentId: number) {
   return apiRequest(
-    `/api/v1/organization/documents/${documentId}/delete`,
+    `/organization/documents/${documentId}/delete`,
     { method: "DELETE" },
   );
 }

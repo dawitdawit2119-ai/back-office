@@ -1,11 +1,12 @@
 import { useMutation, useQueryClient } from "@tanstack/react-query";
-import { deleteOrganization } from "../server/actions";
+import { apiRequest } from "@/lib/api";
 
 export function useDeleteOrganization() {
   const qc = useQueryClient();
 
   return useMutation({
-    mutationFn: deleteOrganization,
+    mutationFn: (id: number) =>
+      apiRequest(`/organization/${id}`, { method: "DELETE" }),
     onSuccess: () => {
       qc.invalidateQueries({ queryKey: ["organizations"] });
     },

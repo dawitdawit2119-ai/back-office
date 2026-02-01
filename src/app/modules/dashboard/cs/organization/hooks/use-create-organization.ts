@@ -1,13 +1,20 @@
 import { useMutation, useQueryClient } from "@tanstack/react-query";
-import { createOrganization } from "../server/actions";
+import { api } from "@/lib/api";
 
 export function useCreateOrganization() {
-  const qc = useQueryClient();
+  const queryClient = useQueryClient();
 
   return useMutation({
-    mutationFn: createOrganization,
+    mutationFn: (data: {
+      type: "shipper" | "transporter";
+      name: string;
+      email?: string;
+      phone?: string;
+    }) => api.createOrganization(data),
+
     onSuccess: () => {
-      qc.invalidateQueries({ queryKey: ["organizations"] });
+      // refresh organization list
+      queryClient.invalidateQueries({ queryKey: ["organizations"] });
     },
   });
 }

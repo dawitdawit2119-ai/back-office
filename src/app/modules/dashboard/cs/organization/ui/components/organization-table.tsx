@@ -1,74 +1,76 @@
-import Link from "next/link";
-import { Mail, Phone } from "lucide-react";
+"use client";
 
-import { Badge } from "@/components/ui/badge";
+import { Eye, Trash2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import {
+  Table,
+  TableBody,
+  TableCell,
+  TableHead,
+  TableHeader,
+  TableRow,
+} from "@/components/ui/table";
 
-export function OrganizationTable({ data = [], loading }: any) {
+export function OrganizationTable({
+  data,
+  loading,
+  onView,
+  onDelete,
+}: {
+  data: any[];
+  loading: boolean;
+  onView: (id: number) => void;
+  onDelete: (org: any) => void;
+}) {
   if (loading) {
-    return <div className="py-10 text-center">Loading organizations...</div>;
-  }
-
-  if (!data.length) {
-    return (
-      <div className="py-10 text-center text-muted-foreground">
-        No organizations found
-      </div>
-    );
+    return <div className="text-sm text-muted-foreground">Loading…</div>;
   }
 
   return (
-    <table className="w-full text-sm">
-      <thead>
-        <tr className="border-b text-muted-foreground">
-          <th className="py-3 text-left">Name</th>
-          <th>Type</th>
-          <th>Email</th>
-          <th>Phone</th>
-          <th />
-        </tr>
-      </thead>
+    <Table>
+      <TableHeader>
+        <TableRow>
+          <TableHead>Name</TableHead>
+          <TableHead>Type</TableHead>
+          <TableHead>Email</TableHead>
+          <TableHead>Phone</TableHead>
+          <TableHead className="text-right">Actions</TableHead>
+        </TableRow>
+      </TableHeader>
 
-      <tbody>
-        {data.map((org: any) => (
-          <tr
-            key={org.id}
-            className="border-b hover:bg-muted/40 transition"
-          >
-            <td className="py-3 font-medium">{org.name}</td>
+      <TableBody>
+        {data.map((org) => (
+          <TableRow key={org.id}>
+            <TableCell className="font-medium">{org.name || "—"}</TableCell>
+            <TableCell>
+              <span className="rounded-full bg-green-100 px-2 py-1 text-xs capitalize">
+                {org.type}
+              </span>
+            </TableCell>
+            <TableCell>{org.email || "—"}</TableCell>
+            <TableCell>{org.phone || "—"}</TableCell>
 
-            <td>
-              <Badge variant="secondary">{org.type}</Badge>
-            </td>
-
-            <td>
-              {org.email && (
-                <span className="flex items-center gap-1">
-                  <Mail className="h-3 w-3" />
-                  {org.email}
-                </span>
-              )}
-            </td>
-
-            <td>
-              {org.phone && (
-                <span className="flex items-center gap-1">
-                  <Phone className="h-3 w-3" />
-                  {org.phone}
-                </span>
-              )}
-            </td>
-
-            <td className="text-right">
-              <Button asChild variant="ghost" size="sm">
-                <Link href={`/dashboard/cs/organizations/${org.id}`}>
-                  View
-                </Link>
+            <TableCell className="flex justify-end gap-2">
+              <Button
+                size="icon"
+                variant="ghost"
+                onClick={() => onView(org.id)}
+              >
+                <Eye className="h-4 w-4" />
               </Button>
-            </td>
-          </tr>
+
+              <Button
+                size="icon"
+                variant="ghost"
+                className="text-red-600"
+                onClick={() => onDelete(org)}
+              >
+                <Trash2 className="h-4 w-4" />
+              </Button>
+            </TableCell>
+          </TableRow>
         ))}
-      </tbody>
-    </table>
+      </TableBody>
+    </Table>
   );
 }
