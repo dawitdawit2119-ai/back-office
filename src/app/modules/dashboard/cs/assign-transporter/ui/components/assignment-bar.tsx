@@ -105,31 +105,6 @@ export function AssignmentBar({
       return;
     }
 
-    const selectedContainersData = containers.filter((c) =>
-      selectedContainers.includes(c.id),
-    );
-    const totalWeight = selectedContainersData.reduce(
-      (sum, c) => sum + c.weight,
-      0,
-    );
-
-    // Only validate weight if transporter has limits defined
-    if (
-      selectedTransporter.minWeight !== undefined &&
-      selectedTransporter.maxWeight !== undefined
-    ) {
-      if (
-        totalWeight < selectedTransporter.minWeight ||
-        totalWeight > selectedTransporter.maxWeight
-      ) {
-        showError(
-          "Weight Out of Range",
-          `Total weight (${totalWeight}) is outside transporter range (${selectedTransporter.minWeight}–${selectedTransporter.maxWeight}).`,
-        );
-        return;
-      }
-    }
-
     // An additional container return fee (ETB 10,000) applies when returning containers are selected
     // (handled by useEffect for auto-calculation or checkbox handler for manual entry)
     const finalPrice = parseFloat(price);

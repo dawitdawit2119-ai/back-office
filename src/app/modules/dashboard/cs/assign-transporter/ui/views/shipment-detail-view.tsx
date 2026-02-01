@@ -1133,7 +1133,7 @@ export const ShipmentDetailView = ({ shipmentId }: ShipmentDetailViewProps) => {
                                     variant="outline"
                                     className="font-mono text-[10px] px-1 h-5"
                                   >
-                                    {c.id}
+                                    {c.containerName ?? "—"}
                                   </Badge>
                                 ))}
                               </div>
@@ -1204,7 +1204,7 @@ export const ShipmentDetailView = ({ shipmentId }: ShipmentDetailViewProps) => {
                                         variant="outline"
                                         className="font-mono text-xs"
                                       >
-                                        {c.id}
+                                        {c.containerName ?? "—"}
                                       </Badge>
                                     ))}
                                   </div>

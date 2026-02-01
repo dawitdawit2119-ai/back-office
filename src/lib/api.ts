@@ -155,7 +155,7 @@ export async function apiRequest<T>(
   const body = isJson ? await response.json() : null;
 
   if (!response.ok) {
-    let errorMessage = body?.detail || body?.message || "Request failed";
+    let errorMessage: string = "Request failed";
 
     // If detail is an array (FastAPI validation error), format it into a readable string
     if (Array.isArray(body?.detail)) {
@@ -169,6 +169,18 @@ export async function apiRequest<T>(
         .join(", ");
     } else if (typeof body?.detail === "string") {
       errorMessage = body.detail;
+    } else if (
+      body?.detail &&
+      typeof body.detail === "object" &&
+      "message" in body.detail
+    ) {
+      errorMessage =
+        (body.detail as { message?: string }).message || "Request failed";
+    } else if (body?.message && typeof body.message === "string") {
+      errorMessage = body.message;
+    } else if (body?.detail || body?.message) {
+      const d = body?.detail ?? body?.message;
+      errorMessage = typeof d === "string" ? d : "Request failed";
     }
 
     throw new ApiError(response.status, errorMessage, body);
