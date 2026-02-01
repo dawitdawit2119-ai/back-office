@@ -227,3 +227,18 @@ export interface TransporterQuote {
 }
 
 export type TransporterQuoteResponse = TransporterQuote[];
+
+export interface ShipItemDocument {
+  id: number;
+  filename: string;
+  document_type: string;
+  presigned_url: string;
+  created_at: string;
+  updated_at: string;
+}
+
+export interface ShipItemDocumentsResponse {
+  status: boolean;
+  message: string;
+  items: ShipItemDocument[];
+}
