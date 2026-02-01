@@ -388,14 +388,18 @@ export async function getShipItemDocuments(
   const endpoint = `/ship-item/${shipItemId}/documents/cs`;
 
   try {
-    const response = await apiRequest<ShipItemDocumentsResponse>(endpoint);
+    const response = await apiRequest<any>(endpoint);
 
     // Log for debugging as requested
     if (process.env.NODE_ENV === "development") {
       console.log(`[DEBUG] Documents for Ship Item ${shipItemId}:`, response);
     }
 
-    return response.items || [];
+    // Handle both direct array response and object-with-items response
+    if (Array.isArray(response)) {
+      return response;
+    }
+    return response?.items || [];
   } catch (error) {
     console.error("Error fetching ship item documents:", {
       endpoint,

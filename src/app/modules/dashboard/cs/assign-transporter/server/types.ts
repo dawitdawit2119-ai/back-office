@@ -230,11 +230,16 @@ export type TransporterQuoteResponse = TransporterQuote[];
 
 export interface ShipItemDocument {
   id: number;
-  filename: string;
   document_type: string;
+  file_path: string;
+  file_ext: string;
+  status: string;
   presigned_url: string;
+  ship_id: number;
+  ship_item_id: number;
   created_at: string;
   updated_at: string;
+  filename?: string; // Keep as optional for backward compatibility if needed
 }
 
 export interface ShipItemDocumentsResponse {

@@ -92,6 +92,7 @@ interface ShipmentDetailViewProps {
 
 const ShipItemDocumentsCell = ({ shipItemId }: { shipItemId: number }) => {
   const { data: documents, isLoading } = useShipItemDocuments(shipItemId);
+  const [isOpen, setIsOpen] = useState(false);
 
   if (isLoading)
     return (
@@ -102,27 +103,87 @@ const ShipItemDocumentsCell = ({ shipItemId }: { shipItemId: number }) => {
   if (!documents || documents.length === 0)
     return <span className="text-xs text-zinc-400">—</span>;
 
+  const formatDocType = (type: string) => {
+    return type
+      .split("_")
+      .map((word) => word.charAt(0).toUpperCase() + word.slice(1))
+      .join(" ");
+  };
+
   return (
-    <div className="flex gap-1 justify-end">
-      {documents.map((doc) => (
-        <TooltipProvider key={doc.id}>
-          <Tooltip>
-            <TooltipTrigger asChild>
-              <Button
-                variant="ghost"
-                size="icon"
-                className="h-8 w-8 text-zinc-400 hover:text-brand-primary"
-                onClick={() => window.open(doc.presigned_url, "_blank")}
+    <div className="flex justify-end">
+      <TooltipProvider>
+        <Tooltip>
+          <TooltipTrigger asChild>
+            <Button
+              variant="ghost"
+              size="icon"
+              className="h-8 w-8 text-zinc-400 hover:text-brand-primary"
+              onClick={() => setIsOpen(true)}
+            >
+              <Eye className="h-4 w-4" />
+            </Button>
+          </TooltipTrigger>
+          <TooltipContent>
+            <p>
+              View {documents.length} Document
+              {documents.length > 1 ? "s" : ""}
+            </p>
+          </TooltipContent>
+        </Tooltip>
+      </TooltipProvider>
+
+      <Dialog open={isOpen} onOpenChange={setIsOpen}>
+        <DialogContent className="sm:max-w-[450px]">
+          <DialogHeader>
+            <DialogTitle className="flex items-center gap-2">
+              <FileText className="h-5 w-5 text-zinc-500" />
+              Ship Item Documents
+            </DialogTitle>
+            <DialogDescription>
+              All documents associated with this assignment
+            </DialogDescription>
+          </DialogHeader>
+          <div className="mt-2 space-y-2">
+            {documents.map((doc) => (
+              <div
+                key={doc.id}
+                className="flex items-center justify-between p-3 rounded-lg border border-zinc-200 dark:border-zinc-800 bg-zinc-50/50 dark:bg-zinc-900/50 hover:bg-zinc-100 dark:hover:bg-zinc-800/80 transition-colors"
               >
-                <Eye className="h-4 w-4" />
-              </Button>
-            </TooltipTrigger>
-            <TooltipContent>
-              <p>View {doc.filename || "Document"}</p>
-            </TooltipContent>
-          </Tooltip>
-        </TooltipProvider>
-      ))}
+                <div className="flex flex-col gap-0.5">
+                  <span className="text-sm font-semibold text-zinc-900 dark:text-zinc-100">
+                    {formatDocType(doc.document_type)}
+                  </span>
+                  <div className="flex items-center gap-2">
+                    <Badge
+                      variant="outline"
+                      className={cn(
+                        "text-[10px] px-1.5 h-4 uppercase font-bold",
+                        doc.status === "approved"
+                          ? "bg-emerald-50 text-emerald-700 border-emerald-200"
+                          : "bg-zinc-100 text-zinc-700 border-zinc-200",
+                      )}
+                    >
+                      {doc.status}
+                    </Badge>
+                    <span className="text-[10px] text-zinc-500 font-medium uppercase">
+                      {doc.file_ext.replace(".", "")}
+                    </span>
+                  </div>
+                </div>
+                <Button
+                  variant="outline"
+                  size="sm"
+                  className="h-8 px-3 border-zinc-200 dark:border-zinc-800 hover:bg-brand-primary hover:text-white transition-all"
+                  onClick={() => window.open(doc.presigned_url, "_blank")}
+                >
+                  <Eye className="h-3.5 w-3.5 mr-1.5" /> View
+                </Button>
+              </div>
+            ))}
+          </div>
+        </DialogContent>
+      </Dialog>
     </div>
   );
 };
