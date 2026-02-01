@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useEffect } from "react";
+import { useState } from "react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -13,13 +13,8 @@ import {
   DialogTitle,
 } from "@/components/ui/dialog";
 import { ContainerSelector, Container } from "./container-selector";
-import {
-  TransporterSelector,
-  Transporter,
-} from "./transporter-selector";
+import { TransporterSelector, Transporter } from "./transporter-selector";
 import { CheckCircle2, AlertTriangle } from "lucide-react";
-import { Checkbox } from "@/components/ui/checkbox";
-import { cn } from "@/lib/utils";
 
 interface AssignmentBarProps {
   containers: Container[];
@@ -53,34 +48,38 @@ export function AssignmentBar({
   });
 
   // Check if any selected container is returning (either isReturning is true OR has returnLocationInfo)
-  const hasReturningContainer = selectedContainers.length > 0 && selectedContainers.some((containerId) => {
-    const container = containers.find((c) => c.id === containerId);
-    if (!container) return false;
+  const hasReturningContainer =
+    selectedContainers.length > 0 &&
+    selectedContainers.some((containerId) => {
+      const container = containers.find((c) => c.id === containerId);
+      if (!container) return false;
 
-    // Check if container is returning (isReturning is true)
-    const isReturning = container.isReturning === true;
+      // Check if container is returning (isReturning is true)
+      const isReturning = container.isReturning === true;
 
-    // Check if container has return location info (not null/undefined and is an object with data)
-    const hasReturnLocation = container.returnLocationInfo !== null &&
-      container.returnLocationInfo !== undefined &&
-      typeof container.returnLocationInfo === 'object' &&
-      Object.keys(container.returnLocationInfo).length > 0;
+      // Check if container has return location info (not null/undefined and is an object with data)
+      const hasReturnLocation =
+        container.returnLocationInfo !== null &&
+        container.returnLocationInfo !== undefined &&
+        typeof container.returnLocationInfo === "object" &&
+        Object.keys(container.returnLocationInfo).length > 0;
 
-    // Debug log (remove in production)
-    if (process.env.NODE_ENV === 'development' && selectedContainers.length > 0) {
-      console.log('Container check:', {
-        containerId,
-        isReturning,
-        hasReturnLocation,
-        returnLocationInfo: container.returnLocationInfo,
-        result: isReturning || hasReturnLocation
-      });
-    }
+      // Debug log (remove in production)
+      if (
+        process.env.NODE_ENV === "development" &&
+        selectedContainers.length > 0
+      ) {
+        console.log("Container check:", {
+          containerId,
+          isReturning,
+          hasReturnLocation,
+          returnLocationInfo: container.returnLocationInfo,
+          result: isReturning || hasReturnLocation,
+        });
+      }
 
-    return isReturning || hasReturnLocation;
-  });
-
-
+      return isReturning || hasReturnLocation;
+    });
 
   const showError = (title: string, message: string) => {
     setErrorDialog({
@@ -107,22 +106,25 @@ export function AssignmentBar({
     }
 
     const selectedContainersData = containers.filter((c) =>
-      selectedContainers.includes(c.id)
+      selectedContainers.includes(c.id),
     );
     const totalWeight = selectedContainersData.reduce(
       (sum, c) => sum + c.weight,
-      0
+      0,
     );
 
     // Only validate weight if transporter has limits defined
-    if (selectedTransporter.minWeight !== undefined && selectedTransporter.maxWeight !== undefined) {
+    if (
+      selectedTransporter.minWeight !== undefined &&
+      selectedTransporter.maxWeight !== undefined
+    ) {
       if (
         totalWeight < selectedTransporter.minWeight ||
         totalWeight > selectedTransporter.maxWeight
       ) {
         showError(
           "Weight Out of Range",
-          `Total weight (${totalWeight}) is outside transporter range (${selectedTransporter.minWeight}–${selectedTransporter.maxWeight}).`
+          `Total weight (${totalWeight}) is outside transporter range (${selectedTransporter.minWeight}–${selectedTransporter.maxWeight}).`,
         );
         return;
       }
@@ -153,9 +155,7 @@ export function AssignmentBar({
   return (
     <div className="bg-zinc-50 dark:bg-zinc-900 rounded-lg p-4 md:p-5 flex flex-col sm:flex-row flex-wrap gap-4 items-stretch sm:items-start border border-zinc-200 dark:border-zinc-800">
       <div className="flex-1 min-w-[180px]">
-        <Label className="text-sm font-semibold mb-1 block">
-          Containers
-        </Label>
+        <Label className="text-sm font-semibold mb-1 block">Containers</Label>
         <ContainerSelector
           containers={containers}
           selectedContainers={selectedContainers}
@@ -166,9 +166,7 @@ export function AssignmentBar({
       </div>
 
       <div className="flex-1 min-w-[180px]">
-        <Label className="text-sm font-semibold mb-1 block">
-          Transporter
-        </Label>
+        <Label className="text-sm font-semibold mb-1 block">Transporter</Label>
         <TransporterSelector
           transporters={transporters}
           selectedTransporter={selectedTransporter}
@@ -178,7 +176,10 @@ export function AssignmentBar({
       </div>
 
       <div className="w-full sm:w-[140px]">
-        <Label htmlFor="price-input" className="text-sm font-semibold mb-1 block">
+        <Label
+          htmlFor="price-input"
+          className="text-sm font-semibold mb-1 block"
+        >
           Price (ETB)
         </Label>
         <Input
@@ -204,7 +205,8 @@ export function AssignmentBar({
       </div>
 
       <div className="flex flex-col h-full justify-start items-stretch sm:items-start">
-        <div className="hidden sm:block h-[20px] mb-1"></div> {/* Spacer to align with labels */}
+        <div className="hidden sm:block h-[20px] mb-1"></div>{" "}
+        {/* Spacer to align with labels */}
         <Button
           onClick={handleConfirm}
           disabled={!canConfirm || disabled}
@@ -218,9 +220,7 @@ export function AssignmentBar({
       {/* Error Dialog */}
       <Dialog
         open={errorDialog.open}
-        onOpenChange={(open) =>
-          setErrorDialog({ ...errorDialog, open })
-        }
+        onOpenChange={(open) => setErrorDialog({ ...errorDialog, open })}
       >
         <DialogContent className="sm:max-w-[425px]">
           <DialogHeader className="space-y-3">
@@ -250,4 +250,3 @@ export function AssignmentBar({
     </div>
   );
 }
-

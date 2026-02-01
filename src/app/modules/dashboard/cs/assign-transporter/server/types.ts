@@ -4,13 +4,18 @@ export interface ShipItem {
   truck_id: number | null;
   driver_id: number | null;
   transporter_id: number | null;
+  transporter_name?: string | null;
   containers: unknown[];
-  computed_price: number;
+  computed_price: number | string;
   currency: string;
   deleted: boolean;
   created_at: string;
   updated_at: string;
-  status: "created" | "price_requested" | "priced" | "accepted_by_shipper" | "rejected_by_shipper" | "allocated" | "assigned" | "ready_for_pickup" | "in_transit" | "delivered" | "completed";
+  status?: string;
+  origin?: string | null;
+  destination?: string | null;
+  pickup_date?: string | null;
+  delivery_date?: string | null;
 }
 
 export interface ShipItemListResponse {
@@ -174,6 +179,20 @@ export interface AssignmentResponse {
   status: boolean;
   message: string;
   data: ShipItem;
+}
+
+/** Body for PATCH /ship-item/{ship_item_id} */
+export interface ShipItemUpdateRequest {
+  transporter_id: number;
+  container_ids: number[];
+  computed_price: number;
+}
+
+export interface ShipItemUpdateResponse {
+  status: boolean;
+  error_message?: string;
+  success_message?: string;
+  result?: string;
 }
 
 export interface TransporterOrganization {

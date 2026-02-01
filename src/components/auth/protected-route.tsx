@@ -28,16 +28,16 @@ export function ProtectedRoute({
       userRole: user?.role,
       userRoleType: typeof user?.role,
       allowedRoles,
-      match: allowedRoles?.includes(user?.role as string),
+      match: allowedRoles?.includes(user?.role),
     });
-    if (allowedRoles && !allowedRoles.includes(user.role as string)) {
+    if (allowedRoles && !allowedRoles.includes(user.role)) {
       router.replace("/unauthorized");
     }
   }, [isLoading, isAuthenticated, user, allowedRoles, router]);
 
   if (isLoading || !user) return null;
 
-  if (allowedRoles && !allowedRoles.includes(user.role as string)) {
+  if (allowedRoles && !allowedRoles.includes(user.role)) {
     return null;
   }
 

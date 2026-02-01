@@ -7,7 +7,7 @@ import { getMockShipData } from "./mock-data";
  */
 export function mapShipItemToShipment(shipItem: ShipItem) {
   const shipData = getMockShipData(shipItem.ship_id);
-  
+
   return {
     id: shipItem.id.toString(),
     shipId: shipItem.ship_id,
@@ -16,14 +16,22 @@ export function mapShipItemToShipment(shipItem: ShipItem) {
     destination: shipData.destination,
     departureDate: shipData.departureDate,
     arrivalDate: shipData.arrivalDate,
-    totalContainers: Array.isArray(shipItem.containers) ? shipItem.containers.length : 0,
-    assignedContainers: shipItem.transporter_id ? (Array.isArray(shipItem.containers) ? shipItem.containers.length : 0) : 0,
-    status: shipItem.status || (shipItem.transporter_id
-      ? "assigned"
-      : shipItem.computed_price > 0
-      ? "priced"
-      : "price_requested"),
-    totalPrice: shipItem.computed_price,
+    totalContainers: Array.isArray(shipItem.containers)
+      ? shipItem.containers.length
+      : 0,
+    assignedContainers: shipItem.transporter_id
+      ? Array.isArray(shipItem.containers)
+        ? shipItem.containers.length
+        : 0
+      : 0,
+    status:
+      shipItem.status ||
+      (shipItem.transporter_id
+        ? "assigned"
+        : Number(shipItem.computed_price) > 0
+          ? "priced"
+          : "price_requested"),
+    totalPrice: Number(shipItem.computed_price),
     transporterId: shipItem.transporter_id,
     truckId: shipItem.truck_id,
     driverId: shipItem.driver_id,
@@ -32,4 +40,3 @@ export function mapShipItemToShipment(shipItem: ShipItem) {
 }
 
 export type MappedShipment = ReturnType<typeof mapShipItemToShipment>;
-
