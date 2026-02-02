@@ -61,46 +61,7 @@ const createUserSchema = z.object({
 
 type CreateUserForm = z.infer<typeof createUserSchema>;
 
-// Mock data - replace with API call
-const mockUsers: User[] = [
-  {
-    id: "1",
-    name: "Abebe Bikila",
-    email: "abebe@example.com",
-    phone: "+251911234567",
-    role: "shipper",
-    createdAt: "2024-01-15T10:00:00Z",
-    updatedAt: "2024-01-15T10:00:00Z",
-  },
-  {
-    id: "2",
-    name: "Kebede Molla",
-    email: "kebede@example.com",
-    phone: "+251911234568",
-    role: "transporter",
-    createdAt: "2024-01-14T09:00:00Z",
-    updatedAt: "2024-01-14T09:00:00Z",
-  },
-  {
-    id: "3",
-    name: "Saba Tadesse",
-    email: "saba@example.com",
-    phone: "+251911234569",
-    role: "shipper",
-    createdAt: "2024-01-13T08:00:00Z",
-    updatedAt: "2024-01-13T08:00:00Z",
-  },
-  {
-    id: "4",
-    name: "Dani Belay",
-    email: "dani@wetruck.com",
-    phone: "+251911234570",
-    role: "cs",
-    employeeId: "EMP002",
-    createdAt: "2024-01-12T07:00:00Z",
-    updatedAt: "2024-01-12T07:00:00Z",
-  },
-];
+// Mock data removed - using API data instead
 
 const roleLabels: Record<UserRole, string> = {
   admin: "Admin",
@@ -117,7 +78,7 @@ const roleColors: Record<UserRole, string> = {
 };
 
 export const UserManagementView = () => {
-  const [users, setUsers] = useState<User[]>(mockUsers);
+  const [users, setUsers] = useState<User[]>([]);
   const [searchQuery, setSearchQuery] = useState("");
   const [roleFilter, setRoleFilter] = useState<UserRole | "all">("all");
   const [isCreateDialogOpen, setIsCreateDialogOpen] = useState(false);
@@ -166,15 +127,9 @@ export const UserManagementView = () => {
 
       setUsers([...users, newUser]);
 
-      // TODO: Send credentials via email/SMS
-      console.log("Sending credentials:", {
-        email: data.email,
-        password: tempPassword,
-      });
-
       // Show success message
       toast.success(
-        "User created successfully! Credentials sent to " + data.email,
+        "User created successfully!",
       );
 
       form.reset();
@@ -187,10 +142,7 @@ export const UserManagementView = () => {
     }
   };
 
-  const handleSendCredentials = async (user: User) => {
-    // TODO: Implement send credentials API call
-    toast.info(`Credentials will be sent to ${user.email}`);
-  };
+  // Send credentials functionality removed per requirements
 
   const handleSuspendUser = async (userId: string) => {
     // TODO: Implement suspend user API call
@@ -227,7 +179,7 @@ export const UserManagementView = () => {
   };
 
   return (
-    <ProtectedRoute allowedRoles={["admin"]}>
+    <ProtectedRoute allowedRoles={["admin", "cs"]}>
       <div className="flex flex-1 flex-col gap-4 p-4 md:p-6">
         <div className="flex flex-col gap-4 md:flex-row md:items-center md:justify-between">
           <div className="flex items-center gap-3">
@@ -522,14 +474,6 @@ export const UserManagementView = () => {
                         {roleLabels[user.role]}
                       </Badge>
                       <div className="flex items-center gap-1">
-                        <Button
-                          variant="ghost"
-                          size="sm"
-                          onClick={() => handleSendCredentials(user)}
-                          className="h-8 w-8 p-0"
-                        >
-                          <Send className="h-4 w-4" />
-                        </Button>
                         {user.status === "active" || !user.status ? (
                           <Button
                             variant="ghost"
@@ -677,15 +621,6 @@ export const UserManagementView = () => {
                         </td>
                         <td className="py-3">
                           <div className="flex items-center justify-end gap-2">
-                            <Button
-                              variant="ghost"
-                              size="sm"
-                              onClick={() => handleSendCredentials(user)}
-                              className="h-8 w-8 p-0"
-                              title="Send Credentials"
-                            >
-                              <Send className="h-4 w-4" />
-                            </Button>
                             {user.status === "active" || !user.status ? (
                               <Button
                                 variant="ghost"
@@ -718,6 +653,6 @@ export const UserManagementView = () => {
           </CardContent>
         </Card>
       </div>
-    </ProtectedRoute>
+    </ProtectedRoute >
   );
 };

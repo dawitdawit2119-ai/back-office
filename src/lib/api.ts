@@ -1,47 +1,41 @@
-// Get API base URL from environment variable, with fallback for development
-const API_BASE_URL =
-  process.env.NEXT_PUBLIC_API_BASE_URL ||
-  (process.env.NODE_ENV === "development"
-    ? (() => {
-        console.warn(
-          "⚠️ NEXT_PUBLIC_API_BASE_URL is not defined. Using default: http://localhost:8000\n" +
-            "Please create a .env.local file with:\n" +
-            "NEXT_PUBLIC_API_BASE_URL=http://localhost:8000",
-        );
-        return "http://localhost:8000";
-      })()
-    : (() => {
-        throw new Error(
-          "NEXT_PUBLIC_API_BASE_URL is not defined. Please set this environment variable.",
-        );
-      })());
 
-/* -------------------------------- Types -------------------------------- */
+const API_BASE_URL = process.env.NEXT_PUBLIC_API_BASE_URL;
+
+if (!API_BASE_URL) {
+  throw new Error(
+    "NEXT_PUBLIC_API_BASE_URL is not defined. Please set it in .env.local",
+  );
+}
 
 export class ApiError extends Error {
   constructor(
     public status: number,
     message: string,
     public data?: unknown,
+    public fields?: Record<string, string>,
   ) {
     super(message);
     this.name = "ApiError";
   }
 }
 
+
+
 interface RequestOptions extends RequestInit {
-  /**
-   * Whether this endpoint requires authentication.
-   * Forgot/reset password, login, refresh = false
-   */
+ 
   requireAuth?: boolean;
 }
 
-/* ----------------------------- Auth helpers ----------------------------- */
+function getAccessToken(): string | null {
+  if (typeof window === "undefined") return null;
+  return sessionStorage.getItem("access_token");
+}
 
 async function logout() {
   if (typeof window !== "undefined") {
     localStorage.removeItem("wetruck_user");
+    sessionStorage.removeItem("access_token");
+    localStorage.removeItem("refresh_token");
 
     if (!window.location.pathname.includes("/sign-in")) {
       window.location.href = "/sign-in";
@@ -60,39 +54,28 @@ async function tryRefreshToken(): Promise<boolean> {
       "Content-Type": "application/json",
     };
 
-    // Include refresh token in header if available
     if (refreshToken) {
       headers["Authorization"] = `Bearer ${refreshToken}`;
     }
 
     const res = await fetch(`${API_BASE_URL}/auth/refresh`, {
       method: "POST",
-      credentials: "include",
       headers,
+      credentials: "include",
     });
 
-    if (res.ok) {
-      // If the response includes a new access token, store it
-      const data = await res.json();
-      if (data.access_token && typeof window !== "undefined") {
-        sessionStorage.setItem("access_token", data.access_token);
-      }
-      return true;
+    if (!res.ok) return false;
+
+    const data = await res.json();
+    if (data?.access_token && typeof window !== "undefined") {
+      sessionStorage.setItem("access_token", data.access_token);
     }
-    return false;
+
+    return true;
   } catch {
     return false;
   }
 }
-
-/* ----------------------------- Token helpers ----------------------------- */
-
-function getAccessToken(): string | null {
-  if (typeof window === "undefined") return null;
-  return sessionStorage.getItem("access_token");
-}
-
-/* ------------------------------ Core request ----------------------------- */
 
 export async function apiRequest<T>(
   endpoint: string,
@@ -102,11 +85,14 @@ export async function apiRequest<T>(
   const { requireAuth = true, ...fetchOptions } = options;
 
   const headers: Record<string, string> = {
-    "Content-Type": "application/json",
     ...(fetchOptions.headers as Record<string, string>),
   };
 
-  // Add Authorization header if we have a token and auth is required
+  // IMPORTANT: do NOT set JSON header for FormData
+  if (!(fetchOptions.body instanceof FormData)) {
+    headers["Content-Type"] = "application/json";
+  }
+
   if (requireAuth) {
     const token = getAccessToken();
     if (token) {
@@ -114,38 +100,28 @@ export async function apiRequest<T>(
     }
   }
 
-  // Logging in development
   if (process.env.NODE_ENV === "development") {
     console.log(
-      `🚀 [API Request] ${fetchOptions.method || "GET"} ${endpoint}`,
-      {
-        headers,
-        body: fetchOptions.body
-          ? JSON.parse(fetchOptions.body as string)
-          : null,
-      },
+      `🚀 [API] ${fetchOptions.method || "GET"} ${endpoint}`,
     );
   }
 
   const response = await fetch(`${API_BASE_URL}${endpoint}`, {
     ...fetchOptions,
     headers,
-    credentials: "include", // Also include cookies as fallback
+    credentials: "include",
   });
 
   // Handle expired session
   if (response.status === 401 && requireAuth && !isRetry) {
     const refreshed = await tryRefreshToken();
-
     if (refreshed) {
       return apiRequest<T>(endpoint, options, true);
     }
-
     await logout();
     throw new ApiError(401, "Session expired");
   }
 
-  // 204 No Content has no body
   if (response.status === 204) {
     return null as T;
   }
@@ -155,49 +131,49 @@ export async function apiRequest<T>(
   const body = isJson ? await response.json() : null;
 
   if (!response.ok) {
-    let errorMessage: string = "Request failed";
+    let message = body?.detail || body?.message || "Request failed";
 
-    // If detail is an array (FastAPI validation error), format it into a readable string
     if (Array.isArray(body?.detail)) {
-      errorMessage = body.detail
-        .map((err: { loc?: unknown[]; msg?: string }) => {
-          const field = Array.isArray(err.loc)
-            ? err.loc[err.loc.length - 1]
-            : "field";
-          return `${field}: ${err.msg || "invalid value"}`;
-        })
+      message = body.detail
+        .map((e: { loc?: string[]; msg?: string }) =>
+          `${e.loc?.[e.loc.length - 1]}: ${e.msg}`,
+        )
         .join(", ");
-    } else if (typeof body?.detail === "string") {
-      errorMessage = body.detail;
-    } else if (
-      body?.detail &&
-      typeof body.detail === "object" &&
-      "message" in body.detail
-    ) {
-      errorMessage =
-        (body.detail as { message?: string }).message || "Request failed";
-    } else if (body?.message && typeof body.message === "string") {
-      errorMessage = body.message;
-    } else if (body?.detail || body?.message) {
-      const d = body?.detail ?? body?.message;
-      errorMessage = typeof d === "string" ? d : "Request failed";
     }
 
-    throw new ApiError(response.status, errorMessage, body);
-  }
-
-  // Logging in development
-  if (process.env.NODE_ENV === "development") {
-    console.log(`✅ [API Response] ${response.status} ${endpoint}`, body);
+    throw new ApiError(response.status, message, body);
   }
 
   return body as T;
 }
 
-/* -------------------------------- API -------------------------------- */
+export type OrganizationType =
+  | "shipper"
+  | "transporter"
+  | "backoffice";
+
+export type Organization = {
+  id: number;
+  name: string | null;
+  type: OrganizationType;
+  email: string | null;
+  phone: string | null;
+  created_at: string;
+  updated_at: string;
+  deleted: boolean;
+};
+
+export type OrganizationListResponse = {
+  status: boolean;
+  message: string;
+  total: number;
+  page: number;
+  per_page: number;
+  pages: number;
+  items: Organization[];
+};
 
 export const api = {
-  /* ------------------------------ Auth ------------------------------ */
 
   login: (
     email: string,
@@ -206,11 +182,9 @@ export const api = {
     captchaId?: string,
     captchaSolution?: string,
   ) =>
-    apiRequest<{
-      expires_in: number;
-      role: string;
-    }>("/auth/login", {
+    apiRequest("/auth/login", {
       method: "POST",
+      requireAuth: false,
       body: JSON.stringify({
         email,
         password,
@@ -218,44 +192,20 @@ export const api = {
         captcha_id: captchaId,
         captcha_solution: captchaSolution,
       }),
-      requireAuth: false,
     }),
 
   logout: () =>
-    apiRequest("/auth/logout", {
-      method: "POST",
-    }),
+    apiRequest("/auth/logout", { method: "POST" }),
 
   me: () =>
-    apiRequest<{
-      user_id: string;
-      role: string;
-    }>("/auth/me"),
+    apiRequest<{ user_id: string; role: string }>("/auth/me"),
 
-  /* ------------------------- Forgot / Reset Password ------------------------- */
 
-  requestPasswordReset: (email: string) =>
-    apiRequest<{ message: string }>("/auth/password-reset/request", {
-      method: "POST",
-      body: JSON.stringify({ email }),
-      requireAuth: false,
-    }),
+  getUsers: (role?: string) =>
+    apiRequest(`/user${role ? `?role=${role}` : ""}`),
 
-  confirmPasswordReset: (code: string, new_password: string) =>
-    apiRequest<{ message: string }>("/auth/password-reset/confirm", {
-      method: "POST",
-      body: JSON.stringify({ code, new_password }),
-      requireAuth: false,
-    }),
-
-  /* ------------------------------ Users ------------------------------ */
-
-  getUsers: (role?: string) => {
-    const qs = role ? `?role=${role}` : "";
-    return apiRequest(`/user${qs}`);
-  },
-
-  getUserById: (id: string) => apiRequest(`/user/${id}`),
+  getUserById: (id: string) =>
+    apiRequest(`/user/${id}`),
 
   createUser: (data: Record<string, unknown>) =>
     apiRequest("/user", {
@@ -269,11 +219,65 @@ export const api = {
       body: JSON.stringify(data),
     }),
 
-  /* ------------------------------ Other ------------------------------ */
 
-  getOrganizations: () => apiRequest("/organization"),
+  getOrganizations: (params?: { page?: number; per_page?: number }) => {
+    const qs = new URLSearchParams();
+    if (params?.page) qs.append("page", String(params.page));
+    if (params?.per_page) qs.append("per_page", String(params.per_page));
 
-  getTrucks: () => apiRequest("/truck"),
+    return apiRequest<OrganizationListResponse>(
+      `/organization/${qs.toString() ? `?${qs}` : ""}`,
+    );
+  },
+
+  getOrganizationById: (id: number) =>
+    apiRequest<Organization>(`/organization/${id}`),
+
+  createOrganization: (data: {
+    type: OrganizationType;
+    name: string;
+    email?: string;
+    phone?: string;
+  }) =>
+    apiRequest("/organization/", {
+      method: "POST",
+      body: JSON.stringify(data),
+    }),
+
+  updateOrganization: (
+    id: number,
+    data: Partial<{
+      type: OrganizationType;
+      name: string;
+      email: string;
+      phone: string;
+    }>,
+  ) =>
+    apiRequest(`/organization/${id}`, {
+      method: "PATCH",
+      body: JSON.stringify(data),
+    }),
+
+  deleteOrganization: (id: number) =>
+    apiRequest(`/organization/${id}`, {
+      method: "DELETE",
+    }),
+
+
+
+  uploadOrganizationDocument: (formData: FormData) =>
+    apiRequest("/organization/documents", {
+      method: "POST",
+      body: formData,
+    }),
+
+  listOrganizationDocuments: () =>
+    apiRequest<any[]>("/organization/documents/list"),
+
+  deleteOrganizationDocument: (documentId: number) =>
+    apiRequest(`/organization/documents/${documentId}/delete`, {
+      method: "DELETE",
+    }),
 };
 
 export default api;

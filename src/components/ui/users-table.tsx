@@ -2,18 +2,18 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 
-const users = [
-  { id: 1, name: 'Abebe Bikila', role: 'Admin', status: 'active', lastActive: '2 mins ago' },
-  { id: 2, name: 'Kebede Molla', role: 'Transporter', status: 'active', lastActive: '10 mins ago' },
-  { id: 3, name: 'Saba Tadesse', role: 'Shipper', status: 'inactive', lastActive: '1 day ago' },
-  { id: 4, name: 'Dani Belay', role: 'CS Team', status: 'active', lastActive: '5 mins ago' },
-];
-
 interface UsersTableProps {
   onAddUser: () => void;
+  users?: Array<{
+    id: number;
+    name: string;
+    role: string;
+    status: string;
+    lastActive: string;
+  }>;
 }
 
-export function UsersTable({ onAddUser }: UsersTableProps) {
+export function UsersTable({ onAddUser, users = [] }: UsersTableProps) {
   return (
     <Card className="border-zinc-200 dark:border-zinc-800 bg-card shadow-sm">
       <CardHeader className="flex flex-row items-center justify-between">

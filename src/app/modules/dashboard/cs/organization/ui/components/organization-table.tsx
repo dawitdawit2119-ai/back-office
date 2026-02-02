@@ -1,0 +1,76 @@
+"use client";
+
+import { Eye, Trash2 } from "lucide-react";
+import { Button } from "@/components/ui/button";
+import {
+  Table,
+  TableBody,
+  TableCell,
+  TableHead,
+  TableHeader,
+  TableRow,
+} from "@/components/ui/table";
+
+export function OrganizationTable({
+  data,
+  loading,
+  onView,
+  onDelete,
+}: {
+  data: any[];
+  loading: boolean;
+  onView: (id: number) => void;
+  onDelete: (org: any) => void;
+}) {
+  if (loading) {
+    return <div className="text-sm text-muted-foreground">Loading…</div>;
+  }
+
+  return (
+    <Table>
+      <TableHeader>
+        <TableRow>
+          <TableHead>Name</TableHead>
+          <TableHead>Type</TableHead>
+          <TableHead>Email</TableHead>
+          <TableHead>Phone</TableHead>
+          <TableHead className="text-right">Actions</TableHead>
+        </TableRow>
+      </TableHeader>
+
+      <TableBody>
+        {data.map((org) => (
+          <TableRow key={org.id}>
+            <TableCell className="font-medium">{org.name || "—"}</TableCell>
+            <TableCell>
+              <span className="rounded-full bg-green-100 px-2 py-1 text-xs capitalize">
+                {org.type}
+              </span>
+            </TableCell>
+            <TableCell>{org.email || "—"}</TableCell>
+            <TableCell>{org.phone || "—"}</TableCell>
+
+            <TableCell className="flex justify-end gap-2">
+              <Button
+                size="icon"
+                variant="ghost"
+                onClick={() => onView(org.id)}
+              >
+                <Eye className="h-4 w-4" />
+              </Button>
+
+              <Button
+                size="icon"
+                variant="ghost"
+                className="text-red-600"
+                onClick={() => onDelete(org)}
+              >
+                <Trash2 className="h-4 w-4" />
+              </Button>
+            </TableCell>
+          </TableRow>
+        ))}
+      </TableBody>
+    </Table>
+  );
+}

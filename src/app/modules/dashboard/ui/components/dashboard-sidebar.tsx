@@ -21,6 +21,7 @@ import {
   Lock,
   ChevronDown,
   ChevronUp,
+  Building2,
 } from "lucide-react";
 import { useAuth } from "@/contexts/auth-context";
 import {
@@ -102,6 +103,16 @@ const csMenuItems = [
     title: "Dashboard",
     url: "/dashboard/cs",
     icon: LayoutDashboard,
+  },
+  {
+    title: "User Management",
+    url: "/dashboard/cs/users",
+    icon: Users,
+  },
+  {
+    title: "Organization Management",
+    url: "/dashboard/cs/organizations",
+    icon: Building2,
   },
   {
     title: "Pending Orders",
