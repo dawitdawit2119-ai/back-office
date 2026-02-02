@@ -7,6 +7,7 @@ import type {
   SuggestedTransporter,
   SuggestedTransportersResponse,
   ShipmentDetail,
+  ShipDocumentsResponse,
   ContainerResponse,
   ApiContainer,
   AssignmentRequest,
@@ -14,6 +15,8 @@ import type {
   ShipItemUpdateRequest,
   ShipItemUpdateResponse,
   TransporterQuoteResponse,
+  ShipItemDocument,
+  ShipItemDocumentsResponse,
 } from "./types";
 import { getMockShipItems } from "./mock-data";
 
@@ -65,9 +68,8 @@ export async function getShipItems(
     // Log the full error for debugging
     console.error("Error fetching ship items:", {
       endpoint,
-      fullUrl: `${
-        process.env.NEXT_PUBLIC_API_BASE_URL || "http://localhost:8000"
-      }${endpoint}`,
+      fullUrl: `${process.env.NEXT_PUBLIC_API_BASE_URL || "http://localhost:8000"
+        }${endpoint}`,
       error,
       params,
     });
@@ -124,9 +126,8 @@ export async function getShips(
   } catch (error) {
     console.error("Error fetching ships:", {
       endpoint,
-      fullUrl: `${
-        process.env.NEXT_PUBLIC_API_BASE_URL || "http://localhost:8000"
-      }${endpoint}`,
+      fullUrl: `${process.env.NEXT_PUBLIC_API_BASE_URL || "http://localhost:8000"
+        }${endpoint}`,
       error,
       params,
     });
@@ -154,11 +155,34 @@ export async function getShipById(
   } catch (error) {
     console.error("Error fetching ship details:", {
       endpoint,
+      fullUrl: `${process.env.NEXT_PUBLIC_API_BASE_URL || "http://localhost:8000"
+        }${endpoint}`,
+      error,
+      id,
+    });
+    throw error;
+  }
+}
+
+/**
+ * Get all documents for a ship (CS read-only)
+ * GET /cs/{ship_id}/documents
+ */
+export async function getShipDocuments(
+  shipId: string | number,
+): Promise<ShipDocumentsResponse> {
+  const endpoint = `/cs/${shipId}/documents`;
+
+  try {
+    return await apiRequest<ShipDocumentsResponse>(endpoint);
+  } catch (error) {
+    console.error("Error fetching ship documents:", {
+      endpoint,
       fullUrl: `${
         process.env.NEXT_PUBLIC_API_BASE_URL || "http://localhost:8000"
       }${endpoint}`,
       error,
-      id,
+      shipId,
     });
     throw error;
   }
@@ -175,9 +199,8 @@ export async function getSuggestedTransporters(
   } catch (error) {
     console.error("Error fetching suggested transporters:", {
       endpoint,
-      fullUrl: `${
-        process.env.NEXT_PUBLIC_API_BASE_URL || "http://localhost:8000"
-      }${endpoint}`,
+      fullUrl: `${process.env.NEXT_PUBLIC_API_BASE_URL || "http://localhost:8000"
+        }${endpoint}`,
       error,
       shipId,
     });
@@ -254,9 +277,8 @@ export async function assignTransporter(
   } catch (error) {
     console.error("Error assigning transporter:", {
       endpoint,
-      fullUrl: `${
-        process.env.NEXT_PUBLIC_API_BASE_URL || "http://localhost:8000"
-      }${endpoint}`,
+      fullUrl: `${process.env.NEXT_PUBLIC_API_BASE_URL || "http://localhost:8000"
+        }${endpoint}`,
       error,
       data,
     });
@@ -345,6 +367,39 @@ export async function confirmShipPrice(
       fullUrl: `${process.env.NEXT_PUBLIC_API_BASE_URL || "http://localhost:8000"}${endpoint}`,
       error,
       shipId,
+    });
+    throw error;
+  }
+}
+
+/**
+ * Get documents for a ship item
+ * GET /ship-item/{ship_item_id}/documents/cs
+ */
+export async function getShipItemDocuments(
+  shipItemId: number,
+): Promise<ShipItemDocument[]> {
+  const endpoint = `/ship-item/${shipItemId}/documents/cs`;
+
+  try {
+    const response = await apiRequest<ShipItemDocument[] | ShipItemDocumentsResponse>(endpoint);
+
+    // Log for debugging as requested
+    if (process.env.NODE_ENV === "development") {
+      console.log(`[DEBUG] Documents for Ship Item ${shipItemId}:`, response);
+    }
+
+    // Handle both direct array response and object-with-items response
+    if (Array.isArray(response)) {
+      return response;
+    }
+    return response?.items || [];
+  } catch (error) {
+    console.error("Error fetching ship item documents:", {
+      endpoint,
+      fullUrl: `${process.env.NEXT_PUBLIC_API_BASE_URL || "http://localhost:8000"}${endpoint}`,
+      error,
+      shipItemId,
     });
     throw error;
   }
