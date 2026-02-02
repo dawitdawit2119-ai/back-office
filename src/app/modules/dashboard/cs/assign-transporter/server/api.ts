@@ -7,6 +7,7 @@ import type {
   SuggestedTransporter,
   SuggestedTransportersResponse,
   ShipmentDetail,
+  ShipDocumentsResponse,
   ContainerResponse,
   ApiContainer,
   AssignmentRequest,
@@ -169,6 +170,30 @@ export async function getShipById(
         }${endpoint}`,
       error,
       id,
+    });
+    throw error;
+  }
+}
+
+/**
+ * Get all documents for a ship (CS read-only)
+ * GET /cs/{ship_id}/documents
+ */
+export async function getShipDocuments(
+  shipId: string | number,
+): Promise<ShipDocumentsResponse> {
+  const endpoint = `/cs/${shipId}/documents`;
+
+  try {
+    return await apiRequest<ShipDocumentsResponse>(endpoint);
+  } catch (error) {
+    console.error("Error fetching ship documents:", {
+      endpoint,
+      fullUrl: `${
+        process.env.NEXT_PUBLIC_API_BASE_URL || "http://localhost:8000"
+      }${endpoint}`,
+      error,
+      shipId,
     });
     throw error;
   }
