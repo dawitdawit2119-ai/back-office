@@ -75,6 +75,7 @@ import {
 } from "@/components/ui/tooltip";
 import { cn } from "@/lib/utils";
 import { handleApiError } from "@/lib/error-handler";
+import { useShipItemDocuments } from "../../server/hooks/use-ship-item-documents";
 
 interface Assignment {
   /** From API (ship-item id); required for PATCH */
@@ -88,6 +89,112 @@ interface Assignment {
 interface ShipmentDetailViewProps {
   shipmentId: string;
 }
+
+const ShipItemDocumentsCell = ({ shipItemId }: { shipItemId: number }) => {
+  const { data: documents, isLoading } = useShipItemDocuments(shipItemId);
+  const [isOpen, setIsOpen] = useState(false);
+
+  if (isLoading)
+    return (
+      <div className="flex justify-end">
+        <Loader2 className="h-3.5 w-3.5 animate-spin text-zinc-400" />
+      </div>
+    );
+  if (!documents || documents.length === 0)
+    return <span className="text-xs text-zinc-400">—</span>;
+
+  const formatDocType = (type: string) => {
+    return type
+      .split("_")
+      .map((word) => word.charAt(0).toUpperCase() + word.slice(1))
+      .join(" ");
+  };
+
+  return (
+    <div className="flex justify-end">
+      <TooltipProvider>
+        <Tooltip>
+          <TooltipTrigger asChild>
+            <Button
+              variant="ghost"
+              size="icon"
+              className="h-8 w-8 text-zinc-400 hover:text-brand-primary"
+              onClick={() => setIsOpen(true)}
+            >
+              <Eye className="h-4 w-4" />
+            </Button>
+          </TooltipTrigger>
+          <TooltipContent>
+            <p>
+              View {documents.length} Document
+              {documents.length > 1 ? "s" : ""}
+            </p>
+          </TooltipContent>
+        </Tooltip>
+      </TooltipProvider>
+
+      <Dialog open={isOpen} onOpenChange={setIsOpen}>
+        <DialogContent className="sm:max-w-[450px]">
+          <DialogHeader>
+            <DialogTitle className="flex items-center gap-2">
+              <FileText className="h-5 w-5 text-zinc-500" />
+              Ship Item Documents
+            </DialogTitle>
+            <DialogDescription>
+              All documents associated with this assignment
+            </DialogDescription>
+          </DialogHeader>
+          <div className="mt-2 space-y-2">
+            {documents.map((doc) => (
+              <div
+                key={doc.id}
+                className="flex items-center justify-between p-3 rounded-lg border border-zinc-200 dark:border-zinc-800 bg-zinc-50/50 dark:bg-zinc-900/50 hover:bg-zinc-100 dark:hover:bg-zinc-800/80 transition-colors"
+              >
+                <div className="flex flex-col gap-0.5">
+                  <span className="text-sm font-semibold text-zinc-900 dark:text-zinc-100">
+                    {formatDocType(doc.document_type)}
+                  </span>
+                  <div className="flex items-center gap-2">
+                    <Badge
+                      variant="outline"
+                      className={cn(
+                        "text-[10px] px-1.5 h-4 uppercase font-bold",
+                        doc.status === "approved"
+                          ? "bg-emerald-50 text-emerald-700 border-emerald-200"
+                          : "bg-zinc-100 text-zinc-700 border-zinc-200",
+                      )}
+                    >
+                      {doc.status}
+                    </Badge>
+                    <span className="text-[10px] text-zinc-500 font-medium uppercase">
+                      {doc.file_ext.replace(".", "")}
+                    </span>
+                    {doc.container_id && (
+                      <Badge
+                        variant="outline"
+                        className="text-[10px] px-1.5 h-4 bg-zinc-100 text-zinc-700 border-zinc-200 font-mono"
+                      >
+                        ID: {doc.container_id}
+                      </Badge>
+                    )}
+                  </div>
+                </div>
+                <Button
+                  variant="outline"
+                  size="sm"
+                  className="h-8 px-3 border-zinc-200 dark:border-zinc-800 hover:bg-brand-primary hover:text-white transition-all"
+                  onClick={() => window.open(doc.presigned_url, "_blank")}
+                >
+                  <Eye className="h-3.5 w-3.5 mr-1.5" /> View
+                </Button>
+              </div>
+            ))}
+          </div>
+        </DialogContent>
+      </Dialog>
+    </div>
+  );
+};
 
 export const ShipmentDetailView = ({ shipmentId }: ShipmentDetailViewProps) => {
   // Fetch suggested transporters from API
@@ -359,7 +466,7 @@ export const ShipmentDetailView = ({ shipmentId }: ShipmentDetailViewProps) => {
         item.transporter_name ??
         (item.transporter_id != null
           ? availableTransporters.find((t) => t.id === item.transporter_id)
-              ?.name
+            ?.name
           : null) ??
         "—";
       return {
@@ -673,25 +780,25 @@ export const ShipmentDetailView = ({ shipmentId }: ShipmentDetailViewProps) => {
                               className={cn(
                                 "capitalize text-[10px] px-2.5 py-0.5 h-6 font-bold",
                                 ship.status === "created" &&
-                                  "bg-zinc-50 text-zinc-700 border-zinc-200",
+                                "bg-zinc-50 text-zinc-700 border-zinc-200",
                                 ship.status === "price_requested" &&
-                                  "bg-amber-50 text-amber-700 border-amber-200",
+                                "bg-amber-50 text-amber-700 border-amber-200",
                                 ship.status === "priced" &&
-                                  "bg-blue-50 text-blue-700 border-blue-200",
+                                "bg-blue-50 text-blue-700 border-blue-200",
                                 ship.status === "accepted_by_shipper" &&
-                                  "bg-green-50 text-green-700 border-green-200",
+                                "bg-green-50 text-green-700 border-green-200",
                                 ship.status === "rejected_by_shipper" &&
-                                  "bg-red-50 text-red-700 border-red-200",
+                                "bg-red-50 text-red-700 border-red-200",
                                 ship.status === "allocated" &&
-                                  "bg-indigo-50 text-indigo-700 border-indigo-200",
+                                "bg-indigo-50 text-indigo-700 border-indigo-200",
                                 ship.status === "ready_for_pickup" &&
-                                  "bg-violet-50 text-violet-700 border-violet-200",
+                                "bg-violet-50 text-violet-700 border-violet-200",
                                 ship.status === "in_transit" &&
-                                  "bg-emerald-50 text-emerald-700 border-emerald-200",
+                                "bg-emerald-50 text-emerald-700 border-emerald-200",
                                 ship.status === "delivered" &&
-                                  "bg-brand-primary/10 text-brand-primary border-brand-primary/20",
+                                "bg-brand-primary/10 text-brand-primary border-brand-primary/20",
                                 ship.status === "completed" &&
-                                  "bg-zinc-900 text-white border-zinc-900",
+                                "bg-zinc-900 text-white border-zinc-900",
                               )}
                             >
                               {ship.status.replace(/_/g, " ")}
@@ -1078,8 +1185,11 @@ export const ShipmentDetailView = ({ shipmentId }: ShipmentDetailViewProps) => {
                               <TableHead className="font-bold text-zinc-800 dark:text-zinc-300 uppercase text-xs tracking-widest">
                                 Transporter
                               </TableHead>
-                              <TableHead className="font-bold text-zinc-800 dark:text-zinc-300 uppercase text-xs tracking-widest">
+                              <TableHead className="font-bold text-zinc-800 dark:text-zinc-300 uppercase text-xs tracking-widest text-right">
                                 Price
+                              </TableHead>
+                              <TableHead className="font-bold text-zinc-800 dark:text-zinc-300 uppercase text-xs tracking-widest text-right">
+                                Documents
                               </TableHead>
                               <TableHead className="font-bold text-zinc-800 dark:text-zinc-300 uppercase text-xs tracking-widest text-right">
                                 Actions
@@ -1099,7 +1209,10 @@ export const ShipmentDetailView = ({ shipmentId }: ShipmentDetailViewProps) => {
                                   <Skeleton className="h-4 w-32" />
                                 </TableCell>
                                 <TableCell>
-                                  <Skeleton className="h-4 w-16" />
+                                  <Skeleton className="h-4 w-16 ml-auto" />
+                                </TableCell>
+                                <TableCell>
+                                  <Skeleton className="h-4 w-8 ml-auto" />
                                 </TableCell>
                                 <TableCell>
                                   <Skeleton className="h-8 w-16 ml-auto" />
@@ -1157,6 +1270,24 @@ export const ShipmentDetailView = ({ shipmentId }: ShipmentDetailViewProps) => {
                                 ))}
                               </div>
                             </div>
+                            <div className="mb-4">
+                              <div className="bg-zinc-100/50 dark:bg-zinc-800/50 px-2 py-1 rounded mb-1">
+                                <p className="text-[10px] uppercase text-zinc-800 dark:text-zinc-300 font-bold">
+                                  Documents
+                                </p>
+                              </div>
+                              <div className="px-2">
+                                {assignment.shipItemId ? (
+                                  <div className="flex justify-start">
+                                    <ShipItemDocumentsCell
+                                      shipItemId={assignment.shipItemId}
+                                    />
+                                  </div>
+                                ) : (
+                                  <span className="text-xs text-zinc-400">—</span>
+                                )}
+                              </div>
+                            </div>
                             {assignment.shipItemId != null && (
                               <div className="flex gap-2 pt-2 border-t">
                                 <Button
@@ -1175,8 +1306,7 @@ export const ShipmentDetailView = ({ shipmentId }: ShipmentDetailViewProps) => {
                                   disabled={isUpdating || isDeleting}
                                   className="flex-1 h-8 text-red-600"
                                 >
-                                  <Trash2 className="h-3.5 w-3.5 mr-1.5" />{" "}
-                                  Remove
+                                  <Trash2 className="h-3.5 w-3.5 mr-1.5" /> Remove
                                 </Button>
                               </div>
                             )}
@@ -1198,6 +1328,9 @@ export const ShipmentDetailView = ({ shipmentId }: ShipmentDetailViewProps) => {
                               </TableHead>
                               <TableHead className="font-bold text-zinc-800 dark:text-zinc-300 uppercase text-xs tracking-widest text-right">
                                 Price (ETB)
+                              </TableHead>
+                              <TableHead className="font-bold text-zinc-800 dark:text-zinc-300 uppercase text-xs tracking-widest text-right">
+                                Documents
                               </TableHead>
                               <TableHead className="font-bold text-zinc-800 dark:text-zinc-300 uppercase text-xs tracking-widest text-right">
                                 Actions
@@ -1240,6 +1373,17 @@ export const ShipmentDetailView = ({ shipmentId }: ShipmentDetailViewProps) => {
                                   </div>
                                 </TableCell>
                                 <TableCell className="text-right">
+                                  {assignment.shipItemId ? (
+                                    <ShipItemDocumentsCell
+                                      shipItemId={assignment.shipItemId}
+                                    />
+                                  ) : (
+                                    <span className="text-xs text-zinc-400">
+                                      —
+                                    </span>
+                                  )}
+                                </TableCell>
+                                <TableCell className="text-right">
                                   {assignment.shipItemId != null ? (
                                     <div className="flex gap-2 justify-end">
                                       <Button
@@ -1249,8 +1393,7 @@ export const ShipmentDetailView = ({ shipmentId }: ShipmentDetailViewProps) => {
                                         disabled={isUpdating || isDeleting}
                                         className="h-8"
                                       >
-                                        <Edit className="h-3.5 w-3.5 mr-1.5" />{" "}
-                                        Edit
+                                        <Edit className="h-3.5 w-3.5 mr-1.5" /> Edit
                                       </Button>
                                       <Button
                                         variant="outline"
@@ -1259,14 +1402,11 @@ export const ShipmentDetailView = ({ shipmentId }: ShipmentDetailViewProps) => {
                                         disabled={isUpdating || isDeleting}
                                         className="h-8 text-red-600"
                                       >
-                                        <Trash2 className="h-3.5 w-3.5 mr-1.5" />{" "}
-                                        Remove
+                                        <Trash2 className="h-3.5 w-3.5 mr-1.5" /> Remove
                                       </Button>
                                     </div>
                                   ) : (
-                                    <span className="text-xs text-zinc-400">
-                                      —
-                                    </span>
+                                    <span className="text-xs text-zinc-400">—</span>
                                   )}
                                 </TableCell>
                               </TableRow>

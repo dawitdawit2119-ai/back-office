@@ -173,11 +173,7 @@ export function AssignmentBar({
         {hasReturningContainer && (
           <div className="mt-2 w-full flex items-center gap-1.5 text-[10px] font-bold text-brand-primary uppercase tracking-tight">
             <CheckCircle2 className="h-3 w-3 shrink-0" />
-            <span>
-              There will be an additional ETB 10,000
-              <br />
-              for container return fee
-            </span>
+            <span>10,000 will be added</span>
           </div>
         )}
       </div>
