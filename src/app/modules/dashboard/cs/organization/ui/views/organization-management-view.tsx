@@ -3,57 +3,29 @@
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { Plus, RefreshCw } from "lucide-react";
-import { useMutation } from "@tanstack/react-query";
 
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import {
-  Card,
-  CardContent,
-  CardHeader,
-  CardTitle,
-} from "@/components/ui/card";
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 
 import { OrganizationTable } from "../components/organization-table";
 import { OrganizationFormModal } from "../components/organization-form-modal";
 import { OrganizationDeleteModal } from "../components/organization-delete-modal";
 
-import { useOrganizations } from "../../hooks/use-organizations";
-import api from "@/lib/api";
-
-
-export type Organization = {
-  id: number;
-  name: string | null;
-  type: "shipper" | "transporter" | "backoffice";
-  email: string | null;
-  phone: string | null;
-  created_at: string;
-  updated_at: string;
-};
-
+import { useOrganizations, type Organization } from "../../hooks/use-organizations";
+import { useDeleteOrganization } from "../../hooks/use-delete-organization";
 
 export default function OrganizationManagementView() {
   const router = useRouter();
-
   const [open, setOpen] = useState(false);
+
+  const [deleteOpen, setDeleteOpen] = useState(false);
   const [orgToDelete, setOrgToDelete] = useState<Organization | null>(null);
 
-  const {
-    organizations,
-    isLoading,
-    refetch,
-    error,
-  } = useOrganizations<Organization>();
+  const { organizations, isLoading, refetch, error } =
+    useOrganizations<Organization>();
 
-
-  const deleteMutation = useMutation({
-    mutationFn: (id: number) => api.deleteOrganization(id),
-    onSuccess: () => {
-      setOrgToDelete(null);
-      refetch();
-    },
-  });
+  const deleteMutation = useDeleteOrganization();
 
   const handleView = (id: number) => {
     router.push(`/dashboard/cs/organizations/${id}`);
@@ -61,16 +33,22 @@ export default function OrganizationManagementView() {
 
   const handleDeleteClick = (org: Organization) => {
     setOrgToDelete(org);
+    setDeleteOpen(true);
   };
 
-  const handleConfirmDelete = () => {
+  const handleConfirmDelete = async () => {
     if (!orgToDelete) return;
-    deleteMutation.mutate(orgToDelete.id);
+    deleteMutation.mutate(orgToDelete.id, {
+      onSuccess: () => {
+        setDeleteOpen(false);
+        setOrgToDelete(null);
+      },
+    });
   };
 
   return (
     <div className="space-y-6 p-6">
-      {/* ================= Header ================= */}
+      {/* Header */}
       <div className="flex items-center justify-between">
         <div>
           <h1 className="text-2xl font-bold">Organizations</h1>
@@ -92,12 +70,14 @@ export default function OrganizationManagementView() {
         </div>
       </div>
 
+      {/* Filters (UI only for now) */}
       <Card>
         <CardContent className="pt-6">
           <Input placeholder="Search by name, email, phone..." />
         </CardContent>
       </Card>
 
+      {/* Table */}
       <Card>
         <CardHeader>
           <CardTitle>All Organizations</CardTitle>
@@ -117,20 +97,21 @@ export default function OrganizationManagementView() {
           )}
         </CardContent>
       </Card>
-      <OrganizationFormModal
-        open={open}
-        onClose={() => setOpen(false)}
-      />
 
-      {orgToDelete && (
-        <OrganizationDeleteModal
-          open={true}
-          organization={orgToDelete}
-          loading={deleteMutation.isPending}
-          onClose={() => setOrgToDelete(null)}
-          onConfirm={handleConfirmDelete}
-        />
-      )}
+      {/* Create Modal */}
+      <OrganizationFormModal open={open} onClose={() => setOpen(false)} />
+
+      {/* Delete Modal */}
+      <OrganizationDeleteModal
+        open={deleteOpen}
+        organization={orgToDelete}
+        isDeleting={deleteMutation.isPending}
+        onClose={() => {
+          setDeleteOpen(false);
+          setOrgToDelete(null);
+        }}
+        onConfirm={handleConfirmDelete}
+      />
     </div>
   );
 }

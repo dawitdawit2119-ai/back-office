@@ -1,31 +1,25 @@
-import { useMutation, useQuery } from "@tanstack/react-query";
-import {
-  fetchOrganizationDocuments,
-  uploadOrganizationDocument,
-  deleteOrganizationDocument,
-} from "../server/actions";
+import { useQuery } from "@tanstack/react-query";
+import { apiRequest } from "@/lib/api";
 
-export function useOrganizationDocuments() {
-  return useQuery({
-    queryKey: ["organization-documents"],
-    queryFn: fetchOrganizationDocuments,
-  });
-}
+export type OrganizationDocument = {
+  id: number;
+  document_type: string;
+  file_path: string;
+  file_ext?: string;
+  status?: string;
+  created_at?: string;
+  rejection_reason?: string | null;
+};
 
-export function useUploadOrganizationDocument() {
-  return useMutation({
-    mutationFn: ({
-      document_type,
-      file,
-    }: {
-      document_type: any;
-      file: File;
-    }) => uploadOrganizationDocument(document_type, file),
-  });
-}
-
-export function useDeleteOrganizationDocument() {
-  return useMutation({
-    mutationFn: deleteOrganizationDocument,
+export function useOrganizationDocuments(organizationId: number) {
+  return useQuery<OrganizationDocument[]>({
+    queryKey: ["organization-documents", organizationId],
+    queryFn: async () => {
+      // CS endpoint
+      return apiRequest<OrganizationDocument[]>(
+        `/organization/${organizationId}/documents`,
+      );
+    },
+    enabled: !!organizationId,
   });
 }

@@ -5,15 +5,17 @@ import { apiRequest } from "@/lib/api";
 /*                                   Types                                    */
 /* -------------------------------------------------------------------------- */
 
+export type OrganizationType = "shipper" | "transporter" | "backoffice";
+
 export type Organization = {
   id: number;
-  name: string;
-  type: "shipper" | "transporter" | "backoffice";
+  name: string | null;
+  type: OrganizationType;
   email: string | null;
   phone: string | null;
   created_at: string;
   updated_at: string;
-  deleted: boolean;
+  deleted?: boolean;
 };
 
 export interface OrganizationListResponse<T> {

@@ -1,22 +1,13 @@
 "use client";
 
+import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter } from "@/components/ui/dialog";
 import { Button } from "@/components/ui/button";
-import {
-  Dialog,
-  DialogContent,
-  DialogFooter,
-  DialogHeader,
-  DialogTitle,
-  DialogDescription,
-} from "@/components/ui/dialog";
+import type { Organization } from "../../hooks/use-organizations";
 
 type Props = {
   open: boolean;
-  organization: {
-    id: number;
-    name: string | null;
-  };
-  loading?: boolean;
+  organization: Organization | null;
+  isDeleting?: boolean;
   onClose: () => void;
   onConfirm: () => void;
 };
@@ -24,38 +15,38 @@ type Props = {
 export function OrganizationDeleteModal({
   open,
   organization,
-  loading,
+  isDeleting,
   onClose,
   onConfirm,
 }: Props) {
   return (
-    <Dialog open={open} onOpenChange={onClose}>
+    <Dialog open={open} onOpenChange={(v) => (!v ? onClose() : null)}>
       <DialogContent>
         <DialogHeader>
-          <DialogTitle>Delete organization</DialogTitle>
-          <DialogDescription>
-            Are you sure you want to delete{" "}
-            <span className="font-semibold">
-              {organization.name ?? "this organization"}
-            </span>
-            ? <br />
-            <span className="text-destructive">
-              This action cannot be undone.
-            </span>
-          </DialogDescription>
+          <DialogTitle>Delete organization?</DialogTitle>
         </DialogHeader>
+
+        <div className="text-sm text-muted-foreground space-y-2">
+          <p>
+            Are you sure you want to delete{" "}
+            <span className="font-medium text-foreground">
+              {organization?.name || `Organization #${organization?.id}`}
+            </span>
+            ?
+          </p>
+          <p>This action is a soft delete in the backend.</p>
+        </div>
 
         <DialogFooter className="gap-2">
           <Button variant="outline" onClick={onClose}>
             Cancel
           </Button>
-
           <Button
             variant="destructive"
             onClick={onConfirm}
-            disabled={loading}
+            disabled={!organization || !!isDeleting}
           >
-            {loading ? "Deleting…" : "Delete"}
+            {isDeleting ? "Deleting..." : "Delete"}
           </Button>
         </DialogFooter>
       </DialogContent>
