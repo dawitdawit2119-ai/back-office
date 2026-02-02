@@ -1,7 +1,5 @@
-// This file creates a route link to the user management view
-// CS team can access user management via the admin user management view since we updated the protected route
-import { UserManagementView } from "@/app/modules/dashboard/admin/ui/views/user-management-view";
+import UsersPageView from "@/app/modules/dashboard/cs/users/ui/views/users-page-view";
 
-export default function CSUsersPage() {
-    return <UserManagementView />;
+export default function Page() {
+  return <UsersPageView />;
 }

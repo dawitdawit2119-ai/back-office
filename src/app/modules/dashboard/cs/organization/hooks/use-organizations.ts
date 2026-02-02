@@ -1,6 +1,21 @@
 import { useQuery } from "@tanstack/react-query";
 import { apiRequest } from "@/lib/api";
 
+/* -------------------------------------------------------------------------- */
+/*                                   Types                                    */
+/* -------------------------------------------------------------------------- */
+
+export type Organization = {
+  id: number;
+  name: string;
+  type: "shipper" | "transporter" | "backoffice";
+  email: string | null;
+  phone: string | null;
+  created_at: string;
+  updated_at: string;
+  deleted: boolean;
+};
+
 export interface OrganizationListResponse<T> {
   status: boolean;
   message: string;
@@ -11,7 +26,11 @@ export interface OrganizationListResponse<T> {
   items: T[];
 }
 
-export function useOrganizations<T>() {
+/* -------------------------------------------------------------------------- */
+/*                                   Hook                                     */
+/* -------------------------------------------------------------------------- */
+
+export function useOrganizations<T = Organization>() {
   const query = useQuery<OrganizationListResponse<T>>({
     queryKey: ["organizations"],
     queryFn: () =>

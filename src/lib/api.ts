@@ -1,8 +1,3 @@
-// src/lib/api.ts
-
-/* -------------------------------------------------------------------------- */
-/*                               API BASE URL                                 */
-/* -------------------------------------------------------------------------- */
 
 const API_BASE_URL = process.env.NEXT_PUBLIC_API_BASE_URL;
 
@@ -12,36 +7,24 @@ if (!API_BASE_URL) {
   );
 }
 
-/* -------------------------------------------------------------------------- */
-/*                                   Errors                                   */
-/* -------------------------------------------------------------------------- */
-
 export class ApiError extends Error {
   constructor(
     public status: number,
     message: string,
     public data?: unknown,
+    public fields?: Record<string, string>,
   ) {
     super(message);
     this.name = "ApiError";
   }
 }
 
-/* -------------------------------------------------------------------------- */
-/*                               Request Options                               */
-/* -------------------------------------------------------------------------- */
+
 
 interface RequestOptions extends RequestInit {
-  /**
-   * Whether this endpoint requires authentication.
-   * login / refresh / reset password = false
-   */
+ 
   requireAuth?: boolean;
 }
-
-/* -------------------------------------------------------------------------- */
-/*                             Auth Token Helpers                              */
-/* -------------------------------------------------------------------------- */
 
 function getAccessToken(): string | null {
   if (typeof window === "undefined") return null;
@@ -93,10 +76,6 @@ async function tryRefreshToken(): Promise<boolean> {
     return false;
   }
 }
-
-/* -------------------------------------------------------------------------- */
-/*                               Core Request                                  */
-/* -------------------------------------------------------------------------- */
 
 export async function apiRequest<T>(
   endpoint: string,
@@ -168,10 +147,6 @@ export async function apiRequest<T>(
   return body as T;
 }
 
-/* -------------------------------------------------------------------------- */
-/*                                   Types                                    */
-/* -------------------------------------------------------------------------- */
-
 export type OrganizationType =
   | "shipper"
   | "transporter"
@@ -198,12 +173,7 @@ export type OrganizationListResponse = {
   items: Organization[];
 };
 
-/* -------------------------------------------------------------------------- */
-/*                                    API                                     */
-/* -------------------------------------------------------------------------- */
-
 export const api = {
-  /* -------------------------------- Auth -------------------------------- */
 
   login: (
     email: string,
@@ -230,7 +200,6 @@ export const api = {
   me: () =>
     apiRequest<{ user_id: string; role: string }>("/auth/me"),
 
-  /* -------------------------------- Users -------------------------------- */
 
   getUsers: (role?: string) =>
     apiRequest(`/user${role ? `?role=${role}` : ""}`),
@@ -250,7 +219,6 @@ export const api = {
       body: JSON.stringify(data),
     }),
 
-  /* ----------------------------- Organizations ----------------------------- */
 
   getOrganizations: (params?: { page?: number; per_page?: number }) => {
     const qs = new URLSearchParams();
@@ -295,7 +263,7 @@ export const api = {
       method: "DELETE",
     }),
 
-  /* -------------------------- Organization Documents ----------------------- */
+
 
   uploadOrganizationDocument: (formData: FormData) =>
     apiRequest("/organization/documents", {
