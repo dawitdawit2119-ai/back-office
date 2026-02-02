@@ -24,7 +24,6 @@ import {
   Package,
   Loader2,
   AlertTriangle,
-  Hash,
   Eye,
 } from "lucide-react";
 import Link from "next/link";
@@ -56,6 +55,7 @@ import type {
 } from "../../server/types";
 import { useSuggestedTransporters } from "../../server/hooks/use-suggested-transporters";
 import { useShipDetail } from "../../server/hooks/use-ship-detail";
+import { useShipDocuments } from "../../server/hooks/use-ship-documents";
 
 import { useAssignTransporter } from "../../server/hooks/use-assign-transporter";
 import { useUpdateShipItem } from "../../server/hooks/use-update-ship-item";
@@ -109,6 +109,9 @@ export const ShipmentDetailView = ({ shipmentId }: ShipmentDetailViewProps) => {
     isError: isQuotesError,
     error: quotesError,
   } = useTransporterQuotes(shipmentId);
+
+  // Fetch ship documents (CS read-only)
+  const { data: shipDocumentsData } = useShipDocuments(shipmentId);
 
   // Fetch ship containers from GET /cs/ship/{ship_id}/containers (secondary source, fallback)
   const {
@@ -283,11 +286,12 @@ export const ShipmentDetailView = ({ shipmentId }: ShipmentDetailViewProps) => {
           !c.status;
 
         console.log(
-          `[DEBUG] Mapping Container ${c.container_number || c.id}, Raw Status: "${c.status}", Is Available: ${isAvailable}`,
+          `[DEBUG] Mapping Container id=${c.id}, Raw Status: "${c.status}", Is Available: ${isAvailable}`,
         );
 
         return {
-          id: c.container_number || `CTN-${c.id}`,
+          id: String(c.id),
+          containerName: c.container_number || undefined,
           numericId: c.id,
           type:
             `${c.container_size || ""} ${c.container_type || ""}`
@@ -333,7 +337,8 @@ export const ShipmentDetailView = ({ shipmentId }: ShipmentDetailViewProps) => {
           statusValue === "" ||
           !c.status;
         return {
-          id: c.container_number || `CTN-${c.id}`,
+          id: String(c.id),
+          containerName: c.container_number || undefined,
           numericId: c.id,
           type:
             `${c.container_size || ""} ${c.container_type || ""}`
@@ -399,7 +404,7 @@ export const ShipmentDetailView = ({ shipmentId }: ShipmentDetailViewProps) => {
     const numericContainerIds: number[] = [];
     const assignedContainersObj: Container[] = [];
 
-    // UI passes container string IDs (e.g. "CTN-27"), we need to map back to numeric IDs or stored numericId
+    // UI passes container string IDs (API id as string, e.g. "27"); we use stored numericId for the API
     assignment.containers.forEach((uiId) => {
       const container = containers.find((c) => c.id === uiId);
       if (container && container.numericId) {
@@ -715,7 +720,7 @@ export const ShipmentDetailView = ({ shipmentId }: ShipmentDetailViewProps) => {
               </CardContent>
             </Card>
 
-            {/* Associated Documents */}
+            {/* Associated Documents - from GET /cs/{ship_id}/documents */}
             <Card className="border-zinc-200 dark:border-zinc-800 shadow-sm">
               <CardHeader className="pb-4">
                 <CardTitle className="text-lg font-semibold flex items-center gap-2">
@@ -725,50 +730,66 @@ export const ShipmentDetailView = ({ shipmentId }: ShipmentDetailViewProps) => {
               </CardHeader>
               <CardContent>
                 <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
-                  {[
-                    {
-                      label: "Bill of Lading",
-                      key: "bill_of_lading_number",
-                      icon: FileText,
-                      color: "text-blue-600 bg-blue-50",
-                    },
-                    {
-                      label: "Pickup Number",
-                      key: "pickup_number",
-                      icon: Hash,
-                      color: "text-amber-600 bg-amber-50",
-                    },
-                    {
-                      label: "Delivery Number",
-                      key: "delivery_number",
-                      icon: Hash,
-                      color: "text-emerald-600 bg-emerald-50",
-                    },
-                  ].map((doc) => (
-                    <div
-                      key={doc.key}
-                      className="group relative flex items-center justify-between p-4 bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 rounded-xl hover:border-brand-primary/50 hover:shadow-md transition-all"
-                    >
-                      <div className="flex items-center gap-3">
-                        <div className={cn("p-2.5 rounded-lg", doc.color)}>
-                          <doc.icon className="h-5 w-5" />
-                        </div>
-                        <div>
-                          <span className="text-sm font-bold text-zinc-900 dark:text-zinc-100 block capitalize">
-                            {doc.label}
-                          </span>
-                        </div>
-                      </div>
-                      <Button
-                        variant="ghost"
-                        size="icon"
-                        className="h-10 w-10 text-zinc-400 hover:text-brand-primary hover:bg-brand-primary/5 rounded-full transition-colors"
-                        title={`View ${doc.label}`}
+                  {(shipDocumentsData?.documents ?? []).map((doc) => {
+                    const label =
+                      doc.document_type === "PACKING_LIST"
+                        ? "Packing List"
+                        : doc.document_type === "BILL_OF_LADING"
+                          ? "Bill of Lading"
+                          : doc.document_type
+                              .replace(/_/g, " ")
+                              .toLowerCase()
+                              .replace(/\b\w/g, (c) => c.toUpperCase());
+                    const color =
+                      doc.document_type === "PACKING_LIST"
+                        ? "text-amber-600 bg-amber-50 dark:bg-amber-950/30 dark:text-amber-400"
+                        : "text-blue-600 bg-blue-50 dark:bg-blue-950/30 dark:text-blue-400";
+                    return (
+                      <div
+                        key={doc.id}
+                        className="group relative flex items-center justify-between p-4 bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 rounded-xl hover:border-brand-primary/50 hover:shadow-md transition-all"
                       >
-                        <Eye className="h-5 w-5" />
-                      </Button>
-                    </div>
-                  ))}
+                        <div className="flex items-center gap-3">
+                          <div className={cn("p-2.5 rounded-lg", color)}>
+                            <FileText className="h-5 w-5" />
+                          </div>
+                          <div>
+                            <span className="text-sm font-bold text-zinc-900 dark:text-zinc-100 block">
+                              {label}
+                            </span>
+                            {doc.status && (
+                              <span className="text-[10px] uppercase tracking-wide text-zinc-500 dark:text-zinc-400">
+                                {doc.status}
+                              </span>
+                            )}
+                          </div>
+                        </div>
+                        {doc.presigned_url ? (
+                          <Button
+                            variant="ghost"
+                            size="icon"
+                            className="h-10 w-10 text-zinc-400 hover:text-brand-primary hover:bg-brand-primary/5 rounded-full transition-colors shrink-0"
+                            title={`View ${label}`}
+                            onClick={() =>
+                              window.open(
+                                doc.presigned_url,
+                                "_blank",
+                                "noopener,noreferrer",
+                              )
+                            }
+                          >
+                            <Eye className="h-5 w-5" />
+                          </Button>
+                        ) : null}
+                      </div>
+                    );
+                  })}
+                  {shipDocumentsData &&
+                    shipDocumentsData.documents.length === 0 && (
+                      <p className="text-sm text-zinc-500 dark:text-zinc-400 col-span-full">
+                        No documents available for this ship.
+                      </p>
+                    )}
                 </div>
               </CardContent>
             </Card>
@@ -814,7 +835,7 @@ export const ShipmentDetailView = ({ shipmentId }: ShipmentDetailViewProps) => {
                         <TableHeader>
                           <TableRow className="bg-zinc-50 dark:bg-zinc-900/50 hover:bg-transparent">
                             <TableHead className="font-bold text-zinc-800 dark:text-zinc-300 uppercase text-xs tracking-widest">
-                              Container ID
+                              Container Name
                             </TableHead>
                             <TableHead className="font-bold text-zinc-800 dark:text-zinc-300 uppercase text-xs tracking-widest">
                               Type
@@ -875,7 +896,7 @@ export const ShipmentDetailView = ({ shipmentId }: ShipmentDetailViewProps) => {
                           <div className="flex justify-between items-start mb-2">
                             <div>
                               <p className="text-xs font-mono font-bold text-zinc-900 dark:text-zinc-100">
-                                {container.id}
+                                {container.containerName ?? container.id}
                               </p>
                               <p className="text-[10px] text-zinc-500">
                                 {container.type}
@@ -921,7 +942,7 @@ export const ShipmentDetailView = ({ shipmentId }: ShipmentDetailViewProps) => {
                         <TableHeader>
                           <TableRow className="bg-zinc-50 dark:bg-zinc-900/50 hover:bg-transparent">
                             <TableHead className="font-bold text-zinc-800 dark:text-zinc-300 uppercase text-xs tracking-widest">
-                              Container ID
+                              Container Name
                             </TableHead>
                             <TableHead className="font-bold text-zinc-800 dark:text-zinc-300 uppercase text-xs tracking-widest">
                               Type
@@ -941,7 +962,7 @@ export const ShipmentDetailView = ({ shipmentId }: ShipmentDetailViewProps) => {
                           {availableContainers.map((container) => (
                             <TableRow key={container.id}>
                               <TableCell className="font-medium font-mono text-zinc-900 dark:text-zinc-100">
-                                {container.id}
+                                {container.containerName ?? container.id}
                               </TableCell>
                               <TableCell>{container.type}</TableCell>
                               <TableCell>
@@ -1131,7 +1152,7 @@ export const ShipmentDetailView = ({ shipmentId }: ShipmentDetailViewProps) => {
                                     variant="outline"
                                     className="font-mono text-[10px] px-1 h-5"
                                   >
-                                    {c.id}
+                                    {c.containerName ?? "—"}
                                   </Badge>
                                 ))}
                               </div>
@@ -1202,7 +1223,7 @@ export const ShipmentDetailView = ({ shipmentId }: ShipmentDetailViewProps) => {
                                         variant="outline"
                                         className="font-mono text-xs"
                                       >
-                                        {c.id}
+                                        {c.containerName ?? "—"}
                                       </Badge>
                                     ))}
                                   </div>

@@ -20,6 +20,8 @@ export interface ReturnLocationInfo {
 
 export interface Container {
   id: string;
+  /** Display name from API (container_number); used for Price Requested column and labels */
+  containerName?: string;
   numericId?: number; // Added for API submission
   type: string;
   weight: number;
@@ -115,7 +117,7 @@ export function ContainerSelector({
                 />
                 <div className="flex-1">
                   <div className="text-sm font-medium">
-                    {container.id} - {container.type}
+                    {container.containerName ?? container.id} - {container.type}
                   </div>
                   <div className="text-xs text-zinc-500">
                     {container.weight}
@@ -128,8 +130,11 @@ export function ContainerSelector({
         </div>
         {selectedContainers.length > 0 && (
           <div className="border-t border-zinc-200 dark:border-zinc-800 p-3 text-xs text-zinc-600 dark:text-zinc-400">
-            Selected: {selectedContainersData.map((c) => c.id).join(", ")} (
-            {totalWeight} total)
+            Selected:{" "}
+            {selectedContainersData
+              .map((c) => c.containerName ?? c.id)
+              .join(", ")}{" "}
+            ({totalWeight} total)
           </div>
         )}
       </PopoverContent>

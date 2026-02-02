@@ -175,11 +175,14 @@ export function EditAssignmentModal({
                         />
                         <div className="flex-1 min-w-0">
                           <div className="text-sm font-medium">
-                            {container.id} – {container.type}
+                            {container.containerName ?? container.id} –{" "}
+                            {container.type}
                           </div>
                           <div className="text-xs text-zinc-500">
                             {container.weight}
-                            {container.weightUnit ? ` ${container.weightUnit}` : ""}
+                            {container.weightUnit
+                              ? ` ${container.weightUnit}`
+                              : ""}
                           </div>
                         </div>
                       </div>
@@ -189,7 +192,9 @@ export function EditAssignmentModal({
                 {selectedContainersData.length > 0 && (
                   <div className="border-t border-zinc-200 dark:border-zinc-800 px-3 py-2 text-xs text-zinc-600 dark:text-zinc-400">
                     Selected:{" "}
-                    {selectedContainersData.map((c) => c.id).join(", ")}
+                    {selectedContainersData
+                      .map((c) => c.containerName ?? c.id)
+                      .join(", ")}
                   </div>
                 )}
               </PopoverContent>

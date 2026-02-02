@@ -105,32 +105,7 @@ export function AssignmentBar({
       return;
     }
 
-    const selectedContainersData = containers.filter((c) =>
-      selectedContainers.includes(c.id),
-    );
-    const totalWeight = selectedContainersData.reduce(
-      (sum, c) => sum + c.weight,
-      0,
-    );
-
-    // Only validate weight if transporter has limits defined
-    if (
-      selectedTransporter.minWeight !== undefined &&
-      selectedTransporter.maxWeight !== undefined
-    ) {
-      if (
-        totalWeight < selectedTransporter.minWeight ||
-        totalWeight > selectedTransporter.maxWeight
-      ) {
-        showError(
-          "Weight Out of Range",
-          `Total weight (${totalWeight}) is outside transporter range (${selectedTransporter.minWeight}–${selectedTransporter.maxWeight}).`,
-        );
-        return;
-      }
-    }
-
-    // The price already includes the returning fee if checkbox was checked
+    // An additional container return fee (ETB 10,000) applies when returning containers are selected
     // (handled by useEffect for auto-calculation or checkbox handler for manual entry)
     const finalPrice = parseFloat(price);
 
@@ -175,7 +150,7 @@ export function AssignmentBar({
         />
       </div>
 
-      <div className="w-full sm:w-[140px]">
+      <div className="w-full sm:flex-1 sm:min-w-[140px] flex flex-col">
         <Label
           htmlFor="price-input"
           className="text-sm font-semibold mb-1 block"
@@ -193,13 +168,16 @@ export function AssignmentBar({
             if (price === "0") setPrice("");
           }}
           disabled={disabled}
-          className="h-9"
+          className="h-9 w-full sm:w-[140px]"
         />
-
         {hasReturningContainer && (
-          <div className="mt-2 flex items-center gap-1.5 text-[10px] font-bold text-brand-primary uppercase tracking-tight">
-            <CheckCircle2 className="h-3 w-3" />
-            <span>Includes ETB 10,000 returning fee</span>
+          <div className="mt-2 w-full flex items-center gap-1.5 text-[10px] font-bold text-brand-primary uppercase tracking-tight">
+            <CheckCircle2 className="h-3 w-3 shrink-0" />
+            <span>
+              There will be an additional ETB 10,000
+              <br />
+              for container return fee
+            </span>
           </div>
         )}
       </div>

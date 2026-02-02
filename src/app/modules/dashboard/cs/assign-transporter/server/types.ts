@@ -227,3 +227,23 @@ export interface TransporterQuote {
 }
 
 export type TransporterQuoteResponse = TransporterQuote[];
+
+/** GET /cs/{ship_id}/documents - Ship document (read-only for CS) */
+export interface ShipDocument {
+  id: number;
+  ship_id: number;
+  document_type: string; // e.g. "BILL_OF_LADING", "PACKING_LIST"
+  status: string; // e.g. "approved"
+  file_path: string;
+  file_ext: string;
+  expired_at: string | null;
+  rejection_reason: string | null;
+  presigned_url: string;
+  created_at: string;
+  updated_at: string;
+}
+
+export interface ShipDocumentsResponse {
+  ship_id: number;
+  documents: ShipDocument[];
+}
