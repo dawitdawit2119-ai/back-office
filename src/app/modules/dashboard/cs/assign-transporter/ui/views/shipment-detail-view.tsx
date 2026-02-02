@@ -169,6 +169,14 @@ const ShipItemDocumentsCell = ({ shipItemId }: { shipItemId: number }) => {
                     <span className="text-[10px] text-zinc-500 font-medium uppercase">
                       {doc.file_ext.replace(".", "")}
                     </span>
+                    {doc.container_id && (
+                      <Badge
+                        variant="outline"
+                        className="text-[10px] px-1.5 h-4 bg-zinc-100 text-zinc-700 border-zinc-200 font-mono"
+                      >
+                        ID: {doc.container_id}
+                      </Badge>
+                    )}
                   </div>
                 </div>
                 <Button

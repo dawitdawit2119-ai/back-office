@@ -237,6 +237,7 @@ export interface ShipItemDocument {
   presigned_url: string;
   ship_id: number;
   ship_item_id: number;
+  container_id: number | null;
   created_at: string;
   updated_at: string;
   filename?: string; // Keep as optional for backward compatibility if needed
