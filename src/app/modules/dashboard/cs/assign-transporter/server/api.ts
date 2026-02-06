@@ -120,7 +120,7 @@ export async function getShips(
   }
 
   const queryString = queryParams.toString();
-  const endpoint = queryString ? `/cs/ship?${queryString}` : `/cs/ship`;
+  const endpoint = queryString ? `/cs/ship/?${queryString}` : `/cs/ship/`;
 
   // Log the endpoint being called for debugging
   if (process.env.NODE_ENV === "development") {
