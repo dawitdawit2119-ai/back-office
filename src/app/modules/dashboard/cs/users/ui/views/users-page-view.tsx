@@ -1,47 +1,220 @@
 "use client";
 
-import { useState } from "react";
+import { useMemo, useState } from "react";
 import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select";
 import { useUsers } from "../../hooks/use-users";
+import type { User, UserStatus, UserType } from "../../server/types";
 import { UsersTable } from "../components/users-table";
 import { UserRegisterModal } from "../components/user-register-modal";
+
+const ROLE_OPTIONS: { value: UserType | "all"; label: string }[] = [
+  { value: "all", label: "All roles" },
+  { value: "admin", label: "Admin" },
+  { value: "cs", label: "CS" },
+  { value: "shipper", label: "Shipper" },
+  { value: "transporter", label: "Transporter" },
+  { value: "backoffice", label: "Backoffice" },
+];
+
+const STATUS_OPTIONS: { value: UserStatus | "all"; label: string }[] = [
+  { value: "all", label: "All statuses" },
+  { value: "active", label: "Active" },
+  { value: "inactive", label: "Inactive" },
+];
+
+function filterUsers(
+  users: User[],
+  nameQuery: string,
+  emailQuery: string,
+): User[] {
+  const name = nameQuery.trim().toLowerCase();
+  const email = emailQuery.trim().toLowerCase();
+  if (!name && !email) return users;
+  return users.filter((u) => {
+    const matchName =
+      !name ||
+      u.username.toLowerCase().includes(name) ||
+      (u.first_name?.toLowerCase().includes(name) ?? false) ||
+      (u.last_name?.toLowerCase().includes(name) ?? false) ||
+      `${u.first_name ?? ""} ${u.last_name ?? ""}`
+        .trim()
+        .toLowerCase()
+        .includes(name);
+    const matchEmail = !email || u.email.toLowerCase().includes(email);
+    return matchName && matchEmail;
+  });
+}
 
 export default function UsersPageView() {
   const [page, setPage] = useState(1);
   const [open, setOpen] = useState(false);
+  const [nameFilter, setNameFilter] = useState("");
+  const [emailFilter, setEmailFilter] = useState("");
+  const [roleFilter, setRoleFilter] = useState<UserType | "all">("all");
+  const [statusFilter, setStatusFilter] = useState<UserStatus | "all">("all");
 
-  const { data, isLoading } = useUsers({
+  const { data, isLoading, isFetching } = useUsers({
     page,
     per_page: 20,
+    user_type: roleFilter === "all" ? undefined : roleFilter,
+    status: statusFilter === "all" ? undefined : statusFilter,
   });
+
+  const filteredUsers = useMemo(
+    () => filterUsers(data?.items ?? [], nameFilter, emailFilter),
+    [data?.items, nameFilter, emailFilter],
+  );
+
+  const hasActiveFilters =
+    nameFilter.trim() !== "" ||
+    emailFilter.trim() !== "" ||
+    roleFilter !== "all" ||
+    statusFilter !== "all";
+
+  const clearFilters = () => {
+    setNameFilter("");
+    setEmailFilter("");
+    setRoleFilter("all");
+    setStatusFilter("all");
+    setPage(1);
+  };
+
+  const handleServerFilterChange = () => setPage(1);
 
   return (
     <div className="space-y-6 p-6">
       {/* Header */}
       <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-        <h1 className="text-2xl font-bold">
-          User Management
-        </h1>
-
-        <Button onClick={() => setOpen(true)}>
-          Register User
-        </Button>
+        <h1 className="text-2xl font-bold">User Management</h1>
+        <Button onClick={() => setOpen(true)}>Register User</Button>
       </div>
 
-      {/* Table */}
+      {/* Filters */}
+      <div className="flex flex-col gap-4">
+        <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+          <div className="space-y-2">
+            <Label
+              htmlFor="filter-name"
+              className="text-muted-foreground text-sm"
+            >
+              Name
+            </Label>
+            <Input
+              id="filter-name"
+              placeholder="Filter by name..."
+              value={nameFilter}
+              onChange={(e) => setNameFilter(e.target.value)}
+              className="h-9"
+            />
+          </div>
+          <div className="space-y-2">
+            <Label
+              htmlFor="filter-email"
+              className="text-muted-foreground text-sm"
+            >
+              Email
+            </Label>
+            <Input
+              id="filter-email"
+              type="email"
+              placeholder="Filter by email..."
+              value={emailFilter}
+              onChange={(e) => setEmailFilter(e.target.value)}
+              className="h-9"
+            />
+          </div>
+          <div className="space-y-2">
+            <Label
+              htmlFor="filter-role"
+              className="text-muted-foreground text-sm"
+            >
+              Role
+            </Label>
+            <Select
+              value={roleFilter}
+              onValueChange={(v) => {
+                setRoleFilter(v as UserType | "all");
+                handleServerFilterChange();
+              }}
+            >
+              <SelectTrigger id="filter-role" className="h-9 w-full">
+                <SelectValue placeholder="All roles" />
+              </SelectTrigger>
+              <SelectContent
+                position="popper"
+                side="bottom"
+                sideOffset={4}
+                collisionPadding={12}
+              >
+                {ROLE_OPTIONS.map((opt) => (
+                  <SelectItem key={opt.value} value={opt.value}>
+                    {opt.label}
+                  </SelectItem>
+                ))}
+              </SelectContent>
+            </Select>
+          </div>
+          <div className="space-y-2">
+            <Label
+              htmlFor="filter-status"
+              className="text-muted-foreground text-sm"
+            >
+              Status
+            </Label>
+            <Select
+              value={statusFilter}
+              onValueChange={(v) => {
+                setStatusFilter(v as UserStatus | "all");
+                handleServerFilterChange();
+              }}
+            >
+              <SelectTrigger id="filter-status" className="h-9 w-full">
+                <SelectValue placeholder="All statuses" />
+              </SelectTrigger>
+              <SelectContent
+                position="popper"
+                side="bottom"
+                sideOffset={4}
+                collisionPadding={12}
+              >
+                {STATUS_OPTIONS.map((opt) => (
+                  <SelectItem key={opt.value} value={opt.value}>
+                    {opt.label}
+                  </SelectItem>
+                ))}
+              </SelectContent>
+            </Select>
+          </div>
+        </div>
+        {hasActiveFilters && (
+          <div className="flex justify-end">
+            <Button variant="ghost" size="sm" onClick={clearFilters}>
+              Clear filters
+            </Button>
+          </div>
+        )}
+      </div>
+
+      {/* Table: only show full loading when no data (initial load); keep table visible when refetching after filter change */}
       <UsersTable
-        users={data?.items ?? []}
-        loading={isLoading}
+        users={filteredUsers}
+        loading={isLoading && !data}
+        isRefetching={isFetching && !!data}
         page={data?.page ?? 1}
         pages={data?.pages ?? 1}
         onPageChange={setPage}
       />
 
-      {/* Modal */}
-      <UserRegisterModal
-        open={open}
-        onClose={() => setOpen(false)}
-      />
+      <UserRegisterModal open={open} onClose={() => setOpen(false)} />
     </div>
   );
 }

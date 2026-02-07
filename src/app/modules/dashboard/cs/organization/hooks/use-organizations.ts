@@ -43,6 +43,7 @@ export function useOrganizations<T = Organization>() {
 
   return {
     organizations: query.data?.items ?? [],
+    total: query.data?.total ?? 0,
     isLoading: query.isLoading,
     refetch: query.refetch,
     error: query.error,

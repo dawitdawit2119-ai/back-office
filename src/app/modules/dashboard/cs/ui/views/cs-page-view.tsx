@@ -1,12 +1,12 @@
 "use client";
 
 import { ProtectedRoute } from "@/components/auth/protected-route";
-import { MvpDashboard } from "@/components/mvpblocks";
+import { DashboardOverview } from "@/app/modules/dashboard/ui/components/dashboard-overview";
 
 export const CsPageView = () => {
   return (
     <ProtectedRoute allowedRoles={["cs"]}>
-        <MvpDashboard />
+      <DashboardOverview />
     </ProtectedRoute>
   );
 };

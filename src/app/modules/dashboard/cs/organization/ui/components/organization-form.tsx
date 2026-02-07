@@ -2,12 +2,20 @@
 
 import { useForm } from "react-hook-form";
 import { useCreateOrganization } from "../../hooks/use-create-organization";
+import type { OrganizationType } from "../../hooks/use-organizations";
+
+interface OrganizationFormData {
+  type: OrganizationType;
+  name: string;
+  email?: string;
+  phone?: string;
+}
 
 export function OrganizationForm() {
-  const { register, handleSubmit, reset } = useForm();
+  const { register, handleSubmit, reset } = useForm<OrganizationFormData>();
   const create = useCreateOrganization();
 
-  const onSubmit = (data: any) => {
+  const onSubmit = (data: OrganizationFormData) => {
     create.mutate(data, { onSuccess: () => reset() });
   };
 

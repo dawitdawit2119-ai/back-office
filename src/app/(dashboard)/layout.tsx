@@ -15,7 +15,7 @@ export default function DashboardLayout({
       <SidebarProvider>
         <div className="flex min-h-screen w-full">
           <DashboardSidebar />
-          <main className="flex-1 bg-background flex flex-col">
+          <main className="flex-1 min-w-0 bg-background flex flex-col overflow-hidden">
             <PersistentHeader />
             <div className="flex-1 overflow-auto">{children}</div>
           </main>

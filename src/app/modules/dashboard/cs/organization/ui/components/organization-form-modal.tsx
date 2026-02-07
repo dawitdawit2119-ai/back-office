@@ -1,7 +1,12 @@
 "use client";
 
 import { useState } from "react";
-import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
+import {
+  Dialog,
+  DialogContent,
+  DialogHeader,
+  DialogTitle,
+} from "@/components/ui/dialog";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import {
@@ -43,7 +48,7 @@ export function OrganizationFormModal({ open, onClose }: Props) {
           setPhone("");
           setType("shipper");
         },
-      }
+      },
     );
   };
 
@@ -55,7 +60,10 @@ export function OrganizationFormModal({ open, onClose }: Props) {
         </DialogHeader>
 
         <div className="space-y-4">
-          <Select value={type} onValueChange={(v) => setType(v as any)}>
+          <Select
+            value={type}
+            onValueChange={(v) => setType(v as "shipper" | "transporter")}
+          >
             <SelectTrigger>
               <SelectValue placeholder="Organization type" />
             </SelectTrigger>
