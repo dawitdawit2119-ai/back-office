@@ -39,7 +39,6 @@ import {
   Mail,
   Phone,
   UserPlus,
-  Send,
   UserCheck,
   UserX,
   RefreshCw,
@@ -110,9 +109,6 @@ export const UserManagementView = () => {
       // TODO: Replace with actual API call
       // const newUser = await api.createUser(data);
 
-      // Mock: Generate temporary password
-      const tempPassword = `Temp${Math.random().toString(36).slice(-8)}`;
-
       // Mock: Create user
       const newUser: User = {
         id: Date.now().toString(),
@@ -128,9 +124,7 @@ export const UserManagementView = () => {
       setUsers([...users, newUser]);
 
       // Show success message
-      toast.success(
-        "User created successfully!",
-      );
+      toast.success("User created successfully!");
 
       form.reset();
       setIsCreateDialogOpen(false);
@@ -653,6 +647,6 @@ export const UserManagementView = () => {
           </CardContent>
         </Card>
       </div>
-    </ProtectedRoute >
+    </ProtectedRoute>
   );
 };

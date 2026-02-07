@@ -2,6 +2,7 @@
 
 import { Eye, Trash2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import type { Organization } from "../../hooks/use-organizations";
 import {
   Table,
   TableBody,
@@ -17,10 +18,10 @@ export function OrganizationTable({
   onView,
   onDelete,
 }: {
-  data: any[];
+  data: Organization[];
   loading: boolean;
   onView: (id: number) => void;
-  onDelete: (org: any) => void;
+  onDelete: (org: Organization) => void;
 }) {
   if (loading) {
     return <div className="p-6 text-sm text-muted-foreground">Loading…</div>;

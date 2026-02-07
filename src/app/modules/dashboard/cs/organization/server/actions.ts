@@ -39,7 +39,7 @@ export function deleteOrganization(id: number) {
 }
 
 export function getOrganizationDocumentsForCS(organizationId: number) {
-  return apiRequest<any[]>(
+  return apiRequest<Record<string, unknown>[]>(
     `/organization/${organizationId}/documents`,
   );
 }
@@ -76,9 +76,7 @@ export function getSingleDocumentForCS(documentId: number) {
     status: string;
     created_at: string;
     updated_at: string;
-  }>(
-    `/organization/documents/single/${documentId}`,
-  );
+  }>(`/organization/documents/single/${documentId}`);
 }
 
 export function updateDocumentForCS(
@@ -88,11 +86,8 @@ export function updateDocumentForCS(
     rejection_reason?: string;
   },
 ) {
-  return apiRequest(
-    `/organization/documents/single/${documentId}`,
-    {
-      method: "PATCH",
-      body: JSON.stringify(payload),
-    },
-  );
+  return apiRequest(`/organization/documents/single/${documentId}`, {
+    method: "PATCH",
+    body: JSON.stringify(payload),
+  });
 }

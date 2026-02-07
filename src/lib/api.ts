@@ -1,10 +1,4 @@
-const API_BASE_URL = process.env.NEXT_PUBLIC_API_BASE_URL;
-
-if (!API_BASE_URL) {
-  throw new Error(
-    "NEXT_PUBLIC_API_BASE_URL is not defined. Please set it in .env.local",
-  );
-}
+const API_BASE_URL = process.env.NEXT_PUBLIC_API_BASE_URL ?? "";
 
 export class ApiError extends Error {
   constructor(
@@ -78,6 +72,12 @@ export async function apiRequest<T>(
   options: RequestOptions = {},
   isRetry = false,
 ): Promise<T> {
+  if (!API_BASE_URL) {
+    throw new Error(
+      "NEXT_PUBLIC_API_BASE_URL is not defined. Please set it in .env.local",
+    );
+  }
+
   const { requireAuth = true, ...fetchOptions } = options;
 
   const headers: Record<string, string> = {
@@ -195,6 +195,18 @@ export const api = {
 
   logout: () => apiRequest("/auth/logout", { method: "POST" }),
 
+  requestPasswordReset: (email: string) =>
+    apiRequest("/auth/password-reset/request", {
+      method: "POST",
+      body: JSON.stringify({ email }),
+    }),
+
+  confirmPasswordReset: (code: string, new_password: string) =>
+    apiRequest("/auth/password-reset/confirm", {
+      method: "POST",
+      body: JSON.stringify({ code, new_password }),
+    }),
+
   me: () => apiRequest<{ user_id: string; role: string }>("/auth/me"),
 
   getUsers: (role?: string) =>
@@ -264,7 +276,7 @@ export const api = {
     }),
 
   listOrganizationDocuments: () =>
-    apiRequest<any[]>("/organization/documents/list"),
+    apiRequest<Record<string, unknown>[]>("/organization/documents/list"),
 
   deleteOrganizationDocument: (documentId: number) =>
     apiRequest(`/organization/documents/${documentId}/delete`, {

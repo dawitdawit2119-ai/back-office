@@ -355,7 +355,6 @@ export function DashboardOverview() {
   const shipsCount = shipsData?.total ?? 0;
   const ships = shipsData?.items ?? [];
 
-  const title = isAdmin ? "Admin Dashboard" : "CS Dashboard";
   const description = isAdmin
     ? "Manage users and platform settings."
     : "Manage users, organizations, and transporter assignments.";
