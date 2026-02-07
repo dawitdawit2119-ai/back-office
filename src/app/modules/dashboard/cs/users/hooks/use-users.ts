@@ -1,4 +1,4 @@
-import { useQuery } from "@tanstack/react-query";
+import { keepPreviousData, useQuery } from "@tanstack/react-query";
 import { getUsers } from "../server/queries";
 
 export function useUsers(params?: {
@@ -11,5 +11,6 @@ export function useUsers(params?: {
   return useQuery({
     queryKey: ["users", params],
     queryFn: () => getUsers(params),
+    placeholderData: keepPreviousData,
   });
 }

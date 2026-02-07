@@ -27,7 +27,9 @@ function userTypeBadge(type: User["user_type"]) {
     case "transporter":
       return <Badge className="bg-teal-100 text-teal-700">Transporter</Badge>;
     case "backoffice":
-      return <Badge className="bg-emerald-50 text-emerald-800">Backoffice</Badge>;
+      return (
+        <Badge className="bg-emerald-50 text-emerald-800">Backoffice</Badge>
+      );
     default:
       return <Badge variant="outline">{type}</Badge>;
   }
@@ -44,6 +46,7 @@ function statusBadge(status: User["status"]) {
 type Props = {
   users: User[];
   loading: boolean;
+  isRefetching?: boolean;
   page: number;
   pages: number;
   onPageChange: (page: number) => void;
@@ -52,6 +55,7 @@ type Props = {
 export function UsersTable({
   users,
   loading,
+  isRefetching = false,
   page,
   pages,
   onPageChange,
@@ -74,23 +78,19 @@ export function UsersTable({
 
   return (
     <div className="space-y-4">
-      {/* ---------------- Table ---------------- */}
-      <div className="overflow-x-auto rounded-lg border bg-white shadow-sm">
+      {/* ---------------- Table (stays visible; only data updates when refetching) ---------------- */}
+      <div
+        className={`overflow-x-auto rounded-lg border bg-white shadow-sm transition-opacity ${isRefetching ? "opacity-70" : "opacity-100"}`}
+      >
         <Table>
           <TableHeader>
             <TableRow className="bg-muted/40">
               <TableHead>User</TableHead>
-              <TableHead className="hidden md:table-cell">
-                Email
-              </TableHead>
-              <TableHead className="hidden lg:table-cell">
-                Phone
-              </TableHead>
+              <TableHead className="hidden md:table-cell">Email</TableHead>
+              <TableHead className="hidden lg:table-cell">Phone</TableHead>
               <TableHead>Type</TableHead>
               <TableHead>Status</TableHead>
-              <TableHead className="text-right">
-                Created
-              </TableHead>
+              <TableHead className="text-right">Created</TableHead>
             </TableRow>
           </TableHeader>
 
@@ -103,9 +103,7 @@ export function UsersTable({
                 {/* User */}
                 <TableCell>
                   <div className="flex flex-col">
-                    <span className="font-medium">
-                      {u.username}
-                    </span>
+                    <span className="font-medium">{u.username}</span>
                     {(u.first_name || u.last_name) && (
                       <span className="text-xs text-muted-foreground">
                         {u.first_name} {u.last_name}
@@ -125,14 +123,10 @@ export function UsersTable({
                 </TableCell>
 
                 {/* Type */}
-                <TableCell>
-                  {userTypeBadge(u.user_type)}
-                </TableCell>
+                <TableCell>{userTypeBadge(u.user_type)}</TableCell>
 
                 {/* Status */}
-                <TableCell>
-                  {statusBadge(u.status)}
-                </TableCell>
+                <TableCell>{statusBadge(u.status)}</TableCell>
 
                 {/* Created */}
                 <TableCell className="text-right text-sm text-muted-foreground">

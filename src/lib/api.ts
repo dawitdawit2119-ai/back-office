@@ -1,4 +1,3 @@
-
 const API_BASE_URL = process.env.NEXT_PUBLIC_API_BASE_URL;
 
 if (!API_BASE_URL) {
@@ -19,10 +18,7 @@ export class ApiError extends Error {
   }
 }
 
-
-
 interface RequestOptions extends RequestInit {
- 
   requireAuth?: boolean;
 }
 
@@ -101,9 +97,7 @@ export async function apiRequest<T>(
   }
 
   if (process.env.NODE_ENV === "development") {
-    console.log(
-      `🚀 [API] ${fetchOptions.method || "GET"} ${endpoint}`,
-    );
+    console.log(`🚀 [API] ${fetchOptions.method || "GET"} ${endpoint}`);
   }
 
   const response = await fetch(`${API_BASE_URL}${endpoint}`, {
@@ -135,10 +129,19 @@ export async function apiRequest<T>(
 
     if (Array.isArray(body?.detail)) {
       message = body.detail
-        .map((e: { loc?: string[]; msg?: string }) =>
-          `${e.loc?.[e.loc.length - 1]}: ${e.msg}`,
+        .map(
+          (e: { loc?: string[]; msg?: string }) =>
+            `${e.loc?.[e.loc.length - 1]}: ${e.msg}`,
         )
         .join(", ");
+    }
+
+    if (process.env.NODE_ENV === "development") {
+      console.warn("[API Error Response]", {
+        status: response.status,
+        url: endpoint,
+        body,
+      });
     }
 
     throw new ApiError(response.status, message, body);
@@ -147,10 +150,7 @@ export async function apiRequest<T>(
   return body as T;
 }
 
-export type OrganizationType =
-  | "shipper"
-  | "transporter"
-  | "backoffice";
+export type OrganizationType = "shipper" | "transporter" | "backoffice";
 
 export type Organization = {
   id: number;
@@ -174,7 +174,6 @@ export type OrganizationListResponse = {
 };
 
 export const api = {
-
   login: (
     email: string,
     password: string,
@@ -194,18 +193,14 @@ export const api = {
       }),
     }),
 
-  logout: () =>
-    apiRequest("/auth/logout", { method: "POST" }),
+  logout: () => apiRequest("/auth/logout", { method: "POST" }),
 
-  me: () =>
-    apiRequest<{ user_id: string; role: string }>("/auth/me"),
-
+  me: () => apiRequest<{ user_id: string; role: string }>("/auth/me"),
 
   getUsers: (role?: string) =>
     apiRequest(`/user${role ? `?role=${role}` : ""}`),
 
-  getUserById: (id: string) =>
-    apiRequest(`/user/${id}`),
+  getUserById: (id: string) => apiRequest(`/user/${id}`),
 
   createUser: (data: Record<string, unknown>) =>
     apiRequest("/user", {
@@ -218,7 +213,6 @@ export const api = {
       method: "PATCH",
       body: JSON.stringify(data),
     }),
-
 
   getOrganizations: (params?: { page?: number; per_page?: number }) => {
     const qs = new URLSearchParams();
@@ -262,8 +256,6 @@ export const api = {
     apiRequest(`/organization/${id}`, {
       method: "DELETE",
     }),
-
-
 
   uploadOrganizationDocument: (formData: FormData) =>
     apiRequest("/organization/documents", {
