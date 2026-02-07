@@ -1,29 +1,77 @@
 "use client";
 
-import { useState } from "react";
+import { useMemo, useState } from "react";
 import { useRouter } from "next/navigation";
 import { Plus, RefreshCw } from "lucide-react";
 
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { Label } from "@/components/ui/label";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select";
 
 import { OrganizationTable } from "../components/organization-table";
 import { OrganizationFormModal } from "../components/organization-form-modal";
 import { OrganizationDeleteModal } from "../components/organization-delete-modal";
 
-import { useOrganizations, type Organization } from "../../hooks/use-organizations";
+import {
+  useOrganizations,
+  type Organization,
+  type OrganizationType,
+} from "../../hooks/use-organizations";
 import { useDeleteOrganization } from "../../hooks/use-delete-organization";
+
+const TYPE_OPTIONS: { value: OrganizationType | "all"; label: string }[] = [
+  { value: "all", label: "All types" },
+  { value: "shipper", label: "Shipper" },
+  { value: "transporter", label: "Transporter" },
+];
+
+function filterOrganizations(
+  organizations: Organization[],
+  searchQuery: string,
+  typeFilter: OrganizationType | "all",
+): Organization[] {
+  const q = searchQuery.trim().toLowerCase();
+  return organizations.filter((org) => {
+    const matchesSearch =
+      !q ||
+      (org.name?.toLowerCase().includes(q) ?? false) ||
+      (org.email?.toLowerCase().includes(q) ?? false) ||
+      (org.phone?.includes(q) ?? false);
+    const matchesType = typeFilter === "all" || org.type === typeFilter;
+    return matchesSearch && matchesType;
+  });
+}
 
 export default function OrganizationManagementView() {
   const router = useRouter();
   const [open, setOpen] = useState(false);
+  const [searchQuery, setSearchQuery] = useState("");
+  const [typeFilter, setTypeFilter] = useState<OrganizationType | "all">("all");
 
   const [deleteOpen, setDeleteOpen] = useState(false);
   const [orgToDelete, setOrgToDelete] = useState<Organization | null>(null);
 
   const { organizations, isLoading, refetch, error } =
     useOrganizations<Organization>();
+
+  const filteredOrganizations = useMemo(
+    () => filterOrganizations(organizations, searchQuery, typeFilter),
+    [organizations, searchQuery, typeFilter],
+  );
+
+  const hasActiveFilters = searchQuery.trim() !== "" || typeFilter !== "all";
+
+  const clearFilters = () => {
+    setSearchQuery("");
+    setTypeFilter("all");
+  };
 
   const deleteMutation = useDeleteOrganization();
 
@@ -49,54 +97,106 @@ export default function OrganizationManagementView() {
   return (
     <div className="space-y-6 p-6">
       {/* Header */}
-      <div className="flex items-center justify-between">
+      <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
         <div>
-          <h1 className="text-2xl font-bold">Organizations</h1>
-          <p className="text-sm text-muted-foreground">
+          <h1 className="text-2xl font-bold tracking-tight text-zinc-900 dark:text-zinc-50">
+            Organizations
+          </h1>
+          <p className="text-sm text-zinc-500 dark:text-zinc-400">
             Manage shipper & transporter organizations
           </p>
         </div>
-
         <div className="flex gap-2">
-          <Button variant="outline" onClick={() => refetch()}>
+          <Button
+            variant="outline"
+            size="sm"
+            onClick={() => refetch()}
+            className="h-10"
+          >
             <RefreshCw className="mr-2 h-4 w-4" />
             Refresh
           </Button>
-
-          <Button onClick={() => setOpen(true)}>
+          <Button
+            onClick={() => setOpen(true)}
+            className="h-10 bg-brand-primary hover:bg-brand-primary/90"
+          >
             <Plus className="mr-2 h-4 w-4" />
             Create Organization
           </Button>
         </div>
       </div>
 
-      {/* Filters (UI only for now) */}
-      <Card>
-        <CardContent className="pt-6">
-          <Input placeholder="Search by name, email, phone..." />
-        </CardContent>
-      </Card>
+      {/* Filters */}
+      <div className="flex flex-col gap-4">
+        <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+          <div className="space-y-2">
+            <Label
+              htmlFor="filter-search"
+              className="text-muted-foreground text-sm"
+            >
+              Search
+            </Label>
+            <Input
+              id="filter-search"
+              placeholder="Search by name, email, or phone..."
+              value={searchQuery}
+              onChange={(e) => setSearchQuery(e.target.value)}
+              className="h-9"
+            />
+          </div>
+          <div className="space-y-2">
+            <Label
+              htmlFor="filter-type"
+              className="text-muted-foreground text-sm"
+            >
+              Type
+            </Label>
+            <Select
+              value={typeFilter}
+              onValueChange={(v) =>
+                setTypeFilter(v as OrganizationType | "all")
+              }
+            >
+              <SelectTrigger id="filter-type" className="h-9 w-full">
+                <SelectValue placeholder="All types" />
+              </SelectTrigger>
+              <SelectContent
+                position="popper"
+                sideOffset={4}
+                collisionPadding={12}
+              >
+                {TYPE_OPTIONS.map((opt) => (
+                  <SelectItem key={opt.value} value={opt.value}>
+                    {opt.label}
+                  </SelectItem>
+                ))}
+              </SelectContent>
+            </Select>
+          </div>
+        </div>
+        {hasActiveFilters && (
+          <div className="flex justify-end">
+            <Button variant="ghost" size="sm" onClick={clearFilters}>
+              Clear filters
+            </Button>
+          </div>
+        )}
+      </div>
 
       {/* Table */}
-      <Card>
-        <CardHeader>
-          <CardTitle>All Organizations</CardTitle>
-        </CardHeader>
-        <CardContent>
-          <OrganizationTable
-            data={organizations}
-            loading={isLoading}
-            onView={handleView}
-            onDelete={handleDeleteClick}
-          />
-
-          {error && (
-            <p className="mt-4 text-sm text-destructive">
-              Failed to load organizations
-            </p>
-          )}
-        </CardContent>
-      </Card>
+      <div className="rounded-lg border border-zinc-200 dark:border-zinc-800 overflow-hidden bg-white dark:bg-zinc-950">
+        <OrganizationTable
+          data={filteredOrganizations}
+          loading={isLoading}
+          onView={handleView}
+          onDelete={handleDeleteClick}
+        />
+        {error && (
+          <p className="p-4 text-sm text-destructive">
+            Failed to load organizations
+          </p>
+        )}
+      </div>
 
       {/* Create Modal */}
       <OrganizationFormModal open={open} onClose={() => setOpen(false)} />
