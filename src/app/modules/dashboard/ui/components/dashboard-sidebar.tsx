@@ -5,17 +5,8 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import {
   LayoutDashboard,
-  Package,
   Truck,
   Users,
-  DollarSign,
-  MapPin,
-  FileText,
-  Settings,
-  Bell,
-  BarChart3,
-  UserCog,
-  ShieldCheck,
   LogOut,
   AlertTriangle,
   Lock,
@@ -48,7 +39,7 @@ import { Button } from "@/components/ui/button";
 import { PasswordResetDialog } from "@/components/profile/password-reset-dialog";
 import Image from "next/image";
 
-// Admin Menu Items
+// Admin Menu Items (only pages that exist)
 const adminMenuItems = [
   {
     title: "Dashboard",
@@ -60,44 +51,9 @@ const adminMenuItems = [
     url: "/dashboard/admin/users",
     icon: Users,
   },
-  {
-    title: "Orders Overview",
-    url: "/dashboard/admin/orders",
-    icon: Package,
-  },
-  {
-    title: "Transporters",
-    url: "/dashboard/admin/transporters",
-    icon: Truck,
-  },
-  {
-    title: "GPS Tracking",
-    url: "/dashboard/admin/tracking",
-    icon: MapPin,
-  },
-  {
-    title: "Analytics & Reports",
-    url: "/dashboard/admin/analytics",
-    icon: BarChart3,
-  },
-  {
-    title: "System Configuration",
-    url: "/dashboard/admin/config",
-    icon: Settings,
-  },
-  {
-    title: "Audit Logs",
-    url: "/dashboard/admin/audit",
-    icon: FileText,
-  },
-  {
-    title: "Disputes",
-    url: "/dashboard/admin/disputes",
-    icon: ShieldCheck,
-  },
 ];
 
-// CS Team Menu Items
+// CS Team Menu Items (only pages that exist)
 const csMenuItems = [
   {
     title: "Dashboard",
@@ -115,39 +71,9 @@ const csMenuItems = [
     icon: Building2,
   },
   {
-    title: "Pending Orders",
-    url: "/dashboard/cs/orders/pending",
-    icon: Package,
-  },
-  {
-    title: "Price Management",
-    url: "/dashboard/cs/pricing",
-    icon: DollarSign,
-  },
-  {
     title: "Transporter Assignment",
     url: "/dashboard/cs/assign-transporter",
     icon: Truck,
-  },
-  {
-    title: "Payment Follow-up",
-    url: "/dashboard/cs/payments",
-    icon: DollarSign,
-  },
-  {
-    title: "GPS Monitoring",
-    url: "/dashboard/cs/tracking",
-    icon: MapPin,
-  },
-  {
-    title: "Follow-up Tasks",
-    url: "/dashboard/cs/followups",
-    icon: Bell,
-  },
-  {
-    title: "Order Status",
-    url: "/dashboard/cs/orders/status",
-    icon: FileText,
   },
 ];
 
@@ -203,7 +129,9 @@ export function DashboardSidebar() {
                         className="flex items-center gap-3 px-4 py-3 rounded-lg text-sidebar-foreground hover:bg-sidebar-accent hover:text-sidebar-accent-foreground transition-colors"
                       >
                         <item.icon className="w-5 h-5" />
-                        <span className="text-sm font-medium">{item.title}</span>
+                        <span className="text-sm font-medium">
+                          {item.title}
+                        </span>
                       </Link>
                     </SidebarMenuButton>
                   </SidebarMenuItem>
@@ -212,31 +140,6 @@ export function DashboardSidebar() {
             </SidebarMenu>
           </SidebarGroupContent>
         </SidebarGroup>
-
-        {user?.role === "admin" && (
-          <>
-            <Separator className="my-3 bg-sidebar-border" />
-            <SidebarGroup>
-              <SidebarGroupContent>
-                <SidebarMenu className="space-y-1.5">
-                  <SidebarMenuItem>
-                    <SidebarMenuButton asChild isActive={pathname === "/dashboard/admin/roles"}>
-                      <Link
-                        href="/dashboard/admin/roles"
-                        className="flex items-center gap-3 px-4 py-3 rounded-lg text-sidebar-foreground hover:bg-sidebar-accent hover:text-sidebar-accent-foreground transition-colors"
-                      >
-                        <UserCog className="w-5 h-5" />
-                        <span className="text-sm font-medium">
-                          Role Management
-                        </span>
-                      </Link>
-                    </SidebarMenuButton>
-                  </SidebarMenuItem>
-                </SidebarMenu>
-              </SidebarGroupContent>
-            </SidebarGroup>
-          </>
-        )}
       </SidebarContent>
 
       {/* Footer */}
@@ -250,11 +153,11 @@ export function DashboardSidebar() {
             <div className="flex items-center justify-center w-9 h-9 rounded-full bg-white text-brand-primary font-bold text-sm shadow-sm">
               {user?.full_name
                 ? user.full_name
-                  .split(" ")
-                  .map((n: string) => n[0])
-                  .join("")
-                  .toUpperCase()
-                  .slice(0, 2)
+                    .split(" ")
+                    .map((n: string) => n[0])
+                    .join("")
+                    .toUpperCase()
+                    .slice(0, 2)
                 : "U"}
             </div>
 
