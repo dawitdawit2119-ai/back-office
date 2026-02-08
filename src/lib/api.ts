@@ -282,6 +282,71 @@ export const api = {
     apiRequest(`/organization/documents/${documentId}/delete`, {
       method: "DELETE",
     }),
+
+  // CS Document Management - list all documents with filters
+  getOrganizationDocumentsAll: (
+    organizationId: number | null,
+    params?: {
+      document_type?: string;
+      status?: string;
+      entity_type?: string;
+      page?: number;
+      per_page?: number;
+    },
+  ) => {
+    const qs = new URLSearchParams();
+    if (organizationId != null)
+      qs.append("organization_id", String(organizationId));
+    if (params?.document_type) qs.append("document_type", params.document_type);
+    if (params?.status) qs.append("status", params.status);
+    if (params?.entity_type) qs.append("entity_type", params.entity_type);
+    if (params?.page) qs.append("page", String(params.page));
+    if (params?.per_page) qs.append("per_page", String(params.per_page));
+
+    return apiRequest<OrganizationDocumentsAllApiResponse>(
+      `/organization/documents/all${qs.toString() ? `?${qs}` : ""}`,
+    );
+  },
+
+  getOrganizationDocumentPreview: (documentId: number) =>
+    apiRequest<OrganizationDocument>(
+      `/organization/documents/single/${documentId}`,
+    ),
+
+  updateOrganizationDocumentStatus: (
+    documentId: number,
+    data: {
+      status: "approved" | "pending" | "in_active";
+      rejection_reason?: string;
+    },
+  ) =>
+    apiRequest(`/organization/documents/single/${documentId}`, {
+      method: "PATCH",
+      body: JSON.stringify(data),
+    }),
+};
+
+export type OrganizationDocument = {
+  id: number;
+  document_type: string;
+  file_path?: string;
+  truck_id: number | null;
+  driver_id: number | null;
+  presigned_url?: string | null;
+  created_at?: string;
+  updated_at?: string;
+  status?: string;
+  rejection_reason?: string | null;
+};
+
+export type OrganizationDocumentsAllApiResponse = {
+  status?: boolean;
+  message?: string;
+  total: number;
+  page: number;
+  per_page: number;
+  pages: number;
+  items: OrganizationDocument[];
 };
 
 export default api;
