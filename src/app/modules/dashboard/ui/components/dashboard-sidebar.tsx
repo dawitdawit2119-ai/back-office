@@ -13,6 +13,7 @@ import {
   ChevronDown,
   ChevronUp,
   Building2,
+  FileText,
 } from "lucide-react";
 import { useAuth } from "@/contexts/auth-context";
 import {
@@ -74,6 +75,11 @@ const csMenuItems = [
     title: "Transporter Assignment",
     url: "/dashboard/cs/assign-transporter",
     icon: Truck,
+  },
+  {
+    title: "Documents",
+    url: "/dashboard/cs/documents",
+    icon: FileText,
   },
 ];
 
