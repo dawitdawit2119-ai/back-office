@@ -55,7 +55,7 @@ export async function getShipItems(
   const queryString = queryParams.toString();
   // Construct endpoint
   // API_BASE_URL already includes /api/v1, so we only need the endpoint path
-  const endpoint = queryString ? `/ship-item?${queryString}` : `/ship-item`;
+  const endpoint = queryString ? `/ship-item/?${queryString}` : `/ship-item/`;
 
   // Log the endpoint being called for debugging
   if (process.env.NODE_ENV === "development") {
@@ -68,8 +68,9 @@ export async function getShipItems(
     // Log the full error for debugging
     console.error("Error fetching ship items:", {
       endpoint,
-      fullUrl: `${process.env.NEXT_PUBLIC_API_BASE_URL || "http://localhost:8000"
-        }${endpoint}`,
+      fullUrl: `${
+        process.env.NEXT_PUBLIC_API_BASE_URL || "http://localhost:8000"
+      }${endpoint}`,
       error,
       params,
     });
@@ -126,8 +127,9 @@ export async function getShips(
   } catch (error) {
     console.error("Error fetching ships:", {
       endpoint,
-      fullUrl: `${process.env.NEXT_PUBLIC_API_BASE_URL || "http://localhost:8000"
-        }${endpoint}`,
+      fullUrl: `${
+        process.env.NEXT_PUBLIC_API_BASE_URL || "http://localhost:8000"
+      }${endpoint}`,
       error,
       params,
     });
@@ -155,8 +157,9 @@ export async function getShipById(
   } catch (error) {
     console.error("Error fetching ship details:", {
       endpoint,
-      fullUrl: `${process.env.NEXT_PUBLIC_API_BASE_URL || "http://localhost:8000"
-        }${endpoint}`,
+      fullUrl: `${
+        process.env.NEXT_PUBLIC_API_BASE_URL || "http://localhost:8000"
+      }${endpoint}`,
       error,
       id,
     });
@@ -199,8 +202,9 @@ export async function getSuggestedTransporters(
   } catch (error) {
     console.error("Error fetching suggested transporters:", {
       endpoint,
-      fullUrl: `${process.env.NEXT_PUBLIC_API_BASE_URL || "http://localhost:8000"
-        }${endpoint}`,
+      fullUrl: `${
+        process.env.NEXT_PUBLIC_API_BASE_URL || "http://localhost:8000"
+      }${endpoint}`,
       error,
       shipId,
     });
@@ -277,8 +281,9 @@ export async function assignTransporter(
   } catch (error) {
     console.error("Error assigning transporter:", {
       endpoint,
-      fullUrl: `${process.env.NEXT_PUBLIC_API_BASE_URL || "http://localhost:8000"
-        }${endpoint}`,
+      fullUrl: `${
+        process.env.NEXT_PUBLIC_API_BASE_URL || "http://localhost:8000"
+      }${endpoint}`,
       error,
       data,
     });
@@ -382,7 +387,9 @@ export async function getShipItemDocuments(
   const endpoint = `/ship-item/${shipItemId}/documents/cs`;
 
   try {
-    const response = await apiRequest<ShipItemDocument[] | ShipItemDocumentsResponse>(endpoint);
+    const response = await apiRequest<
+      ShipItemDocument[] | ShipItemDocumentsResponse
+    >(endpoint);
 
     // Log for debugging as requested
     if (process.env.NODE_ENV === "development") {
