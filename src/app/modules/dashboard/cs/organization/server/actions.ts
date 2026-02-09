@@ -38,10 +38,11 @@ export function deleteOrganization(id: number) {
   });
 }
 
-export function getOrganizationDocumentsForCS(organizationId: number) {
-  return apiRequest<Record<string, unknown>[]>(
-    `/organization/${organizationId}/documents`,
-  );
+export async function getOrganizationDocumentsForCS(organizationId: number) {
+  const res = await apiRequest<{
+    items: Record<string, unknown>[];
+  }>(`/organization/documents/all?organization_id=${organizationId}`);
+  return res.items ?? [];
 }
 
 export function getAllDocumentsForCS(params?: {
