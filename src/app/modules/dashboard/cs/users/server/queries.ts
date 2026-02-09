@@ -22,7 +22,7 @@ export async function getUsers(params?: {
   if (params?.status) qs.append("status", params.status);
 
   const raw = await apiRequest<UsersListResponse | User[] | { data?: User[] }>(
-    `/user${qs.toString() ? `?${qs}` : ""}`,
+    `/user/${qs.toString() ? `?${qs}` : ""}`,
   );
 
   if (Array.isArray(raw)) {

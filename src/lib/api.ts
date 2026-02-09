@@ -210,7 +210,7 @@ export const api = {
   me: () => apiRequest<{ user_id: string; role: string }>("/auth/me"),
 
   getUsers: (role?: string) =>
-    apiRequest(`/user${role ? `?role=${role}` : ""}`),
+    apiRequest(`/user/${role ? `?role=${role}` : ""}`),
 
   getUserById: (id: string) => apiRequest(`/user/${id}`),
 
