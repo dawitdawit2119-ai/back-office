@@ -22,7 +22,6 @@ const ROLE_OPTIONS: { value: UserType | "all"; label: string }[] = [
   { value: "cs", label: "CS" },
   { value: "shipper", label: "Shipper" },
   { value: "transporter", label: "Transporter" },
-  { value: "backoffice", label: "Backoffice" },
 ];
 
 const STATUS_OPTIONS: { value: UserStatus | "all"; label: string }[] = [
