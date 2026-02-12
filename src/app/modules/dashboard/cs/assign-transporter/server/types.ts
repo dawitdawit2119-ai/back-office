@@ -240,7 +240,13 @@ export interface ShipItemDocument {
   container_id: number | null;
   created_at: string;
   updated_at: string;
-  filename?: string; // Keep as optional for backward compatibility if needed
+  filename?: string;
+  expired_at?: string;
+  rejection_reason?: string;
+  deleted?: boolean;
+  ship_number?: string;
+  organization_id?: number;
+  additionalProp1?: Record<string, unknown>;
 }
 
 export interface ShipItemDocumentsResponse {

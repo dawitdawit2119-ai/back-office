@@ -28,10 +28,7 @@ import {
   useOrganizations,
   type Organization,
 } from "@/app/modules/dashboard/cs/organization/hooks/use-organizations";
-
-/* -------------------------------------------------------------------------- */
-/*                        User-friendly error messages                        */
-/* -------------------------------------------------------------------------- */
+import { OrganizationCombobox } from "./organization-combobox";
 
 const FIELD_LABELS: Record<string, string> = {
   username: "Username",
@@ -169,7 +166,7 @@ type Props = {
   onClose: () => void;
 };
 
-type UserTypeUi = "admin" | "cs" | "shipper" | "transporter";
+type UserTypeUi = "cs" | "shipper" | "transporter";
 type UserTypeApi = "admin" | "cs" | "shipper" | "transporter" | "backoffice";
 
 type FormState = {
@@ -475,7 +472,6 @@ export function UserRegisterModal({ open, onClose }: Props) {
                 <SelectValue placeholder="Select user type" />
               </SelectTrigger>
               <SelectContent>
-                <SelectItem value="admin">Admin</SelectItem>
                 <SelectItem value="cs">cs</SelectItem>
                 <SelectItem value="shipper">Shipper</SelectItem>
                 <SelectItem value="transporter">Transporter</SelectItem>
@@ -491,29 +487,16 @@ export function UserRegisterModal({ open, onClose }: Props) {
           {requiresOrg && (
             <div className="space-y-2">
               <Label>Organization</Label>
-              <Select
-                value={form.organization_id ? String(form.organization_id) : ""}
-                onValueChange={(v) =>
-                  setForm({ ...form, organization_id: Number(v) })
-                }
-              >
-                <SelectTrigger>
-                  <SelectValue placeholder="Select organization" />
-                </SelectTrigger>
-                <SelectContent>
-                  {orgOptions
-                    .filter((o) =>
-                      form.user_type === "shipper"
-                        ? o.type === "shipper"
-                        : o.type === "transporter",
-                    )
-                    .map((o) => (
-                      <SelectItem key={o.id} value={String(o.id)}>
-                        {o.name ?? `Org #${o.id}`} (#{o.id})
-                      </SelectItem>
-                    ))}
-                </SelectContent>
-              </Select>
+              <OrganizationCombobox
+                value={form.organization_id}
+                onChange={(v) => setForm({ ...form, organization_id: v })}
+                organizations={orgOptions.filter((o) =>
+                  form.user_type === "shipper"
+                    ? o.type === "shipper"
+                    : o.type === "transporter"
+                )}
+                error={!!errorText("organization_id")}
+              />
 
               {errorText("organization_id") && (
                 <p className="text-sm text-destructive">

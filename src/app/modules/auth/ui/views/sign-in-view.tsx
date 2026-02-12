@@ -52,7 +52,7 @@ export const SignInView = () => {
     defaultValues: {
       email: "",
       password: "",
-      role: "admin", // default
+      role: "cs", // default
     },
   });
 
@@ -244,43 +244,7 @@ export const SignInView = () => {
                     </Alert>
                   )}
 
-                  <FormField
-                    control={form.control}
-                    name="role"
-                    render={({ field }) => (
-                      <FormItem>
-                        <FormLabel required className="text-xs font-semibold uppercase tracking-wider text-gray-500">
-                          Login As
-                        </FormLabel>
-                        <FormControl>
-                          <div className="flex gap-4 mt-1">
-                            <label className="flex items-center gap-2 cursor-pointer text-sm">
-                              <input
-                                type="radio"
-                                value="admin"
-                                checked={field.value === "admin"}
-                                onChange={() => field.onChange("admin")}
-                                className="accent-brand-primary"
-                              />
-                              Admin
-                            </label>
 
-                            <label className="flex items-center gap-2 cursor-pointer text-sm">
-                              <input
-                                type="radio"
-                                value="cs"
-                                checked={field.value === "cs"}
-                                onChange={() => field.onChange("cs")}
-                                className="accent-brand-primary"
-                              />
-                              CS
-                            </label>
-                          </div>
-                        </FormControl>
-                        <FormMessage className="text-xs" />
-                      </FormItem>
-                    )}
-                  />
 
                   <Button
                     type="submit"

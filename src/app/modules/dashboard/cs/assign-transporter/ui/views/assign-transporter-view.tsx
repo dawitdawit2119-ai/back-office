@@ -42,6 +42,7 @@ export const AssignTransporterView = () => {
   const [searchQuery, setSearchQuery] = useState("");
   const [originFilter, setOriginFilter] = useState<string>("all");
   const [destinationFilter, setDestinationFilter] = useState<string>("all");
+  const [statusFilter, setStatusFilter] = useState<string>("all");
   const [page, setPage] = useState(1);
   const [perPage, setPerPage] = useState(10);
 
@@ -56,7 +57,7 @@ export const AssignTransporterView = () => {
   } = useShips({
     page,
     per_page: perPage,
-    status: "price_requested",
+    status: statusFilter === "all" ? undefined : statusFilter,
     origin: originFilter,
     destination: destinationFilter,
     search: searchQuery,
@@ -75,8 +76,7 @@ export const AssignTransporterView = () => {
   // No client side filtering needed anymore
   const filteredShips = ships;
 
-  // Get unique origins and destinations from current data just for UI
-  // Ideally this should come from a separate "facets" endpoint or similar
+  
   const uniqueOrigins = useMemo(() => {
     const origins = new Set(ships.map((s: Ship) => s.origin));
     return Array.from(origins).sort() as string[];
@@ -187,6 +187,30 @@ export const AssignTransporterView = () => {
                 ))}
               </SelectContent>
             </Select>
+            <Select
+              value={statusFilter}
+              onValueChange={(value) => {
+                setStatusFilter(value);
+                handleFilterChange();
+              }}
+            >
+              <SelectTrigger className="w-full xl:w-[180px]">
+                <SelectValue placeholder="Status" />
+              </SelectTrigger>
+              <SelectContent position="popper" sideOffset={4}>
+                <SelectItem value="all">All Statuses</SelectItem>
+                <SelectItem value="created">Created</SelectItem>
+                <SelectItem value="price_requested">Price Requested</SelectItem>
+                <SelectItem value="priced">Priced</SelectItem>
+                <SelectItem value="accepted_by_shipper">Accepted By Shipper</SelectItem>
+                <SelectItem value="rejected_by_shipper">Rejected By Shipper</SelectItem>
+                <SelectItem value="allocated">Allocated</SelectItem>
+                <SelectItem value="ready_for_pickup">Ready For Pickup</SelectItem>
+                <SelectItem value="in_transit">In Transit</SelectItem>
+                <SelectItem value="delivered">Delivered</SelectItem>
+                <SelectItem value="completed">Completed</SelectItem>
+              </SelectContent>
+            </Select>
           </div>
         </div>
 
@@ -253,25 +277,25 @@ export const AssignTransporterView = () => {
                         className={cn(
                           "whitespace-nowrap",
                           ship.status === "created" &&
-                            "bg-zinc-50 text-zinc-700 border-zinc-200",
+                          "bg-zinc-50 text-zinc-700 border-zinc-200",
                           ship.status === "price_requested" &&
-                            "bg-amber-50 text-amber-700 border-amber-200",
+                          "bg-amber-50 text-amber-700 border-amber-200",
                           ship.status === "priced" &&
-                            "bg-blue-50 text-blue-700 border-blue-200",
+                          "bg-blue-50 text-blue-700 border-blue-200",
                           ship.status === "accepted_by_shipper" &&
-                            "bg-green-50 text-green-700 border-green-200",
+                          "bg-green-50 text-green-700 border-green-200",
                           ship.status === "rejected_by_shipper" &&
-                            "bg-red-50 text-red-700 border-red-200",
+                          "bg-red-50 text-red-700 border-red-200",
                           ship.status === "allocated" &&
-                            "bg-indigo-50 text-indigo-700 border-indigo-200",
+                          "bg-indigo-50 text-indigo-700 border-indigo-200",
                           ship.status === "ready_for_pickup" &&
-                            "bg-violet-50 text-violet-700 border-violet-200",
+                          "bg-violet-50 text-violet-700 border-violet-200",
                           ship.status === "in_transit" &&
-                            "bg-emerald-50 text-emerald-700 border-emerald-200",
+                          "bg-emerald-50 text-emerald-700 border-emerald-200",
                           ship.status === "delivered" &&
-                            "bg-brand-primary/10 text-brand-primary border-brand-primary/20",
+                          "bg-brand-primary/10 text-brand-primary border-brand-primary/20",
                           ship.status === "completed" &&
-                            "bg-zinc-900 text-white border-zinc-900",
+                          "bg-zinc-900 text-white border-zinc-900",
                         )}
                       >
                         {ship.status
@@ -315,8 +339,8 @@ export const AssignTransporterView = () => {
                           <span className="text-xs">
                             {ship.departure_date || ship.pickup_date
                               ? new Date(
-                                  ship.departure_date || ship.pickup_date || "",
-                                ).toLocaleDateString()
+                                ship.departure_date || ship.pickup_date || "",
+                              ).toLocaleDateString()
                               : "N/A"}
                           </span>
                         </div>
@@ -332,8 +356,8 @@ export const AssignTransporterView = () => {
                           <span className="text-xs">
                             {ship.arrival_date || ship.delivery_date
                               ? new Date(
-                                  ship.arrival_date || ship.delivery_date || "",
-                                ).toLocaleDateString()
+                                ship.arrival_date || ship.delivery_date || "",
+                              ).toLocaleDateString()
                               : "N/A"}
                           </span>
                         </div>
@@ -446,10 +470,10 @@ export const AssignTransporterView = () => {
                             <span className="text-sm">
                               {ship.departure_date || ship.pickup_date
                                 ? new Date(
-                                    ship.departure_date ||
-                                      ship.pickup_date ||
-                                      "",
-                                  ).toLocaleDateString()
+                                  ship.departure_date ||
+                                  ship.pickup_date ||
+                                  "",
+                                ).toLocaleDateString()
                                 : "N/A"}
                             </span>
                           </div>
@@ -460,10 +484,10 @@ export const AssignTransporterView = () => {
                             <span className="text-sm">
                               {ship.arrival_date || ship.delivery_date
                                 ? new Date(
-                                    ship.arrival_date ||
-                                      ship.delivery_date ||
-                                      "",
-                                  ).toLocaleDateString()
+                                  ship.arrival_date ||
+                                  ship.delivery_date ||
+                                  "",
+                                ).toLocaleDateString()
                                 : "N/A"}
                             </span>
                           </div>
@@ -474,25 +498,25 @@ export const AssignTransporterView = () => {
                             className={cn(
                               "whitespace-nowrap",
                               ship.status === "created" &&
-                                "bg-zinc-50 text-zinc-700 border-zinc-200",
+                              "bg-zinc-50 text-zinc-700 border-zinc-200",
                               ship.status === "price_requested" &&
-                                "bg-amber-50 text-amber-700 border-amber-200",
+                              "bg-amber-50 text-amber-700 border-amber-200",
                               ship.status === "priced" &&
-                                "bg-blue-50 text-blue-700 border-blue-200",
+                              "bg-blue-50 text-blue-700 border-blue-200",
                               ship.status === "accepted_by_shipper" &&
-                                "bg-green-50 text-green-700 border-green-200",
+                              "bg-green-50 text-green-700 border-green-200",
                               ship.status === "rejected_by_shipper" &&
-                                "bg-red-50 text-red-700 border-red-200",
+                              "bg-red-50 text-red-700 border-red-200",
                               ship.status === "allocated" &&
-                                "bg-indigo-50 text-indigo-700 border-indigo-200",
+                              "bg-indigo-50 text-indigo-700 border-indigo-200",
                               ship.status === "ready_for_pickup" &&
-                                "bg-violet-50 text-violet-700 border-violet-200",
+                              "bg-violet-50 text-violet-700 border-violet-200",
                               ship.status === "in_transit" &&
-                                "bg-emerald-50 text-emerald-700 border-emerald-200",
+                              "bg-emerald-50 text-emerald-700 border-emerald-200",
                               ship.status === "delivered" &&
-                                "bg-brand-primary/10 text-brand-primary border-brand-primary/20",
+                              "bg-brand-primary/10 text-brand-primary border-brand-primary/20",
                               ship.status === "completed" &&
-                                "bg-zinc-900 text-white border-zinc-900",
+                              "bg-zinc-900 text-white border-zinc-900",
                             )}
                           >
                             {ship.status

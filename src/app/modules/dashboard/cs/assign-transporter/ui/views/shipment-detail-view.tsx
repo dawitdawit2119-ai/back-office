@@ -25,6 +25,7 @@ import {
   Loader2,
   AlertTriangle,
   Eye,
+  MoreHorizontal,
 } from "lucide-react";
 import Link from "next/link";
 import {
@@ -43,8 +44,16 @@ import {
   DialogHeader,
   DialogTitle,
 } from "@/components/ui/dialog";
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuSeparator,
+  DropdownMenuTrigger,
+} from "@/components/ui/dropdown-menu";
 import { AssignmentBar } from "../components/assignment-bar";
 import { EditAssignmentModal } from "../components/edit-assignment-modal";
+import { ShipItemDocumentsModal } from "../components/ship-item-documents-modal";
 import type { Container } from "../components/container-selector";
 import type { Transporter } from "../components/transporter-selector";
 import type {
@@ -165,7 +174,7 @@ export const ShipmentDetailView = ({ shipmentId }: ShipmentDetailViewProps) => {
   // Confirm price mutation
   const { mutate: confirmPrice, isPending: isConfirming } = useConfirmPrice();
 
-  // Use transporters from quotes and suggested transporters
+
   const availableTransporters: Transporter[] = useMemo(() => {
     // 1. Map from quote API (priority)
     const fromQuotes =
@@ -358,7 +367,7 @@ export const ShipmentDetailView = ({ shipmentId }: ShipmentDetailViewProps) => {
         item.transporter_name ??
         (item.transporter_id != null
           ? availableTransporters.find((t) => t.id === item.transporter_id)
-              ?.name
+            ?.name
           : null) ??
         "—";
       return {
@@ -375,6 +384,8 @@ export const ShipmentDetailView = ({ shipmentId }: ShipmentDetailViewProps) => {
   const [isEditModalOpen, setIsEditModalOpen] = useState(false);
   const [removingIndex, setRemovingIndex] = useState<number | null>(null);
   const [isDeleteDialogOpen, setIsDeleteDialogOpen] = useState(false);
+  const [viewDocsIndex, setViewDocsIndex] = useState<number | null>(null);
+  const [isDocsModalOpen, setIsDocsModalOpen] = useState(false);
 
   // Containers selectable in edit modal: current assignment's + available (price-requested), deduped
   const editModalContainers = useMemo(() => {
@@ -506,6 +517,11 @@ export const ShipmentDetailView = ({ shipmentId }: ShipmentDetailViewProps) => {
         setRemovingIndex(null);
       },
     });
+  };
+
+  const handleViewDocs = (index: number) => {
+    setViewDocsIndex(index);
+    setIsDocsModalOpen(true);
   };
 
   return (
@@ -672,25 +688,25 @@ export const ShipmentDetailView = ({ shipmentId }: ShipmentDetailViewProps) => {
                               className={cn(
                                 "capitalize text-[10px] px-2.5 py-0.5 h-6 font-bold",
                                 ship.status === "created" &&
-                                  "bg-zinc-50 text-zinc-700 border-zinc-200",
+                                "bg-zinc-50 text-zinc-700 border-zinc-200",
                                 ship.status === "price_requested" &&
-                                  "bg-amber-50 text-amber-700 border-amber-200",
+                                "bg-amber-50 text-amber-700 border-amber-200",
                                 ship.status === "priced" &&
-                                  "bg-blue-50 text-blue-700 border-blue-200",
+                                "bg-blue-50 text-blue-700 border-blue-200",
                                 ship.status === "accepted_by_shipper" &&
-                                  "bg-green-50 text-green-700 border-green-200",
+                                "bg-green-50 text-green-700 border-green-200",
                                 ship.status === "rejected_by_shipper" &&
-                                  "bg-red-50 text-red-700 border-red-200",
+                                "bg-red-50 text-red-700 border-red-200",
                                 ship.status === "allocated" &&
-                                  "bg-indigo-50 text-indigo-700 border-indigo-200",
+                                "bg-indigo-50 text-indigo-700 border-indigo-200",
                                 ship.status === "ready_for_pickup" &&
-                                  "bg-violet-50 text-violet-700 border-violet-200",
+                                "bg-violet-50 text-violet-700 border-violet-200",
                                 ship.status === "in_transit" &&
-                                  "bg-emerald-50 text-emerald-700 border-emerald-200",
+                                "bg-emerald-50 text-emerald-700 border-emerald-200",
                                 ship.status === "delivered" &&
-                                  "bg-brand-primary/10 text-brand-primary border-brand-primary/20",
+                                "bg-brand-primary/10 text-brand-primary border-brand-primary/20",
                                 ship.status === "completed" &&
-                                  "bg-zinc-900 text-white border-zinc-900",
+                                "bg-zinc-900 text-white border-zinc-900",
                               )}
                             >
                               {ship.status.replace(/_/g, " ")}
@@ -736,9 +752,9 @@ export const ShipmentDetailView = ({ shipmentId }: ShipmentDetailViewProps) => {
                         : doc.document_type === "BILL_OF_LADING"
                           ? "Bill of Lading"
                           : doc.document_type
-                              .replace(/_/g, " ")
-                              .toLowerCase()
-                              .replace(/\b\w/g, (c) => c.toUpperCase());
+                            .replace(/_/g, " ")
+                            .toLowerCase()
+                            .replace(/\b\w/g, (c) => c.toUpperCase());
                     const color =
                       doc.document_type === "PACKING_LIST"
                         ? "text-amber-600 bg-amber-50 dark:bg-amber-950/30 dark:text-amber-400"
@@ -1158,25 +1174,37 @@ export const ShipmentDetailView = ({ shipmentId }: ShipmentDetailViewProps) => {
                             </div>
                             {assignment.shipItemId != null && (
                               <div className="flex gap-2 pt-2 border-t">
-                                <Button
-                                  variant="outline"
-                                  size="sm"
-                                  onClick={() => handleEdit(index)}
-                                  disabled={isUpdating || isDeleting}
-                                  className="flex-1 h-8"
-                                >
-                                  <Edit className="h-3.5 w-3.5 mr-1.5" /> Edit
-                                </Button>
-                                <Button
-                                  variant="outline"
-                                  size="sm"
-                                  onClick={() => handleRemoveClick(index)}
-                                  disabled={isUpdating || isDeleting}
-                                  className="flex-1 h-8 text-red-600"
-                                >
-                                  <Trash2 className="h-3.5 w-3.5 mr-1.5" />{" "}
-                                  Remove
-                                </Button>
+                                <DropdownMenu>
+                                  <DropdownMenuTrigger asChild>
+                                    <Button
+                                      variant="outline"
+                                      size="sm"
+                                      className="w-full h-8"
+                                    >
+                                      <span className="sr-only">Open menu</span>
+                                      <MoreHorizontal className="h-4 w-4" />
+                                      <span className="ml-2">Actions</span>
+                                    </Button>
+                                  </DropdownMenuTrigger>
+                                  <DropdownMenuContent align="end">
+                                    <DropdownMenuItem onClick={() => handleViewDocs(index)}>
+                                      <Eye className="mr-2 h-4 w-4" />
+                                      <span>View Docs</span>
+                                    </DropdownMenuItem>
+                                    <DropdownMenuItem onClick={() => handleEdit(index)}>
+                                      <Edit className="mr-2 h-4 w-4" />
+                                      <span>Edit</span>
+                                    </DropdownMenuItem>
+                                    <DropdownMenuSeparator />
+                                    <DropdownMenuItem
+                                      onClick={() => handleRemoveClick(index)}
+                                      className="text-red-600"
+                                    >
+                                      <Trash2 className="mr-2 h-4 w-4" />
+                                      <span>Remove</span>
+                                    </DropdownMenuItem>
+                                  </DropdownMenuContent>
+                                </DropdownMenu>
                               </div>
                             )}
                           </div>
@@ -1240,48 +1268,43 @@ export const ShipmentDetailView = ({ shipmentId }: ShipmentDetailViewProps) => {
                                 </TableCell>
                                 <TableCell className="text-right">
                                   {assignment.shipItemId != null ? (
-                                    <div className="flex gap-1 justify-end">
-                                      <TooltipProvider>
-                                        <Tooltip>
-                                          <TooltipTrigger asChild>
-                                            <Button
-                                              variant="outline"
-                                              size="icon"
-                                              onClick={() => handleEdit(index)}
-                                              disabled={
-                                                isUpdating || isDeleting
-                                              }
-                                              className="h-8 w-8"
-                                            >
-                                              <Edit className="h-3.5 w-3.5" />
-                                            </Button>
-                                          </TooltipTrigger>
-                                          <TooltipContent>Edit</TooltipContent>
-                                        </Tooltip>
-                                      </TooltipProvider>
-                                      <TooltipProvider>
-                                        <Tooltip>
-                                          <TooltipTrigger asChild>
-                                            <Button
-                                              variant="outline"
-                                              size="icon"
-                                              onClick={() =>
-                                                handleRemoveClick(index)
-                                              }
-                                              disabled={
-                                                isUpdating || isDeleting
-                                              }
-                                              className="h-8 w-8 text-red-600"
-                                            >
-                                              <Trash2 className="h-3.5 w-3.5" />
-                                            </Button>
-                                          </TooltipTrigger>
-                                          <TooltipContent>
-                                            Remove
-                                          </TooltipContent>
-                                        </Tooltip>
-                                      </TooltipProvider>
-                                    </div>
+                                    <DropdownMenu>
+                                      <DropdownMenuTrigger asChild>
+                                        <Button
+                                          variant="ghost"
+                                          className="h-8 w-8 p-0"
+                                        >
+                                          <span className="sr-only">
+                                            Open menu
+                                          </span>
+                                          <MoreHorizontal className="h-4 w-4" />
+                                        </Button>
+                                      </DropdownMenuTrigger>
+                                      <DropdownMenuContent align="end">
+                                        <DropdownMenuItem
+                                          onClick={() => handleViewDocs(index)}
+                                        >
+                                          <Eye className="mr-2 h-4 w-4" />
+                                          <span>View Docs</span>
+                                        </DropdownMenuItem>
+                                        <DropdownMenuItem
+                                          onClick={() => handleEdit(index)}
+                                        >
+                                          <Edit className="mr-2 h-4 w-4" />
+                                          <span>Edit</span>
+                                        </DropdownMenuItem>
+                                        <DropdownMenuSeparator />
+                                        <DropdownMenuItem
+                                          onClick={() =>
+                                            handleRemoveClick(index)
+                                          }
+                                          className="text-red-600"
+                                        >
+                                          <Trash2 className="mr-2 h-4 w-4" />
+                                          <span>Remove</span>
+                                        </DropdownMenuItem>
+                                      </DropdownMenuContent>
+                                    </DropdownMenu>
                                   ) : (
                                     <span className="text-xs text-zinc-400">
                                       —
@@ -1427,6 +1450,17 @@ export const ShipmentDetailView = ({ shipmentId }: ShipmentDetailViewProps) => {
             </DialogFooter>
           </DialogContent>
         </Dialog>
+
+        {/* View Documents Modal */}
+        <ShipItemDocumentsModal
+          open={isDocsModalOpen}
+          onOpenChange={setIsDocsModalOpen}
+          shipItemId={
+            viewDocsIndex !== null && displayAssignments[viewDocsIndex]?.shipItemId
+              ? displayAssignments[viewDocsIndex].shipItemId
+              : null
+          }
+        />
       </div>
     </ProtectedRoute>
   );
