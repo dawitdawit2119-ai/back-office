@@ -30,10 +30,6 @@ import {
 } from "@/app/modules/dashboard/cs/organization/hooks/use-organizations";
 import { OrganizationCombobox } from "./organization-combobox";
 
-/* -------------------------------------------------------------------------- */
-/*                        User-friendly error messages                        */
-/* -------------------------------------------------------------------------- */
-
 const FIELD_LABELS: Record<string, string> = {
   username: "Username",
   email: "Email",
