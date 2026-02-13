@@ -48,9 +48,22 @@ export interface Facility {
 }
 
 export interface ShipmentDetailsInfo {
-  bill_of_lading_number: string;
-  pickup_number: string;
-  delivery_number: string;
+  bill_of_lading_number?: string;
+  pickup_number?: string;
+  delivery_number?: string;
+  notes?: string;
+}
+
+/** Shipper info returned by GET /cs/ship/{id} */
+export interface ShipShipper {
+  id: number;
+  name: string;
+  email: string;
+  phone: string;
+  type: string;
+  created_at: string;
+  updated_at: string;
+  deleted?: boolean;
 }
 
 // Ship types for /cs/ship endpoint
@@ -61,12 +74,18 @@ export interface ShipmentDetail {
   destination: string;
   pickup_date: string;
   delivery_date: string;
-  pickup_facility: Facility;
-  delivery_facility: Facility;
-  shipment_details: ShipmentDetailsInfo;
+  pickup_facility?: Facility;
+  delivery_facility?: Facility;
+  shipment_details?: ShipmentDetailsInfo;
   status: string;
   ship_number?: string;
+  tracking_number?: string;
   containers?: ApiContainer[];
+  shipper?: ShipShipper;
+  created_at?: string;
+  updated_at?: string;
+  deleted?: boolean;
+  organization_id?: number;
 }
 
 // Ship types for /cs/ship endpoint

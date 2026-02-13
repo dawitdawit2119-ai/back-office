@@ -26,6 +26,9 @@ import {
   AlertTriangle,
   Eye,
   MoreHorizontal,
+  Building2,
+  Mail,
+  Phone,
 } from "lucide-react";
 import Link from "next/link";
 import {
@@ -92,6 +95,8 @@ interface Assignment {
   containers: Container[];
   transporter: string;
   price: number;
+  /** Ship item status from API (e.g. started, delivered) */
+  status?: string;
 }
 
 interface ShipmentDetailViewProps {
@@ -383,6 +388,7 @@ export const ShipmentDetailView = ({ shipmentId }: ShipmentDetailViewProps) => {
         containers: mappedContainers,
         transporter: transporterName,
         price: parseFloat(String(item.computed_price)) || 0,
+        status: item.status ?? undefined,
       };
     });
   }, [shipItemsData?.items, availableTransporters]);
@@ -728,24 +734,34 @@ export const ShipmentDetailView = ({ shipmentId }: ShipmentDetailViewProps) => {
                                 "capitalize text-[10px] px-2.5 py-0.5 h-6 font-bold",
                                 ship.status === "created" &&
                                   "bg-zinc-50 text-zinc-700 border-zinc-200",
+                                "bg-zinc-50 text-zinc-700 border-zinc-200",
                                 ship.status === "price_requested" &&
                                   "bg-amber-50 text-amber-700 border-amber-200",
+                                "bg-amber-50 text-amber-700 border-amber-200",
                                 ship.status === "priced" &&
                                   "bg-blue-50 text-blue-700 border-blue-200",
+                                "bg-blue-50 text-blue-700 border-blue-200",
                                 ship.status === "accepted_by_shipper" &&
                                   "bg-green-50 text-green-700 border-green-200",
+                                "bg-green-50 text-green-700 border-green-200",
                                 ship.status === "rejected_by_shipper" &&
                                   "bg-red-50 text-red-700 border-red-200",
+                                "bg-red-50 text-red-700 border-red-200",
                                 ship.status === "allocated" &&
                                   "bg-indigo-50 text-indigo-700 border-indigo-200",
+                                "bg-indigo-50 text-indigo-700 border-indigo-200",
                                 ship.status === "ready_for_pickup" &&
                                   "bg-violet-50 text-violet-700 border-violet-200",
+                                "bg-violet-50 text-violet-700 border-violet-200",
                                 ship.status === "in_transit" &&
                                   "bg-emerald-50 text-emerald-700 border-emerald-200",
+                                "bg-emerald-50 text-emerald-700 border-emerald-200",
                                 ship.status === "delivered" &&
                                   "bg-brand-primary/10 text-brand-primary border-brand-primary/20",
+                                "bg-brand-primary/10 text-brand-primary border-brand-primary/20",
                                 ship.status === "completed" &&
                                   "bg-zinc-900 text-white border-zinc-900",
+                                "bg-zinc-900 text-white border-zinc-900",
                               )}
                             >
                               {ship.status.replace(/_/g, " ")}
@@ -774,80 +790,321 @@ export const ShipmentDetailView = ({ shipmentId }: ShipmentDetailViewProps) => {
               </CardContent>
             </Card>
 
-            {/* Associated Documents - from GET /cs/{ship_id}/documents */}
-            <Card className="border-zinc-200 dark:border-zinc-800 shadow-sm">
-              <CardHeader className="pb-4">
-                <CardTitle className="text-lg font-semibold flex items-center gap-2">
-                  <FileText className="h-5 w-5 text-zinc-600 dark:text-zinc-400" />
-                  Associated Documents
-                </CardTitle>
-              </CardHeader>
-              <CardContent>
-                <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
-                  {(shipDocumentsData?.documents ?? []).map((doc) => {
-                    const label =
-                      doc.document_type === "PACKING_LIST"
-                        ? "Packing List"
-                        : doc.document_type === "BILL_OF_LADING"
-                          ? "Bill of Lading"
-                          : doc.document_type
-                              .replace(/_/g, " ")
-                              .toLowerCase()
-                              .replace(/\b\w/g, (c) => c.toUpperCase());
-                    const color =
-                      doc.document_type === "PACKING_LIST"
-                        ? "text-amber-600 bg-amber-50 dark:bg-amber-950/30 dark:text-amber-400"
-                        : "text-blue-600 bg-blue-50 dark:bg-blue-950/30 dark:text-blue-400";
-                    return (
-                      <div
-                        key={doc.id}
-                        className="group relative flex items-center justify-between p-4 bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 rounded-xl hover:border-brand-primary/50 hover:shadow-md transition-all"
-                      >
-                        <div className="flex items-center gap-3">
-                          <div className={cn("p-2.5 rounded-lg", color)}>
-                            <FileText className="h-5 w-5" />
-                          </div>
-                          <div>
-                            <span className="text-sm font-bold text-zinc-900 dark:text-zinc-100 block">
-                              {label}
-                            </span>
-                            {doc.status && (
-                              <span className="text-[10px] uppercase tracking-wide text-zinc-500 dark:text-zinc-400">
-                                {doc.status}
-                              </span>
-                            )}
-                          </div>
-                        </div>
-                        {doc.presigned_url ? (
-                          <Button
-                            variant="ghost"
-                            size="icon"
-                            className="h-10 w-10 text-zinc-400 hover:text-brand-primary hover:bg-brand-primary/5 rounded-full transition-colors shrink-0"
-                            title={`View ${label}`}
-                            onClick={() =>
-                              window.open(
-                                doc.presigned_url,
-                                "_blank",
-                                "noopener,noreferrer",
-                              )
-                            }
-                          >
-                            <Eye className="h-5 w-5" />
-                          </Button>
-                        ) : null}
-                      </div>
-                    );
-                  })}
-                  {shipDocumentsData &&
-                    shipDocumentsData.documents.length === 0 && (
-                      <p className="text-sm text-zinc-500 dark:text-zinc-400 col-span-full">
-                        No documents available for this ship.
+            {/* Shipper + Associated Documents on one row */}
+            <div className="flex flex-col lg:flex-row gap-4">
+              {/* Shipper Information - from GET /cs/ship/{id} */}
+              {!isShipLoading && ship?.shipper && (
+                <Card className="border-zinc-200 dark:border-zinc-800 shadow-sm lg:flex-1 lg:min-w-0">
+                  <CardHeader className="pb-4">
+                    <CardTitle className="text-lg font-semibold flex items-center gap-2">
+                      <Building2 className="h-5 w-5 text-zinc-600 dark:text-zinc-400" />
+                      Shipper
+                    </CardTitle>
+                  </CardHeader>
+                  <CardContent className="pt-2">
+                    <div className="flex flex-col gap-3">
+                      <p className="font-medium text-zinc-900 dark:text-zinc-100">
+                        {ship.shipper.name}
                       </p>
-                    )}
-                </div>
-              </CardContent>
-            </Card>
+                      {ship.shipper.email && (
+                        <p className="text-sm text-zinc-600 dark:text-zinc-400 flex items-center gap-2">
+                          <Mail className="h-4 w-4 shrink-0" />
+                          <a
+                            href={`mailto:${ship.shipper.email}`}
+                            className="hover:underline"
+                          >
+                            {ship.shipper.email}
+                          </a>
+                        </p>
+                      )}
+                      {ship.shipper.phone && (
+                        <p className="text-sm text-zinc-600 dark:text-zinc-400 flex items-center gap-2">
+                          <Phone className="h-4 w-4 shrink-0" />
+                          <a
+                            href={`tel:${ship.shipper.phone}`}
+                            className="hover:underline"
+                          >
+                            {ship.shipper.phone}
+                          </a>
+                        </p>
+                      )}
+                    </div>
+                  </CardContent>
+                </Card>
+              )}
 
+              {/* Associated Documents - from GET /cs/{ship_id}/documents */}
+              <Card className="border-zinc-200 dark:border-zinc-800 shadow-sm lg:flex-1 lg:min-w-0">
+                <CardHeader className="pb-4">
+                  <CardTitle className="text-lg font-semibold flex items-center gap-2">
+                    <FileText className="h-5 w-5 text-zinc-600 dark:text-zinc-400" />
+                    Associated Documents
+                  </CardTitle>
+                </CardHeader>
+                <CardContent>
+                  <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+                    {(shipDocumentsData?.documents ?? []).map((doc) => {
+                      const label =
+                        doc.document_type === "PACKING_LIST"
+                          ? "Packing List"
+                          : doc.document_type === "BILL_OF_LADING"
+                            ? "Bill of Lading"
+                            : doc.document_type
+                                .replace(/_/g, " ")
+                                .toLowerCase()
+                                .replace(/\b\w/g, (c) => c.toUpperCase());
+                      const color =
+                        doc.document_type === "PACKING_LIST"
+                          ? "text-amber-600 bg-amber-50 dark:bg-amber-950/30 dark:text-amber-400"
+                          : "text-blue-600 bg-blue-50 dark:bg-blue-950/30 dark:text-blue-400";
+                      return (
+                        <div
+                          key={doc.id}
+                          className="group relative flex items-center justify-between p-4 bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 rounded-xl hover:border-brand-primary/50 hover:shadow-md transition-all"
+                        >
+                          <div className="flex items-center gap-3">
+                            <div className={cn("p-2.5 rounded-lg", color)}>
+                              <FileText className="h-5 w-5" />
+                            </div>
+                            <div>
+                              <span className="text-sm font-bold text-zinc-900 dark:text-zinc-100 block">
+                                {label}
+                              </span>
+                              {doc.status && (
+                                <span className="text-[10px] uppercase tracking-wide text-zinc-500 dark:text-zinc-400">
+                                  {doc.status}
+                                </span>
+                              )}
+                            </div>
+                          </div>
+                          {doc.presigned_url ? (
+                            <Button
+                              variant="ghost"
+                              size="icon"
+                              className="h-10 w-10 text-zinc-400 hover:text-brand-primary hover:bg-brand-primary/5 rounded-full transition-colors shrink-0"
+                              title={`View ${label}`}
+                              onClick={() =>
+                                window.open(
+                                  doc.presigned_url,
+                                  "_blank",
+                                  "noopener,noreferrer",
+                                )
+                              }
+                            >
+                              <Eye className="h-5 w-5" />
+                            </Button>
+                          ) : null}
+                        </div>
+                      );
+                    })}
+                    {shipDocumentsData &&
+                      shipDocumentsData.documents.length === 0 && (
+                        <p className="text-sm text-zinc-500 dark:text-zinc-400 col-span-full">
+                          No documents available for this ship.
+                        </p>
+                      )}
+                  </div>
+                </CardContent>
+              </Card>
+            </div>
+
+            {/* Price Requested Containers - hidden when ship is accepted_by_shipper */}
+            {ship && ship.status !== "accepted_by_shipper" && (
+              <Card className="border-zinc-200 dark:border-zinc-800 shadow-sm">
+                <CardHeader className="pb-4">
+                  <CardTitle className="text-base font-bold text-zinc-900 dark:text-zinc-50 flex items-center justify-between gap-2">
+                    <div className="flex items-center gap-2">
+                      <Package className="h-5 w-5 text-brand-primary" />
+                      Price Requested Containers
+                      <Badge
+                        variant="secondary"
+                        className="ml-2 bg-brand-primary/10 text-brand-primary border-transparent h-5 text-[10px] font-bold"
+                      >
+                        {availableContainers.length}
+                      </Badge>
+                    </div>
+                  </CardTitle>
+                </CardHeader>
+                <CardContent>
+                  {isContainersLoading ? (
+                    <>
+                      <div className="grid grid-cols-1 gap-3 md:hidden">
+                        {Array.from({ length: 3 }).map((_, i) => (
+                          <div
+                            key={i}
+                            className="p-4 border rounded-lg bg-zinc-50 dark:bg-zinc-900/50 space-y-3"
+                          >
+                            <div className="flex justify-between">
+                              <Skeleton className="h-4 w-24" />
+                              <Skeleton className="h-5 w-16" />
+                            </div>
+                            <div className="grid grid-cols-2 gap-2">
+                              <Skeleton className="h-3 w-12" />
+                              <Skeleton className="h-3 w-20" />
+                            </div>
+                          </div>
+                        ))}
+                      </div>
+                      <div className="hidden xl:block rounded-lg border border-zinc-200 dark:border-zinc-800 overflow-x-auto">
+                        <Table>
+                          <TableHeader>
+                            <TableRow className="bg-zinc-50 dark:bg-zinc-900/50 hover:bg-transparent">
+                              <TableHead className="font-bold text-zinc-800 dark:text-zinc-300 uppercase text-xs tracking-widest">
+                                Container Name
+                              </TableHead>
+                              <TableHead className="font-bold text-zinc-800 dark:text-zinc-300 uppercase text-xs tracking-widest">
+                                Type
+                              </TableHead>
+                              <TableHead className="font-bold text-zinc-800 dark:text-zinc-300 uppercase text-xs tracking-widest">
+                                Weight
+                              </TableHead>
+                              <TableHead className="font-bold text-zinc-800 dark:text-zinc-300 uppercase text-xs tracking-widest">
+                                Contents
+                              </TableHead>
+                              <TableHead className="font-bold text-zinc-800 dark:text-zinc-300 uppercase text-xs tracking-widest">
+                                Status
+                              </TableHead>
+                            </TableRow>
+                          </TableHeader>
+                          <TableBody>
+                            {Array.from({ length: 3 }).map((_, i) => (
+                              <TableRow key={i}>
+                                <TableCell>
+                                  <Skeleton className="h-4 w-20" />
+                                </TableCell>
+                                <TableCell>
+                                  <Skeleton className="h-4 w-32" />
+                                </TableCell>
+                                <TableCell>
+                                  <Skeleton className="h-4 w-12" />
+                                </TableCell>
+                                <TableCell>
+                                  <Skeleton className="h-4 w-32" />
+                                </TableCell>
+                                <TableCell>
+                                  <Skeleton className="h-5 w-20 rounded-full" />
+                                </TableCell>
+                              </TableRow>
+                            ))}
+                          </TableBody>
+                        </Table>
+                      </div>
+                    </>
+                  ) : availableContainers.length === 0 ? (
+                    <div className="text-center py-12">
+                      <Package className="mx-auto h-12 w-12 text-zinc-300 dark:text-zinc-700" />
+                      <p className="mt-4 text-sm font-medium text-zinc-500 dark:text-zinc-400">
+                        No containers remaining
+                      </p>
+                      <p className="mt-1 text-xs text-zinc-400 dark:text-zinc-500">
+                        All containers have been assigned
+                      </p>
+                    </div>
+                  ) : (
+                    <>
+                      <div className="grid grid-cols-1 gap-3 md:hidden">
+                        {availableContainers.map((container) => (
+                          <div
+                            key={container.id}
+                            className="p-4 border rounded-lg bg-zinc-50 dark:bg-zinc-900/50"
+                          >
+                            <div className="flex justify-between items-start mb-2">
+                              <div>
+                                <p className="text-xs font-mono font-bold text-zinc-900 dark:text-zinc-100">
+                                  {container.containerName ?? container.id}
+                                </p>
+                                <p className="text-[10px] text-zinc-500">
+                                  {container.type}
+                                </p>
+                              </div>
+                              <Badge
+                                variant="outline"
+                                className="bg-brand-primary/10 text-brand-primary border-brand-primary/20"
+                              >
+                                Available
+                              </Badge>
+                            </div>
+                            <div className="grid grid-cols-2 gap-2 mt-2">
+                              <div>
+                                <div className="bg-zinc-100/50 dark:bg-zinc-800/50 px-2 py-1 rounded mb-1">
+                                  <p className="text-[10px] uppercase tracking-wider text-zinc-800 dark:text-zinc-300 font-bold">
+                                    Weight
+                                  </p>
+                                </div>
+                                <p className="text-xs px-2">
+                                  {container.weight}
+                                  {container.weightUnit
+                                    ? ` ${container.weightUnit}`
+                                    : ""}
+                                </p>
+                              </div>
+                              <div>
+                                <div className="bg-zinc-100/50 dark:bg-zinc-800/50 px-2 py-1 rounded mb-1">
+                                  <p className="text-[10px] uppercase tracking-wider text-zinc-800 dark:text-zinc-300 font-bold">
+                                    Contents
+                                  </p>
+                                </div>
+                                <p className="text-xs truncate px-2">
+                                  {container.contents}
+                                </p>
+                              </div>
+                            </div>
+                          </div>
+                        ))}
+                      </div>
+                      <div className="hidden xl:block rounded-lg border border-zinc-200 dark:border-zinc-800 overflow-x-auto">
+                        <Table>
+                          <TableHeader>
+                            <TableRow className="bg-zinc-50 dark:bg-zinc-900/50 hover:bg-transparent">
+                              <TableHead className="font-bold text-zinc-800 dark:text-zinc-300 uppercase text-xs tracking-widest">
+                                Container Name
+                              </TableHead>
+                              <TableHead className="font-bold text-zinc-800 dark:text-zinc-300 uppercase text-xs tracking-widest">
+                                Type
+                              </TableHead>
+                              <TableHead className="font-bold text-zinc-800 dark:text-zinc-300 uppercase text-xs tracking-widest">
+                                Weight
+                              </TableHead>
+                              <TableHead className="font-bold text-zinc-800 dark:text-zinc-300 uppercase text-xs tracking-widest">
+                                Contents
+                              </TableHead>
+                              <TableHead className="font-bold text-zinc-800 dark:text-zinc-300 uppercase text-xs tracking-widest">
+                                Status
+                              </TableHead>
+                            </TableRow>
+                          </TableHeader>
+                          <TableBody>
+                            {availableContainers.map((container) => (
+                              <TableRow key={container.id}>
+                                <TableCell className="font-medium font-mono text-zinc-900 dark:text-zinc-100">
+                                  {container.containerName ?? container.id}
+                                </TableCell>
+                                <TableCell>{container.type}</TableCell>
+                                <TableCell>
+                                  {container.weight}
+                                  {container.weightUnit
+                                    ? ` ${container.weightUnit}`
+                                    : ""}
+                                </TableCell>
+                                <TableCell>{container.contents}</TableCell>
+                                <TableCell>
+                                  <Badge
+                                    variant="outline"
+                                    className="bg-brand-primary/10 text-brand-primary border-brand-primary/20"
+                                  >
+                                    Price Requested
+                                  </Badge>
+                                </TableCell>
+                              </TableRow>
+                            ))}
+                          </TableBody>
+                        </Table>
+                      </div>
+                    </>
+                  )}
+                </CardContent>
+              </Card>
+            )}
             {/* Price Requested Containers - hidden when ship is accepted_by_shipper */}
             {ship && ship.status !== "accepted_by_shipper" && (
               <Card className="border-zinc-200 dark:border-zinc-800 shadow-sm">
@@ -1140,7 +1397,7 @@ export const ShipmentDetailView = ({ shipmentId }: ShipmentDetailViewProps) => {
                                 Containers
                               </TableHead>
                               <TableHead className="font-bold text-zinc-800 dark:text-zinc-300 uppercase text-xs tracking-widest">
-                                Transporter
+                                Status
                               </TableHead>
                               <TableHead className="font-bold text-zinc-800 dark:text-zinc-300 uppercase text-xs tracking-widest text-right">
                                 Price
@@ -1160,7 +1417,7 @@ export const ShipmentDetailView = ({ shipmentId }: ShipmentDetailViewProps) => {
                                   <Skeleton className="h-4 w-32" />
                                 </TableCell>
                                 <TableCell>
-                                  <Skeleton className="h-4 w-32" />
+                                  <Skeleton className="h-5 w-16" />
                                 </TableCell>
                                 <TableCell>
                                   <Skeleton className="h-4 w-16 ml-auto" />
@@ -1189,19 +1446,27 @@ export const ShipmentDetailView = ({ shipmentId }: ShipmentDetailViewProps) => {
                                   {assignment.date.toLocaleDateString()}
                                 </span>
                               </div>
-                              <div className="flex items-center gap-1 font-bold">
-                                {assignment.price.toLocaleString()}
+                              <div className="flex items-center gap-2">
+                                {assignment.status && (
+                                  <Badge
+                                    variant="outline"
+                                    className={cn(
+                                      "capitalize text-[10px]",
+                                      assignment.status.toLowerCase() ===
+                                        "delivered" &&
+                                        "bg-emerald-50 text-emerald-700 border-emerald-200",
+                                      assignment.status.toLowerCase() ===
+                                        "started" &&
+                                        "bg-blue-50 text-blue-700 border-blue-200",
+                                    )}
+                                  >
+                                    {assignment.status.replace(/_/g, " ")}
+                                  </Badge>
+                                )}
+                                <span className="font-bold">
+                                  {assignment.price.toLocaleString()}
+                                </span>
                               </div>
-                            </div>
-                            <div className="mb-3">
-                              <div className="bg-zinc-100/50 dark:bg-zinc-800/50 px-2 py-1 rounded mb-1">
-                                <p className="text-[10px] uppercase text-zinc-800 dark:text-zinc-300 font-bold">
-                                  Transporter
-                                </p>
-                              </div>
-                              <p className="text-sm font-medium px-2">
-                                {assignment.transporter}
-                              </p>
                             </div>
                             <div className="mb-4">
                               <div className="bg-zinc-100/50 dark:bg-zinc-800/50 px-2 py-1 rounded mb-1">
@@ -1283,7 +1548,7 @@ export const ShipmentDetailView = ({ shipmentId }: ShipmentDetailViewProps) => {
                                 Containers
                               </TableHead>
                               <TableHead className="font-bold text-zinc-800 dark:text-zinc-300 uppercase text-xs tracking-wider">
-                                Transporter
+                                Status
                               </TableHead>
                               <TableHead className="font-bold text-zinc-800 dark:text-zinc-300 uppercase text-xs tracking-wider text-right whitespace-nowrap">
                                 Price (ETB)
@@ -1317,8 +1582,27 @@ export const ShipmentDetailView = ({ shipmentId }: ShipmentDetailViewProps) => {
                                     ))}
                                   </div>
                                 </TableCell>
-                                <TableCell className="font-medium max-w-[140px] truncate">
-                                  {assignment.transporter}
+                                <TableCell>
+                                  {assignment.status ? (
+                                    <Badge
+                                      variant="outline"
+                                      className={cn(
+                                        "capitalize text-xs",
+                                        assignment.status.toLowerCase() ===
+                                          "delivered" &&
+                                          "bg-emerald-50 text-emerald-700 border-emerald-200 dark:bg-emerald-950/50 dark:text-emerald-400",
+                                        assignment.status.toLowerCase() ===
+                                          "started" &&
+                                          "bg-blue-50 text-blue-700 border-blue-200 dark:bg-blue-950/50 dark:text-blue-400",
+                                      )}
+                                    >
+                                      {assignment.status.replace(/_/g, " ")}
+                                    </Badge>
+                                  ) : (
+                                    <span className="text-muted-foreground text-xs">
+                                      —
+                                    </span>
+                                  )}
                                 </TableCell>
                                 <TableCell className="font-semibold text-right whitespace-nowrap">
                                   <div className="flex items-center gap-1 justify-end">
@@ -1532,10 +1816,9 @@ export const ShipmentDetailView = ({ shipmentId }: ShipmentDetailViewProps) => {
           open={isDocsModalOpen}
           onOpenChange={setIsDocsModalOpen}
           shipItemId={
-            viewDocsIndex !== null &&
-            displayAssignments[viewDocsIndex]?.shipItemId
-              ? displayAssignments[viewDocsIndex].shipItemId
-              : null
+            viewDocsIndex === null
+              ? null
+              : (displayAssignments[viewDocsIndex]?.shipItemId ?? null)
           }
         />
 
