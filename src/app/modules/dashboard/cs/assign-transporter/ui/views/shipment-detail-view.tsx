@@ -54,6 +54,7 @@ import {
 import { AssignmentBar } from "../components/assignment-bar";
 import { EditAssignmentModal } from "../components/edit-assignment-modal";
 import { ShipItemDocumentsModal } from "../components/ship-item-documents-modal";
+import { ShipItemTrackingSheet } from "../components/ship-item-tracking-sheet";
 import type { Container } from "../components/container-selector";
 import type { Transporter } from "../components/transporter-selector";
 import type {
@@ -98,11 +99,7 @@ interface ShipmentDetailViewProps {
 }
 
 export const ShipmentDetailView = ({ shipmentId }: ShipmentDetailViewProps) => {
-  // Fetch suggested transporters from API
-  const { data: suggestedTransportersData, isError: isTransportersError } =
-    useSuggestedTransporters(shipmentId);
-
-  // Fetch ship details
+  // Fetch ship details first (needed to decide if we fetch transporter data)
   const {
     data: ship,
     isLoading: isShipLoading,
@@ -110,13 +107,24 @@ export const ShipmentDetailView = ({ shipmentId }: ShipmentDetailViewProps) => {
     error: shipError,
   } = useShipDetail(shipmentId);
 
-  // Fetch transporter quotes
+  const showTransporterSuggestions =
+    !!ship && ship.status !== "accepted_by_shipper";
+
+  // Fetch suggested transporters (disabled when ship accepted by shipper)
+  const { data: suggestedTransportersData, isError: isTransportersError } =
+    useSuggestedTransporters(shipmentId, {
+      enabled: showTransporterSuggestions,
+    });
+
+  // Fetch transporter quotes (disabled when ship accepted by shipper)
   const {
     data: transporterQuotes,
     isLoading: isQuotesLoading,
     isError: isQuotesError,
     error: quotesError,
-  } = useTransporterQuotes(shipmentId);
+  } = useTransporterQuotes(shipmentId, {
+    enabled: showTransporterSuggestions,
+  });
 
   // Fetch ship documents (CS read-only)
   const { data: shipDocumentsData } = useShipDocuments(shipmentId);
@@ -168,12 +176,11 @@ export const ShipmentDetailView = ({ shipmentId }: ShipmentDetailViewProps) => {
 
   // Assignment mutations
   const { mutate: assignTransporter } = useAssignTransporter();
-  const { mutate: updateShipItem, isPending: isUpdating } = useUpdateShipItem();
+  const { mutate: updateShipItem } = useUpdateShipItem();
   const { mutate: deleteShipItem, isPending: isDeleting } = useDeleteShipItem();
 
   // Confirm price mutation
   const { mutate: confirmPrice, isPending: isConfirming } = useConfirmPrice();
-
 
   const availableTransporters: Transporter[] = useMemo(() => {
     // 1. Map from quote API (priority)
@@ -367,7 +374,7 @@ export const ShipmentDetailView = ({ shipmentId }: ShipmentDetailViewProps) => {
         item.transporter_name ??
         (item.transporter_id != null
           ? availableTransporters.find((t) => t.id === item.transporter_id)
-            ?.name
+              ?.name
           : null) ??
         "—";
       return {
@@ -386,6 +393,10 @@ export const ShipmentDetailView = ({ shipmentId }: ShipmentDetailViewProps) => {
   const [isDeleteDialogOpen, setIsDeleteDialogOpen] = useState(false);
   const [viewDocsIndex, setViewDocsIndex] = useState<number | null>(null);
   const [isDocsModalOpen, setIsDocsModalOpen] = useState(false);
+  const [trackingShipItemId, setTrackingShipItemId] = useState<number | null>(
+    null,
+  );
+  const [trackingSheetOpen, setTrackingSheetOpen] = useState(false);
 
   // Containers selectable in edit modal: current assignment's + available (price-requested), deduped
   const editModalContainers = useMemo(() => {
@@ -524,6 +535,14 @@ export const ShipmentDetailView = ({ shipmentId }: ShipmentDetailViewProps) => {
     setIsDocsModalOpen(true);
   };
 
+  const handleTrack = (index: number) => {
+    const shipItemId = displayAssignments[index]?.shipItemId ?? null;
+    if (shipItemId != null) {
+      setTrackingShipItemId(shipItemId);
+      setTrackingSheetOpen(true);
+    }
+  };
+
   return (
     <ProtectedRoute allowedRoles={["cs"]}>
       <div className="flex flex-1 flex-col gap-6 p-4 md:p-6 lg:p-8 pt-4 md:pt-6 lg:pt-8 min-w-0">
@@ -585,6 +604,26 @@ export const ShipmentDetailView = ({ shipmentId }: ShipmentDetailViewProps) => {
             </div>
           </div>
         </div>
+
+        {/* Banner when ship is accepted by shipper */}
+        {!isShipLoading && ship && ship.status === "accepted_by_shipper" && (
+          <div
+            role="status"
+            className="flex items-start gap-3 rounded-lg border border-amber-200 bg-amber-50 px-4 py-3 text-sm dark:border-amber-800 dark:bg-amber-950/40"
+          >
+            <AlertTriangle className="h-5 w-5 shrink-0 text-amber-600 dark:text-amber-400 mt-0.5" />
+            <div>
+              <p className="font-medium text-amber-900 dark:text-amber-100">
+                Shipment accepted by shipper
+              </p>
+              <p className="mt-1 text-amber-800 dark:text-amber-200">
+                This shipment is confirmed. Track assigned ship items and view
+                their latest location using the <strong>Track</strong> action in
+                the Assignment History table below.
+              </p>
+            </div>
+          </div>
+        )}
 
         <div className="flex flex-col xl:flex-row gap-6 min-w-0">
           {/* Left Column */}
@@ -688,25 +727,25 @@ export const ShipmentDetailView = ({ shipmentId }: ShipmentDetailViewProps) => {
                               className={cn(
                                 "capitalize text-[10px] px-2.5 py-0.5 h-6 font-bold",
                                 ship.status === "created" &&
-                                "bg-zinc-50 text-zinc-700 border-zinc-200",
+                                  "bg-zinc-50 text-zinc-700 border-zinc-200",
                                 ship.status === "price_requested" &&
-                                "bg-amber-50 text-amber-700 border-amber-200",
+                                  "bg-amber-50 text-amber-700 border-amber-200",
                                 ship.status === "priced" &&
-                                "bg-blue-50 text-blue-700 border-blue-200",
+                                  "bg-blue-50 text-blue-700 border-blue-200",
                                 ship.status === "accepted_by_shipper" &&
-                                "bg-green-50 text-green-700 border-green-200",
+                                  "bg-green-50 text-green-700 border-green-200",
                                 ship.status === "rejected_by_shipper" &&
-                                "bg-red-50 text-red-700 border-red-200",
+                                  "bg-red-50 text-red-700 border-red-200",
                                 ship.status === "allocated" &&
-                                "bg-indigo-50 text-indigo-700 border-indigo-200",
+                                  "bg-indigo-50 text-indigo-700 border-indigo-200",
                                 ship.status === "ready_for_pickup" &&
-                                "bg-violet-50 text-violet-700 border-violet-200",
+                                  "bg-violet-50 text-violet-700 border-violet-200",
                                 ship.status === "in_transit" &&
-                                "bg-emerald-50 text-emerald-700 border-emerald-200",
+                                  "bg-emerald-50 text-emerald-700 border-emerald-200",
                                 ship.status === "delivered" &&
-                                "bg-brand-primary/10 text-brand-primary border-brand-primary/20",
+                                  "bg-brand-primary/10 text-brand-primary border-brand-primary/20",
                                 ship.status === "completed" &&
-                                "bg-zinc-900 text-white border-zinc-900",
+                                  "bg-zinc-900 text-white border-zinc-900",
                               )}
                             >
                               {ship.status.replace(/_/g, " ")}
@@ -752,9 +791,9 @@ export const ShipmentDetailView = ({ shipmentId }: ShipmentDetailViewProps) => {
                         : doc.document_type === "BILL_OF_LADING"
                           ? "Bill of Lading"
                           : doc.document_type
-                            .replace(/_/g, " ")
-                            .toLowerCase()
-                            .replace(/\b\w/g, (c) => c.toUpperCase());
+                              .replace(/_/g, " ")
+                              .toLowerCase()
+                              .replace(/\b\w/g, (c) => c.toUpperCase());
                     const color =
                       doc.document_type === "PACKING_LIST"
                         ? "text-amber-600 bg-amber-50 dark:bg-amber-950/30 dark:text-amber-400"
@@ -809,201 +848,203 @@ export const ShipmentDetailView = ({ shipmentId }: ShipmentDetailViewProps) => {
               </CardContent>
             </Card>
 
-            {/* Ship Containers */}
-            <Card className="border-zinc-200 dark:border-zinc-800 shadow-sm">
-              <CardHeader className="pb-4">
-                <CardTitle className="text-base font-bold text-zinc-900 dark:text-zinc-50 flex items-center justify-between gap-2">
-                  <div className="flex items-center gap-2">
-                    <Package className="h-5 w-5 text-brand-primary" />
-                    Price Requested Containers
-                    <Badge
-                      variant="secondary"
-                      className="ml-2 bg-brand-primary/10 text-brand-primary border-transparent h-5 text-[10px] font-bold"
-                    >
-                      {availableContainers.length}
-                    </Badge>
-                  </div>
-                </CardTitle>
-              </CardHeader>
-              <CardContent>
-                {isContainersLoading ? (
-                  <>
-                    <div className="grid grid-cols-1 gap-3 md:hidden">
-                      {Array.from({ length: 3 }).map((_, i) => (
-                        <div
-                          key={i}
-                          className="p-4 border rounded-lg bg-zinc-50 dark:bg-zinc-900/50 space-y-3"
-                        >
-                          <div className="flex justify-between">
-                            <Skeleton className="h-4 w-24" />
-                            <Skeleton className="h-5 w-16" />
-                          </div>
-                          <div className="grid grid-cols-2 gap-2">
-                            <Skeleton className="h-3 w-12" />
-                            <Skeleton className="h-3 w-20" />
-                          </div>
-                        </div>
-                      ))}
+            {/* Price Requested Containers - hidden when ship is accepted_by_shipper */}
+            {ship && ship.status !== "accepted_by_shipper" && (
+              <Card className="border-zinc-200 dark:border-zinc-800 shadow-sm">
+                <CardHeader className="pb-4">
+                  <CardTitle className="text-base font-bold text-zinc-900 dark:text-zinc-50 flex items-center justify-between gap-2">
+                    <div className="flex items-center gap-2">
+                      <Package className="h-5 w-5 text-brand-primary" />
+                      Price Requested Containers
+                      <Badge
+                        variant="secondary"
+                        className="ml-2 bg-brand-primary/10 text-brand-primary border-transparent h-5 text-[10px] font-bold"
+                      >
+                        {availableContainers.length}
+                      </Badge>
                     </div>
-                    <div className="hidden xl:block rounded-lg border border-zinc-200 dark:border-zinc-800 overflow-x-auto">
-                      <Table>
-                        <TableHeader>
-                          <TableRow className="bg-zinc-50 dark:bg-zinc-900/50 hover:bg-transparent">
-                            <TableHead className="font-bold text-zinc-800 dark:text-zinc-300 uppercase text-xs tracking-widest">
-                              Container Name
-                            </TableHead>
-                            <TableHead className="font-bold text-zinc-800 dark:text-zinc-300 uppercase text-xs tracking-widest">
-                              Type
-                            </TableHead>
-                            <TableHead className="font-bold text-zinc-800 dark:text-zinc-300 uppercase text-xs tracking-widest">
-                              Weight
-                            </TableHead>
-                            <TableHead className="font-bold text-zinc-800 dark:text-zinc-300 uppercase text-xs tracking-widest">
-                              Contents
-                            </TableHead>
-                            <TableHead className="font-bold text-zinc-800 dark:text-zinc-300 uppercase text-xs tracking-widest">
-                              Status
-                            </TableHead>
-                          </TableRow>
-                        </TableHeader>
-                        <TableBody>
-                          {Array.from({ length: 3 }).map((_, i) => (
-                            <TableRow key={i}>
-                              <TableCell>
-                                <Skeleton className="h-4 w-20" />
-                              </TableCell>
-                              <TableCell>
-                                <Skeleton className="h-4 w-32" />
-                              </TableCell>
-                              <TableCell>
-                                <Skeleton className="h-4 w-12" />
-                              </TableCell>
-                              <TableCell>
-                                <Skeleton className="h-4 w-32" />
-                              </TableCell>
-                              <TableCell>
-                                <Skeleton className="h-5 w-20 rounded-full" />
-                              </TableCell>
-                            </TableRow>
-                          ))}
-                        </TableBody>
-                      </Table>
-                    </div>
-                  </>
-                ) : availableContainers.length === 0 ? (
-                  <div className="text-center py-12">
-                    <Package className="mx-auto h-12 w-12 text-zinc-300 dark:text-zinc-700" />
-                    <p className="mt-4 text-sm font-medium text-zinc-500 dark:text-zinc-400">
-                      No containers remaining
-                    </p>
-                    <p className="mt-1 text-xs text-zinc-400 dark:text-zinc-500">
-                      All containers have been assigned
-                    </p>
-                  </div>
-                ) : (
-                  <>
-                    <div className="grid grid-cols-1 gap-3 md:hidden">
-                      {availableContainers.map((container) => (
-                        <div
-                          key={container.id}
-                          className="p-4 border rounded-lg bg-zinc-50 dark:bg-zinc-900/50"
-                        >
-                          <div className="flex justify-between items-start mb-2">
-                            <div>
-                              <p className="text-xs font-mono font-bold text-zinc-900 dark:text-zinc-100">
-                                {container.containerName ?? container.id}
-                              </p>
-                              <p className="text-[10px] text-zinc-500">
-                                {container.type}
-                              </p>
+                  </CardTitle>
+                </CardHeader>
+                <CardContent>
+                  {isContainersLoading ? (
+                    <>
+                      <div className="grid grid-cols-1 gap-3 md:hidden">
+                        {Array.from({ length: 3 }).map((_, i) => (
+                          <div
+                            key={i}
+                            className="p-4 border rounded-lg bg-zinc-50 dark:bg-zinc-900/50 space-y-3"
+                          >
+                            <div className="flex justify-between">
+                              <Skeleton className="h-4 w-24" />
+                              <Skeleton className="h-5 w-16" />
                             </div>
-                            <Badge
-                              variant="outline"
-                              className="bg-brand-primary/10 text-brand-primary border-brand-primary/20"
-                            >
-                              Available
-                            </Badge>
+                            <div className="grid grid-cols-2 gap-2">
+                              <Skeleton className="h-3 w-12" />
+                              <Skeleton className="h-3 w-20" />
+                            </div>
                           </div>
-                          <div className="grid grid-cols-2 gap-2 mt-2">
-                            <div>
-                              <div className="bg-zinc-100/50 dark:bg-zinc-800/50 px-2 py-1 rounded mb-1">
-                                <p className="text-[10px] uppercase tracking-wider text-zinc-800 dark:text-zinc-300 font-bold">
-                                  Weight
+                        ))}
+                      </div>
+                      <div className="hidden xl:block rounded-lg border border-zinc-200 dark:border-zinc-800 overflow-x-auto">
+                        <Table>
+                          <TableHeader>
+                            <TableRow className="bg-zinc-50 dark:bg-zinc-900/50 hover:bg-transparent">
+                              <TableHead className="font-bold text-zinc-800 dark:text-zinc-300 uppercase text-xs tracking-widest">
+                                Container Name
+                              </TableHead>
+                              <TableHead className="font-bold text-zinc-800 dark:text-zinc-300 uppercase text-xs tracking-widest">
+                                Type
+                              </TableHead>
+                              <TableHead className="font-bold text-zinc-800 dark:text-zinc-300 uppercase text-xs tracking-widest">
+                                Weight
+                              </TableHead>
+                              <TableHead className="font-bold text-zinc-800 dark:text-zinc-300 uppercase text-xs tracking-widest">
+                                Contents
+                              </TableHead>
+                              <TableHead className="font-bold text-zinc-800 dark:text-zinc-300 uppercase text-xs tracking-widest">
+                                Status
+                              </TableHead>
+                            </TableRow>
+                          </TableHeader>
+                          <TableBody>
+                            {Array.from({ length: 3 }).map((_, i) => (
+                              <TableRow key={i}>
+                                <TableCell>
+                                  <Skeleton className="h-4 w-20" />
+                                </TableCell>
+                                <TableCell>
+                                  <Skeleton className="h-4 w-32" />
+                                </TableCell>
+                                <TableCell>
+                                  <Skeleton className="h-4 w-12" />
+                                </TableCell>
+                                <TableCell>
+                                  <Skeleton className="h-4 w-32" />
+                                </TableCell>
+                                <TableCell>
+                                  <Skeleton className="h-5 w-20 rounded-full" />
+                                </TableCell>
+                              </TableRow>
+                            ))}
+                          </TableBody>
+                        </Table>
+                      </div>
+                    </>
+                  ) : availableContainers.length === 0 ? (
+                    <div className="text-center py-12">
+                      <Package className="mx-auto h-12 w-12 text-zinc-300 dark:text-zinc-700" />
+                      <p className="mt-4 text-sm font-medium text-zinc-500 dark:text-zinc-400">
+                        No containers remaining
+                      </p>
+                      <p className="mt-1 text-xs text-zinc-400 dark:text-zinc-500">
+                        All containers have been assigned
+                      </p>
+                    </div>
+                  ) : (
+                    <>
+                      <div className="grid grid-cols-1 gap-3 md:hidden">
+                        {availableContainers.map((container) => (
+                          <div
+                            key={container.id}
+                            className="p-4 border rounded-lg bg-zinc-50 dark:bg-zinc-900/50"
+                          >
+                            <div className="flex justify-between items-start mb-2">
+                              <div>
+                                <p className="text-xs font-mono font-bold text-zinc-900 dark:text-zinc-100">
+                                  {container.containerName ?? container.id}
+                                </p>
+                                <p className="text-[10px] text-zinc-500">
+                                  {container.type}
                                 </p>
                               </div>
-                              <p className="text-xs px-2">
-                                {container.weight}
-                                {container.weightUnit
-                                  ? ` ${container.weightUnit}`
-                                  : ""}
-                              </p>
+                              <Badge
+                                variant="outline"
+                                className="bg-brand-primary/10 text-brand-primary border-brand-primary/20"
+                              >
+                                Available
+                              </Badge>
                             </div>
-                            <div>
-                              <div className="bg-zinc-100/50 dark:bg-zinc-800/50 px-2 py-1 rounded mb-1">
-                                <p className="text-[10px] uppercase tracking-wider text-zinc-800 dark:text-zinc-300 font-bold">
-                                  Contents
+                            <div className="grid grid-cols-2 gap-2 mt-2">
+                              <div>
+                                <div className="bg-zinc-100/50 dark:bg-zinc-800/50 px-2 py-1 rounded mb-1">
+                                  <p className="text-[10px] uppercase tracking-wider text-zinc-800 dark:text-zinc-300 font-bold">
+                                    Weight
+                                  </p>
+                                </div>
+                                <p className="text-xs px-2">
+                                  {container.weight}
+                                  {container.weightUnit
+                                    ? ` ${container.weightUnit}`
+                                    : ""}
                                 </p>
                               </div>
-                              <p className="text-xs truncate px-2">
-                                {container.contents}
-                              </p>
+                              <div>
+                                <div className="bg-zinc-100/50 dark:bg-zinc-800/50 px-2 py-1 rounded mb-1">
+                                  <p className="text-[10px] uppercase tracking-wider text-zinc-800 dark:text-zinc-300 font-bold">
+                                    Contents
+                                  </p>
+                                </div>
+                                <p className="text-xs truncate px-2">
+                                  {container.contents}
+                                </p>
+                              </div>
                             </div>
                           </div>
-                        </div>
-                      ))}
-                    </div>
-                    <div className="hidden xl:block rounded-lg border border-zinc-200 dark:border-zinc-800 overflow-x-auto">
-                      <Table>
-                        <TableHeader>
-                          <TableRow className="bg-zinc-50 dark:bg-zinc-900/50 hover:bg-transparent">
-                            <TableHead className="font-bold text-zinc-800 dark:text-zinc-300 uppercase text-xs tracking-widest">
-                              Container Name
-                            </TableHead>
-                            <TableHead className="font-bold text-zinc-800 dark:text-zinc-300 uppercase text-xs tracking-widest">
-                              Type
-                            </TableHead>
-                            <TableHead className="font-bold text-zinc-800 dark:text-zinc-300 uppercase text-xs tracking-widest">
-                              Weight
-                            </TableHead>
-                            <TableHead className="font-bold text-zinc-800 dark:text-zinc-300 uppercase text-xs tracking-widest">
-                              Contents
-                            </TableHead>
-                            <TableHead className="font-bold text-zinc-800 dark:text-zinc-300 uppercase text-xs tracking-widest">
-                              Status
-                            </TableHead>
-                          </TableRow>
-                        </TableHeader>
-                        <TableBody>
-                          {availableContainers.map((container) => (
-                            <TableRow key={container.id}>
-                              <TableCell className="font-medium font-mono text-zinc-900 dark:text-zinc-100">
-                                {container.containerName ?? container.id}
-                              </TableCell>
-                              <TableCell>{container.type}</TableCell>
-                              <TableCell>
-                                {container.weight}
-                                {container.weightUnit
-                                  ? ` ${container.weightUnit}`
-                                  : ""}
-                              </TableCell>
-                              <TableCell>{container.contents}</TableCell>
-                              <TableCell>
-                                <Badge
-                                  variant="outline"
-                                  className="bg-brand-primary/10 text-brand-primary border-brand-primary/20"
-                                >
-                                  Price Requested
-                                </Badge>
-                              </TableCell>
+                        ))}
+                      </div>
+                      <div className="hidden xl:block rounded-lg border border-zinc-200 dark:border-zinc-800 overflow-x-auto">
+                        <Table>
+                          <TableHeader>
+                            <TableRow className="bg-zinc-50 dark:bg-zinc-900/50 hover:bg-transparent">
+                              <TableHead className="font-bold text-zinc-800 dark:text-zinc-300 uppercase text-xs tracking-widest">
+                                Container Name
+                              </TableHead>
+                              <TableHead className="font-bold text-zinc-800 dark:text-zinc-300 uppercase text-xs tracking-widest">
+                                Type
+                              </TableHead>
+                              <TableHead className="font-bold text-zinc-800 dark:text-zinc-300 uppercase text-xs tracking-widest">
+                                Weight
+                              </TableHead>
+                              <TableHead className="font-bold text-zinc-800 dark:text-zinc-300 uppercase text-xs tracking-widest">
+                                Contents
+                              </TableHead>
+                              <TableHead className="font-bold text-zinc-800 dark:text-zinc-300 uppercase text-xs tracking-widest">
+                                Status
+                              </TableHead>
                             </TableRow>
-                          ))}
-                        </TableBody>
-                      </Table>
-                    </div>
-                  </>
-                )}
-              </CardContent>
-            </Card>
+                          </TableHeader>
+                          <TableBody>
+                            {availableContainers.map((container) => (
+                              <TableRow key={container.id}>
+                                <TableCell className="font-medium font-mono text-zinc-900 dark:text-zinc-100">
+                                  {container.containerName ?? container.id}
+                                </TableCell>
+                                <TableCell>{container.type}</TableCell>
+                                <TableCell>
+                                  {container.weight}
+                                  {container.weightUnit
+                                    ? ` ${container.weightUnit}`
+                                    : ""}
+                                </TableCell>
+                                <TableCell>{container.contents}</TableCell>
+                                <TableCell>
+                                  <Badge
+                                    variant="outline"
+                                    className="bg-brand-primary/10 text-brand-primary border-brand-primary/20"
+                                  >
+                                    Price Requested
+                                  </Badge>
+                                </TableCell>
+                              </TableRow>
+                            ))}
+                          </TableBody>
+                        </Table>
+                      </div>
+                    </>
+                  )}
+                </CardContent>
+              </Card>
+            )}
 
             {/* Assignment History - from GET /ship-item?ship_id={shipmentId} */}
             {(isShipLoading || displayAssignments.length > 0) && (
@@ -1021,47 +1062,55 @@ export const ShipmentDetailView = ({ shipmentId }: ShipmentDetailViewProps) => {
                         </Badge>
                       )}
                     </CardTitle>
-                    {!isShipLoading && ship && ship.status === "priced" && (
-                      <Badge
-                        variant="outline"
-                        className="bg-emerald-50 text-emerald-700 border-emerald-200 dark:bg-emerald-950/50 dark:text-emerald-400 dark:border-emerald-800"
-                      >
-                        Priced
-                      </Badge>
-                    )}
-                    {!isShipLoading && ship && ship.status !== "priced" && (
-                      <TooltipProvider>
-                        <Tooltip delayDuration={0}>
-                          <TooltipTrigger asChild>
-                            <div className="inline-block">
-                              <Button
-                                variant="default"
-                                size="sm"
-                                onClick={() => confirmPrice(shipmentId)}
-                                disabled={
-                                  isConfirming || availableContainers.length > 0
-                                }
-                                className="bg-brand-primary hover:bg-brand-primary/90 text-white disabled:opacity-50 disabled:cursor-not-allowed"
-                              >
-                                {isConfirming ? (
-                                  <Loader2 className="h-4 w-4 mr-2 animate-spin" />
-                                ) : null}
-                                Confirm Price
-                              </Button>
-                            </div>
-                          </TooltipTrigger>
-                          {(isConfirming || availableContainers.length > 0) && (
-                            <TooltipContent>
-                              <p>
-                                {availableContainers.length > 0
-                                  ? "Please assign all containers"
-                                  : "Processing..."}
-                              </p>
-                            </TooltipContent>
-                          )}
-                        </Tooltip>
-                      </TooltipProvider>
-                    )}
+                    {!isShipLoading &&
+                      ship &&
+                      (ship.status === "priced" ||
+                        ship.status === "accepted_by_shipper") && (
+                        <Badge
+                          variant="outline"
+                          className="bg-emerald-50 text-emerald-700 border-emerald-200 dark:bg-emerald-950/50 dark:text-emerald-400 dark:border-emerald-800"
+                        >
+                          Priced
+                        </Badge>
+                      )}
+                    {!isShipLoading &&
+                      ship &&
+                      ship.status !== "priced" &&
+                      ship.status !== "accepted_by_shipper" && (
+                        <TooltipProvider>
+                          <Tooltip delayDuration={0}>
+                            <TooltipTrigger asChild>
+                              <div className="inline-block">
+                                <Button
+                                  variant="default"
+                                  size="sm"
+                                  onClick={() => confirmPrice(shipmentId)}
+                                  disabled={
+                                    isConfirming ||
+                                    availableContainers.length > 0
+                                  }
+                                  className="bg-brand-primary hover:bg-brand-primary/90 text-white disabled:opacity-50 disabled:cursor-not-allowed"
+                                >
+                                  {isConfirming ? (
+                                    <Loader2 className="h-4 w-4 mr-2 animate-spin" />
+                                  ) : null}
+                                  Confirm Price
+                                </Button>
+                              </div>
+                            </TooltipTrigger>
+                            {(isConfirming ||
+                              availableContainers.length > 0) && (
+                              <TooltipContent>
+                                <p>
+                                  {availableContainers.length > 0
+                                    ? "Please assign all containers"
+                                    : "Processing..."}
+                                </p>
+                              </TooltipContent>
+                            )}
+                          </Tooltip>
+                        </TooltipProvider>
+                      )}
                   </div>
                 </CardHeader>
                 <CardContent>
@@ -1187,11 +1236,24 @@ export const ShipmentDetailView = ({ shipmentId }: ShipmentDetailViewProps) => {
                                     </Button>
                                   </DropdownMenuTrigger>
                                   <DropdownMenuContent align="end">
-                                    <DropdownMenuItem onClick={() => handleViewDocs(index)}>
+                                    <DropdownMenuItem
+                                      onClick={() => handleViewDocs(index)}
+                                    >
                                       <Eye className="mr-2 h-4 w-4" />
                                       <span>View Docs</span>
                                     </DropdownMenuItem>
-                                    <DropdownMenuItem onClick={() => handleEdit(index)}>
+                                    <DropdownMenuItem
+                                      onClick={() => handleTrack(index)}
+                                    >
+                                      <MapPin className="mr-2 h-4 w-4" />
+                                      <span>Track</span>
+                                    </DropdownMenuItem>
+                                    <DropdownMenuItem
+                                      onClick={() => handleEdit(index)}
+                                      disabled={
+                                        ship?.status === "accepted_by_shipper"
+                                      }
+                                    >
                                       <Edit className="mr-2 h-4 w-4" />
                                       <span>Edit</span>
                                     </DropdownMenuItem>
@@ -1288,7 +1350,17 @@ export const ShipmentDetailView = ({ shipmentId }: ShipmentDetailViewProps) => {
                                           <span>View Docs</span>
                                         </DropdownMenuItem>
                                         <DropdownMenuItem
+                                          onClick={() => handleTrack(index)}
+                                        >
+                                          <MapPin className="mr-2 h-4 w-4" />
+                                          <span>Track</span>
+                                        </DropdownMenuItem>
+                                        <DropdownMenuItem
                                           onClick={() => handleEdit(index)}
+                                          disabled={
+                                            ship?.status ===
+                                            "accepted_by_shipper"
+                                          }
                                         >
                                           <Edit className="mr-2 h-4 w-4" />
                                           <span>Edit</span>
@@ -1323,51 +1395,55 @@ export const ShipmentDetailView = ({ shipmentId }: ShipmentDetailViewProps) => {
             )}
           </div>
 
-          {/* Right Column */}
-          <div className="xl:w-80 xl:shrink-0 space-y-6">
-            <Card className="border-zinc-200 dark:border-zinc-800 shadow-sm sticky top-6">
-              <CardHeader className="pb-4">
-                <CardTitle className="text-lg font-semibold flex items-center gap-2">
-                  <Ship className="h-5 w-5 text-zinc-600 dark:text-zinc-400" />
-                  Available Transporters
-                </CardTitle>
-              </CardHeader>
-              <CardContent className="space-y-4 max-h-[80vh] overflow-y-auto pr-2">
-                {isQuotesLoading ? (
-                  <div className="text-center py-8">
-                    <Loader2 className="mx-auto h-6 w-6 animate-spin text-zinc-400" />
-                    <p className="mt-2 text-sm text-zinc-500">
-                      Loading quotes...
-                    </p>
-                  </div>
-                ) : isQuotesError ? (
-                  <div className="text-center py-8 text-sm text-red-500">
-                    Failed to load quotes
-                  </div>
-                ) : !transporterQuotes || transporterQuotes.length === 0 ? (
-                  <div className="text-center py-8 text-sm text-zinc-500 font-medium">
-                    No quotes available
-                  </div>
-                ) : (
-                  <div className="space-y-3">
-                    {transporterQuotes.map(
-                      (quoteData: TransporterQuote, index: number) => (
-                        <TransporterQuoteCard key={index} data={quoteData} />
-                      ),
-                    )}
-                  </div>
-                )}
-              </CardContent>
-            </Card>
-          </div>
+          {/* Right Column - Available Transporters (hidden when ship accepted by shipper) */}
+          {showTransporterSuggestions && (
+            <div className="xl:w-80 xl:shrink-0 space-y-6">
+              <Card className="border-zinc-200 dark:border-zinc-800 shadow-sm sticky top-6">
+                <CardHeader className="pb-4">
+                  <CardTitle className="text-lg font-semibold flex items-center gap-2">
+                    <Ship className="h-5 w-5 text-zinc-600 dark:text-zinc-400" />
+                    Available Transporters
+                  </CardTitle>
+                </CardHeader>
+                <CardContent className="space-y-4 max-h-[80vh] overflow-y-auto pr-2">
+                  {isQuotesLoading ? (
+                    <div className="text-center py-8">
+                      <Loader2 className="mx-auto h-6 w-6 animate-spin text-zinc-400" />
+                      <p className="mt-2 text-sm text-zinc-500">
+                        Loading quotes...
+                      </p>
+                    </div>
+                  ) : isQuotesError ? (
+                    <div className="text-center py-8 text-sm text-red-500">
+                      Failed to load quotes
+                    </div>
+                  ) : !transporterQuotes || transporterQuotes.length === 0 ? (
+                    <div className="text-center py-8 text-sm text-zinc-500 font-medium">
+                      No quotes available
+                    </div>
+                  ) : (
+                    <div className="space-y-3">
+                      {transporterQuotes.map(
+                        (quoteData: TransporterQuote, index: number) => (
+                          <TransporterQuoteCard key={index} data={quoteData} />
+                        ),
+                      )}
+                    </div>
+                  )}
+                </CardContent>
+              </Card>
+            </div>
+          )}
         </div>
 
-        {/* Floating Assignment Bar */}
-        <AssignmentBar
-          containers={containers}
-          transporters={availableTransporters}
-          onConfirm={handleConfirmAssignment}
-        />
+        {/* Floating Assignment Bar - hidden when ship accepted by shipper */}
+        {ship && ship.status !== "accepted_by_shipper" && (
+          <AssignmentBar
+            containers={containers}
+            transporters={availableTransporters}
+            onConfirm={handleConfirmAssignment}
+          />
+        )}
 
         {/* Modals & Dialogs */}
         <EditAssignmentModal
@@ -1456,10 +1532,20 @@ export const ShipmentDetailView = ({ shipmentId }: ShipmentDetailViewProps) => {
           open={isDocsModalOpen}
           onOpenChange={setIsDocsModalOpen}
           shipItemId={
-            viewDocsIndex !== null && displayAssignments[viewDocsIndex]?.shipItemId
+            viewDocsIndex !== null &&
+            displayAssignments[viewDocsIndex]?.shipItemId
               ? displayAssignments[viewDocsIndex].shipItemId
               : null
           }
+        />
+
+        <ShipItemTrackingSheet
+          shipItemId={trackingShipItemId}
+          open={trackingSheetOpen}
+          onOpenChange={(open) => {
+            setTrackingSheetOpen(open);
+            if (!open) setTrackingShipItemId(null);
+          }}
         />
       </div>
     </ProtectedRoute>

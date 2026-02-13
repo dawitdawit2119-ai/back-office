@@ -1,4 +1,4 @@
-import { apiRequest } from "@/lib/api";
+import { apiRequest, ApiError } from "@/lib/api";
 import type {
   ShipItemListResponse,
   ShipItemListParams,
@@ -17,6 +17,8 @@ import type {
   TransporterQuoteResponse,
   ShipItemDocument,
   ShipItemDocumentsResponse,
+  ShipItemDetailForTracking,
+  TrackForCsResponse,
 } from "./types";
 import { getMockShipItems } from "./mock-data";
 
@@ -372,6 +374,62 @@ export async function confirmShipPrice(
       fullUrl: `${process.env.NEXT_PUBLIC_API_BASE_URL || "http://localhost:8000"}${endpoint}`,
       error,
       shipId,
+    });
+    throw error;
+  }
+}
+
+/**
+ * Get latest truck location for CS tracking
+ * GET /cs/track-for-cs/{ship_item_id}
+ */
+export async function getTrackForCs(
+  shipItemId: number,
+): Promise<TrackForCsResponse> {
+  const endpoint = `/cs/track-for-cs/${shipItemId}`;
+  try {
+    return await apiRequest<TrackForCsResponse>(endpoint);
+  } catch (error) {
+    const isNotTrackable =
+      error instanceof ApiError &&
+      error.status === 400 &&
+      (error.data as { code?: string } | undefined)?.code ===
+        "SHIP_ITEM_NOT_TRACKABLE";
+    if (!isNotTrackable) {
+      const message =
+        error instanceof ApiError
+          ? `[${error.status}] ${error.message}`
+          : error instanceof Error
+            ? error.message
+            : String(error);
+      console.error(
+        "Error fetching track-for-cs:",
+        message,
+        "| endpoint:",
+        endpoint,
+        "| shipItemId:",
+        shipItemId,
+      );
+    }
+    throw error;
+  }
+}
+
+/**
+ * Get ship item detail for CS tracking
+ * GET /ship-item/detail-for-tracking/{id}
+ */
+export async function getShipItemDetailForTracking(
+  shipItemId: number,
+): Promise<ShipItemDetailForTracking> {
+  const endpoint = `/ship-item/detail-for-tracking/${shipItemId}`;
+  try {
+    return await apiRequest<ShipItemDetailForTracking>(endpoint);
+  } catch (error) {
+    console.error("Error fetching ship item tracking detail:", {
+      endpoint,
+      shipItemId,
+      error,
     });
     throw error;
   }

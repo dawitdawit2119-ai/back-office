@@ -15,6 +15,7 @@ import { useUsers } from "../../hooks/use-users";
 import type { User, UserStatus, UserType } from "../../server/types";
 import { UsersTable } from "../components/users-table";
 import { UserRegisterModal } from "../components/user-register-modal";
+import { useOrganizations } from "@/app/modules/dashboard/cs/organization/hooks/use-organizations";
 
 const ROLE_OPTIONS: { value: UserType | "all"; label: string }[] = [
   { value: "all", label: "All roles" },
@@ -60,10 +61,16 @@ export default function UsersPageView() {
   const [emailFilter, setEmailFilter] = useState("");
   const [roleFilter, setRoleFilter] = useState<UserType | "all">("all");
   const [statusFilter, setStatusFilter] = useState<UserStatus | "all">("all");
+  const [organizationFilter, setOrganizationFilter] = useState<number | "all">(
+    "all",
+  );
 
+  const { organizations } = useOrganizations();
   const { data, isLoading, isFetching } = useUsers({
     page,
     per_page: 20,
+    organization_id:
+      organizationFilter === "all" ? undefined : organizationFilter,
     user_type: roleFilter === "all" ? undefined : roleFilter,
     status: statusFilter === "all" ? undefined : statusFilter,
   });
@@ -77,13 +84,15 @@ export default function UsersPageView() {
     nameFilter.trim() !== "" ||
     emailFilter.trim() !== "" ||
     roleFilter !== "all" ||
-    statusFilter !== "all";
+    statusFilter !== "all" ||
+    organizationFilter !== "all";
 
   const clearFilters = () => {
     setNameFilter("");
     setEmailFilter("");
     setRoleFilter("all");
     setStatusFilter("all");
+    setOrganizationFilter("all");
     setPage(1);
   };
 
@@ -97,10 +106,46 @@ export default function UsersPageView() {
         <Button onClick={() => setOpen(true)}>Register User</Button>
       </div>
 
-      {/* Filters */}
-      <div className="flex flex-col gap-4">
-        <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-          <div className="space-y-2">
+      {/* Filters - single row, full width */}
+      <div className="flex flex-col gap-4 w-full">
+        <div className="grid w-full grid-cols-5 gap-4 items-end">
+          <div className="min-w-0 space-y-1.5">
+            <Label
+              htmlFor="filter-organization"
+              className="text-muted-foreground text-sm"
+            >
+              Organization
+            </Label>
+            <Select
+              value={
+                organizationFilter === "all"
+                  ? "all"
+                  : String(organizationFilter)
+              }
+              onValueChange={(v) => {
+                setOrganizationFilter(v === "all" ? "all" : parseInt(v, 10));
+                handleServerFilterChange();
+              }}
+            >
+              <SelectTrigger id="filter-organization" className="h-9 w-full">
+                <SelectValue placeholder="All organizations" />
+              </SelectTrigger>
+              <SelectContent
+                position="popper"
+                side="bottom"
+                sideOffset={4}
+                collisionPadding={12}
+              >
+                <SelectItem value="all">All organizations</SelectItem>
+                {organizations.map((org) => (
+                  <SelectItem key={org.id} value={String(org.id)}>
+                    {org.name || `Organization #${org.id}`}
+                  </SelectItem>
+                ))}
+              </SelectContent>
+            </Select>
+          </div>
+          <div className="min-w-0 space-y-1.5">
             <Label
               htmlFor="filter-name"
               className="text-muted-foreground text-sm"
@@ -115,7 +160,7 @@ export default function UsersPageView() {
               className="h-9"
             />
           </div>
-          <div className="space-y-2">
+          <div className="min-w-0 space-y-1.5">
             <Label
               htmlFor="filter-email"
               className="text-muted-foreground text-sm"
@@ -131,7 +176,7 @@ export default function UsersPageView() {
               className="h-9"
             />
           </div>
-          <div className="space-y-2">
+          <div className="min-w-0 space-y-1.5">
             <Label
               htmlFor="filter-role"
               className="text-muted-foreground text-sm"
@@ -162,7 +207,7 @@ export default function UsersPageView() {
               </SelectContent>
             </Select>
           </div>
-          <div className="space-y-2">
+          <div className="min-w-0 space-y-1.5">
             <Label
               htmlFor="filter-status"
               className="text-muted-foreground text-sm"
@@ -211,6 +256,7 @@ export default function UsersPageView() {
         page={data?.page ?? 1}
         pages={data?.pages ?? 1}
         onPageChange={setPage}
+        organizations={organizations}
       />
 
       <UserRegisterModal open={open} onClose={() => setOpen(false)} />

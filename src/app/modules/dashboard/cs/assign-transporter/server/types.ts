@@ -255,6 +255,81 @@ export interface ShipItemDocumentsResponse {
   items: ShipItemDocument[];
 }
 
+/** GET /ship-item/detail-for-tracking/{id} - Ship item detail for CS tracking */
+export interface ShipItemTrackingTruck {
+  id: number;
+  plate_number: string;
+  vin: string;
+  truck_type: string;
+  capacity_quintal: number;
+  status: string;
+  make?: string;
+  model?: string;
+  year?: number | null;
+  color?: string;
+  organization_id: number;
+  created_at: string;
+  updated_at: string;
+}
+
+export interface ShipItemTrackingDriver {
+  id: number;
+  first_name: string;
+  last_name: string;
+  phone_number: string;
+  email: string;
+  driver_license_number: string;
+  status: string;
+  organization_id: number;
+  created_at: string;
+  updated_at: string;
+}
+
+export interface ShipItemTrackingTransporter {
+  id: number;
+  name: string;
+  phone: string;
+  email: string;
+  type: string;
+  created_at: string;
+  updated_at: string;
+}
+
+export interface ShipItemTrackingContainer {
+  id: number;
+  container_number: string;
+  container_size: string;
+  container_type: string;
+  gross_weight: number;
+  gross_weight_unit: string;
+  status: string;
+  ship_id: number;
+  is_returning: boolean;
+  created_at: string;
+  updated_at: string;
+}
+
+export interface ShipItemDetailForTracking {
+  id: number;
+  ship_id: number;
+  status: string;
+  currency: string;
+  computed_price: number;
+  returning_price: number | null;
+  truck_id: number | null;
+  driver_id: number | null;
+  transporter_id: number | null;
+  organization_id: number;
+  payment_id: number | null;
+  deleted: boolean;
+  created_at: string;
+  updated_at: string;
+  truck: ShipItemTrackingTruck | null;
+  driver: ShipItemTrackingDriver | null;
+  transporter: ShipItemTrackingTransporter | null;
+  containers: ShipItemTrackingContainer[];
+}
+
 /** GET /cs/{ship_id}/documents - Ship document (read-only for CS) */
 export interface ShipDocument {
   id: number;
@@ -273,4 +348,19 @@ export interface ShipDocument {
 export interface ShipDocumentsResponse {
   ship_id: number;
   documents: ShipDocument[];
+}
+
+/** GET /cs/track-for-cs/{ship_item_id} - Latest truck location for CS tracking */
+export interface TrackForCsResult {
+  truck_id: number;
+  latitude: number;
+  longitude: number;
+  gps_time: string;
+}
+
+export interface TrackForCsResponse {
+  status: boolean;
+  error_message: string | null;
+  success_message: string | null;
+  result: TrackForCsResult | null;
 }
