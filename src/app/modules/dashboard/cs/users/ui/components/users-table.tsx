@@ -43,6 +43,8 @@ function statusBadge(status: User["status"]) {
   );
 }
 
+type OrganizationOption = { id: number; name: string | null };
+
 type Props = {
   users: User[];
   loading: boolean;
@@ -50,6 +52,8 @@ type Props = {
   page: number;
   pages: number;
   onPageChange: (page: number) => void;
+  /** Optional list to resolve organization_id → name for the Organization column */
+  organizations?: OrganizationOption[];
 };
 
 export function UsersTable({
@@ -59,7 +63,11 @@ export function UsersTable({
   page,
   pages,
   onPageChange,
+  organizations = [],
 }: Props) {
+  const orgById = Object.fromEntries(
+    organizations.map((o) => [o.id, o.name || `Organization #${o.id}`]),
+  );
   if (loading) {
     return (
       <div className="rounded-lg border p-6 text-sm text-muted-foreground">
@@ -88,6 +96,9 @@ export function UsersTable({
               <TableHead>User</TableHead>
               <TableHead className="hidden md:table-cell">Email</TableHead>
               <TableHead className="hidden lg:table-cell">Phone</TableHead>
+              <TableHead className="hidden lg:table-cell">
+                Organization
+              </TableHead>
               <TableHead>Type</TableHead>
               <TableHead>Status</TableHead>
               <TableHead className="text-right">Created</TableHead>
@@ -120,6 +131,13 @@ export function UsersTable({
                 {/* Phone */}
                 <TableCell className="hidden lg:table-cell text-sm">
                   {u.phone ?? "—"}
+                </TableCell>
+
+                {/* Organization */}
+                <TableCell className="hidden lg:table-cell text-sm text-muted-foreground">
+                  {u.organization_id != null
+                    ? (orgById[u.organization_id] ?? `#${u.organization_id}`)
+                    : "—"}
                 </TableCell>
 
                 {/* Type */}

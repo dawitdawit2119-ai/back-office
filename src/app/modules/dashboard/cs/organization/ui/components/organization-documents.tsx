@@ -2,7 +2,7 @@
 
 import { useQuery } from "@tanstack/react-query";
 import { apiRequest } from "@/lib/api";
-
+import type { OrganizationDocumentsAllApiResponse } from "@/lib/api";
 
 type OrganizationDocument = {
   id: number;
@@ -10,29 +10,25 @@ type OrganizationDocument = {
   status: string;
 };
 
-
 type Props = {
   organizationId: number;
 };
 
-
 export function OrganizationDocuments({ organizationId }: Props) {
-
-
   const {
     data: documents = [],
     isLoading,
     isError,
   } = useQuery<OrganizationDocument[]>({
     queryKey: ["cs-organization-documents", organizationId],
-    queryFn: () =>
-      apiRequest<OrganizationDocument[]>(
-        `/organization/${organizationId}/documents`,
-      ),
+    queryFn: async () => {
+      const res = await apiRequest<OrganizationDocumentsAllApiResponse>(
+        `/organization/documents/all?organization_id=${organizationId}`,
+      );
+      return (res.items ?? []) as OrganizationDocument[];
+    },
     enabled: !!organizationId,
   });
-
-
 
   const handleView = async (documentId: number) => {
     const res = await apiRequest<{
@@ -44,23 +40,18 @@ export function OrganizationDocuments({ organizationId }: Props) {
     }
   };
 
-
   return (
     <div className="space-y-4">
       <h3 className="font-semibold">Documents</h3>
 
       {/* Loading */}
       {isLoading && (
-        <p className="text-sm text-muted-foreground">
-          Loading documents…
-        </p>
+        <p className="text-sm text-muted-foreground">Loading documents…</p>
       )}
 
       {/* Error */}
       {isError && (
-        <p className="text-sm text-destructive">
-          Failed to load documents
-        </p>
+        <p className="text-sm text-destructive">Failed to load documents</p>
       )}
 
       {/* Empty state */}

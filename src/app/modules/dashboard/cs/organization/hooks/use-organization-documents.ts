@@ -1,5 +1,6 @@
 import { useQuery } from "@tanstack/react-query";
 import { apiRequest } from "@/lib/api";
+import type { OrganizationDocumentsAllApiResponse } from "@/lib/api";
 
 export type OrganizationDocument = {
   id: number;
@@ -15,10 +16,10 @@ export function useOrganizationDocuments(organizationId: number) {
   return useQuery<OrganizationDocument[]>({
     queryKey: ["organization-documents", organizationId],
     queryFn: async () => {
-      // CS endpoint
-      return apiRequest<OrganizationDocument[]>(
-        `/organization/${organizationId}/documents`,
+      const res = await apiRequest<OrganizationDocumentsAllApiResponse>(
+        `/organization/documents/all?organization_id=${organizationId}`,
       );
+      return (res.items ?? []) as OrganizationDocument[];
     },
     enabled: !!organizationId,
   });

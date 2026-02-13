@@ -1,4 +1,4 @@
-import { apiRequest } from "@/lib/api";
+import { apiRequest, ApiError } from "@/lib/api";
 import type {
   ShipItemListResponse,
   ShipItemListParams,
@@ -17,6 +17,8 @@ import type {
   TransporterQuoteResponse,
   ShipItemDocument,
   ShipItemDocumentsResponse,
+  ShipItemDetailForTracking,
+  TrackForCsResponse,
 } from "./types";
 import { getMockShipItems } from "./mock-data";
 
@@ -55,7 +57,7 @@ export async function getShipItems(
   const queryString = queryParams.toString();
   // Construct endpoint
   // API_BASE_URL already includes /api/v1, so we only need the endpoint path
-  const endpoint = queryString ? `/ship-item?${queryString}` : `/ship-item`;
+  const endpoint = queryString ? `/ship-item/?${queryString}` : `/ship-item/`;
 
   // Log the endpoint being called for debugging
   if (process.env.NODE_ENV === "development") {
@@ -68,8 +70,9 @@ export async function getShipItems(
     // Log the full error for debugging
     console.error("Error fetching ship items:", {
       endpoint,
-      fullUrl: `${process.env.NEXT_PUBLIC_API_BASE_URL || "http://localhost:8000"
-        }${endpoint}`,
+      fullUrl: `${
+        process.env.NEXT_PUBLIC_API_BASE_URL || "http://localhost:8000"
+      }${endpoint}`,
       error,
       params,
     });
@@ -126,8 +129,9 @@ export async function getShips(
   } catch (error) {
     console.error("Error fetching ships:", {
       endpoint,
-      fullUrl: `${process.env.NEXT_PUBLIC_API_BASE_URL || "http://localhost:8000"
-        }${endpoint}`,
+      fullUrl: `${
+        process.env.NEXT_PUBLIC_API_BASE_URL || "http://localhost:8000"
+      }${endpoint}`,
       error,
       params,
     });
@@ -155,8 +159,9 @@ export async function getShipById(
   } catch (error) {
     console.error("Error fetching ship details:", {
       endpoint,
-      fullUrl: `${process.env.NEXT_PUBLIC_API_BASE_URL || "http://localhost:8000"
-        }${endpoint}`,
+      fullUrl: `${
+        process.env.NEXT_PUBLIC_API_BASE_URL || "http://localhost:8000"
+      }${endpoint}`,
       error,
       id,
     });
@@ -199,8 +204,9 @@ export async function getSuggestedTransporters(
   } catch (error) {
     console.error("Error fetching suggested transporters:", {
       endpoint,
-      fullUrl: `${process.env.NEXT_PUBLIC_API_BASE_URL || "http://localhost:8000"
-        }${endpoint}`,
+      fullUrl: `${
+        process.env.NEXT_PUBLIC_API_BASE_URL || "http://localhost:8000"
+      }${endpoint}`,
       error,
       shipId,
     });
@@ -277,8 +283,9 @@ export async function assignTransporter(
   } catch (error) {
     console.error("Error assigning transporter:", {
       endpoint,
-      fullUrl: `${process.env.NEXT_PUBLIC_API_BASE_URL || "http://localhost:8000"
-        }${endpoint}`,
+      fullUrl: `${
+        process.env.NEXT_PUBLIC_API_BASE_URL || "http://localhost:8000"
+      }${endpoint}`,
       error,
       data,
     });
@@ -373,6 +380,62 @@ export async function confirmShipPrice(
 }
 
 /**
+ * Get latest truck location for CS tracking
+ * GET /cs/track-for-cs/{ship_item_id}
+ */
+export async function getTrackForCs(
+  shipItemId: number,
+): Promise<TrackForCsResponse> {
+  const endpoint = `/cs/track-for-cs/${shipItemId}`;
+  try {
+    return await apiRequest<TrackForCsResponse>(endpoint);
+  } catch (error) {
+    const isNotTrackable =
+      error instanceof ApiError &&
+      error.status === 400 &&
+      (error.data as { code?: string } | undefined)?.code ===
+        "SHIP_ITEM_NOT_TRACKABLE";
+    if (!isNotTrackable) {
+      const message =
+        error instanceof ApiError
+          ? `[${error.status}] ${error.message}`
+          : error instanceof Error
+            ? error.message
+            : String(error);
+      console.error(
+        "Error fetching track-for-cs:",
+        message,
+        "| endpoint:",
+        endpoint,
+        "| shipItemId:",
+        shipItemId,
+      );
+    }
+    throw error;
+  }
+}
+
+/**
+ * Get ship item detail for CS tracking
+ * GET /ship-item/detail-for-tracking/{id}
+ */
+export async function getShipItemDetailForTracking(
+  shipItemId: number,
+): Promise<ShipItemDetailForTracking> {
+  const endpoint = `/ship-item/detail-for-tracking/${shipItemId}`;
+  try {
+    return await apiRequest<ShipItemDetailForTracking>(endpoint);
+  } catch (error) {
+    console.error("Error fetching ship item tracking detail:", {
+      endpoint,
+      shipItemId,
+      error,
+    });
+    throw error;
+  }
+}
+
+/**
  * Get documents for a ship item
  * GET /ship-item/{ship_item_id}/documents/cs
  */
@@ -382,7 +445,9 @@ export async function getShipItemDocuments(
   const endpoint = `/ship-item/${shipItemId}/documents/cs`;
 
   try {
-    const response = await apiRequest<ShipItemDocument[] | ShipItemDocumentsResponse>(endpoint);
+    const response = await apiRequest<
+      ShipItemDocument[] | ShipItemDocumentsResponse
+    >(endpoint);
 
     // Log for debugging as requested
     if (process.env.NODE_ENV === "development") {
