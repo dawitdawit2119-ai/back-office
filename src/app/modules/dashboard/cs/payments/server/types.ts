@@ -1,5 +1,6 @@
 export interface ManualPaymentDetails {
     reference_id?: string;
+    reference_doc?: string | null;
     reference_url?: string;
     date?: string;
     note?: string;

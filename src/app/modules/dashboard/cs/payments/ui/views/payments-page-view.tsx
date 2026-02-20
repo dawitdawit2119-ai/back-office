@@ -11,7 +11,7 @@ import { Button } from "@/components/ui/button";
 import { ChevronLeft, ChevronRight, RefreshCw } from "lucide-react";
 
 export const PaymentsPageView: React.FC = () => {
-    const [payments, setPayments] = useState<PaymentResponse[]>([]);
+    const [payments, setPayments] = useState<(PaymentResponse & { isConfirming?: boolean })[]>([]);
     const [total, setTotal] = useState(0);
     const [page, setPage] = useState(1);
     const [pages, setPages] = useState(1);
@@ -22,8 +22,8 @@ export const PaymentsPageView: React.FC = () => {
         confirmation_method: "manual",
     });
 
-    const fetchData = useCallback(async () => {
-        setIsLoading(true);
+    const fetchData = useCallback(async (background = false) => {
+        if (!background) setIsLoading(true);
         try {
             const response = await getPayments({ ...filters, page });
             setPayments(response.items);
@@ -33,7 +33,7 @@ export const PaymentsPageView: React.FC = () => {
             const message = error instanceof Error ? error.message : "Failed to fetch payments";
             toast.error(message);
         } finally {
-            setIsLoading(false);
+            if (!background) setIsLoading(false);
         }
     }, [filters, page]);
 
@@ -47,13 +47,33 @@ export const PaymentsPageView: React.FC = () => {
     };
 
     const handleConfirm = async (id: number) => {
+        // Store current state for rollback
+        const previousPayments = [...payments];
+
+        // Optimistically update the payment status and set confirming state
+        setPayments(current =>
+            current.map(p =>
+                p.id === id ? { ...p, paid: true, confirmation_method: "system", isConfirming: true } : p
+            )
+        );
+
         try {
             await confirmPayment(id);
             toast.success("Payment confirmed successfully");
-            fetchData(); // Refresh list
+            // Background refresh to sync with server
+            await fetchData(true);
         } catch (error: unknown) {
+            // Rollback on error
+            setPayments(previousPayments);
             const message = error instanceof Error ? error.message : "Failed to confirm payment";
             toast.error(message);
+        } finally {
+            // Ensure confirming state is cleared
+            setPayments(current =>
+                current.map(p =>
+                    p.id === id ? { ...p, isConfirming: false } : p
+                )
+            );
         }
     };
 
