@@ -14,6 +14,7 @@ import {
   ChevronUp,
   Building2,
   FileText,
+  Wallet,
 } from "lucide-react";
 import { useAuth } from "@/contexts/auth-context";
 import {
@@ -80,6 +81,11 @@ const csMenuItems = [
     title: "Documents",
     url: "/dashboard/cs/documents",
     icon: FileText,
+  },
+  {
+    title: "Payment Management",
+    url: "/dashboard/cs/payments",
+    icon: Wallet,
   },
 ];
 
@@ -159,11 +165,11 @@ export function DashboardSidebar() {
             <div className="flex items-center justify-center w-9 h-9 rounded-full bg-white text-brand-primary font-bold text-sm shadow-sm">
               {user?.full_name
                 ? user.full_name
-                    .split(" ")
-                    .map((n: string) => n[0])
-                    .join("")
-                    .toUpperCase()
-                    .slice(0, 2)
+                  .split(" ")
+                  .map((n: string) => n[0])
+                  .join("")
+                  .toUpperCase()
+                  .slice(0, 2)
                 : "U"}
             </div>
 
