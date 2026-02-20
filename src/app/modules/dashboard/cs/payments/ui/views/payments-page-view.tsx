@@ -1,0 +1,119 @@
+"use client";
+
+import React, { useState, useEffect, useCallback } from "react";
+import { PaymentFilters } from "../components/payment-filters";
+import { PaymentTable } from "../components/payment-table";
+import { getPayments } from "../../server/queries";
+import { confirmPayment } from "../../server/actions";
+import type { PaymentResponse, PaymentFilters as Filters } from "../../server/types";
+import { toast } from "sonner";
+import { Button } from "@/components/ui/button";
+import { ChevronLeft, ChevronRight, RefreshCw } from "lucide-react";
+
+export const PaymentsPageView: React.FC = () => {
+    const [payments, setPayments] = useState<PaymentResponse[]>([]);
+    const [total, setTotal] = useState(0);
+    const [page, setPage] = useState(1);
+    const [pages, setPages] = useState(1);
+    const [isLoading, setIsLoading] = useState(true);
+    const [filters, setFilters] = useState<Filters>({
+        page: 1,
+        per_page: 20,
+        confirmation_method: "manual",
+    });
+
+    const fetchData = useCallback(async () => {
+        setIsLoading(true);
+        try {
+            const response = await getPayments({ ...filters, page });
+            setPayments(response.items);
+            setTotal(response.total);
+            setPages(response.pages);
+        } catch (error: unknown) {
+            const message = error instanceof Error ? error.message : "Failed to fetch payments";
+            toast.error(message);
+        } finally {
+            setIsLoading(false);
+        }
+    }, [filters, page]);
+
+    useEffect(() => {
+        fetchData();
+    }, [fetchData]);
+
+    const handleFilterChange = (newFilters: Filters) => {
+        setFilters(newFilters);
+        setPage(1); // Reset to first page on filter change
+    };
+
+    const handleConfirm = async (id: number) => {
+        try {
+            await confirmPayment(id);
+            toast.success("Payment confirmed successfully");
+            fetchData(); // Refresh list
+        } catch (error: unknown) {
+            const message = error instanceof Error ? error.message : "Failed to confirm payment";
+            toast.error(message);
+        }
+    };
+
+    return (
+        <div className="space-y-6 p-6">
+            <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
+                <div>
+                    <h1 className="text-2xl font-bold tracking-tight">Payment Management</h1>
+                    <p className="text-muted-foreground">
+                        Monitor and confirm customer payments for WeTruck platform.
+                    </p>
+                </div>
+                <Button
+                    variant="outline"
+                    size="sm"
+                    onClick={() => fetchData()}
+                    className="w-fit"
+                    disabled={isLoading}
+                >
+                    <RefreshCw className={`mr-2 h-4 w-4 ${isLoading ? "animate-spin" : ""}`} />
+                    Refresh
+                </Button>
+            </div>
+
+            <PaymentFilters filters={filters} onFilterChange={handleFilterChange} />
+
+            <PaymentTable
+                payments={payments}
+                onConfirm={handleConfirm}
+                isLoading={isLoading}
+            />
+
+            {/* Pagination */}
+            <div className="flex items-center justify-between px-2">
+                <div className="text-sm text-muted-foreground">
+                    Showing <span className="font-medium">{payments.length}</span> of{" "}
+                    <span className="font-medium">{total}</span> payments
+                </div>
+                <div className="flex items-center space-x-2">
+                    <Button
+                        variant="outline"
+                        size="sm"
+                        onClick={() => setPage((p) => Math.max(1, p - 1))}
+                        disabled={page === 1 || isLoading}
+                    >
+                        <ChevronLeft className="h-4 w-4" />
+                    </Button>
+                    <div className="text-sm font-medium">
+                        Page {page} of {pages}
+                    </div>
+                    <Button
+                        variant="outline"
+                        size="sm"
+                        onClick={() => setPage((p) => Math.min(pages, p + 1))}
+                        disabled={page === pages || isLoading}
+                    >
+                        <ChevronRight className="h-4 w-4" />
+                    </Button>
+                </div>
+            </div>
+        </div>
+    );
+};
