@@ -14,10 +14,32 @@ const geistMono = Geist_Mono({
   subsets: ["latin"],
 });
 
+const siteUrl = process.env.NEXT_PUBLIC_APP_URL ?? "";
+
 export const metadata: Metadata = {
   title: "WeTruck - Admin & CS Portal",
   description:
     "Freight Operations Management System for WeTruck TechEnable Solutions PLC",
+  icons: {
+    icon: "/favicon.ico",
+  },
+  openGraph: {
+    title: "WeTruck - Admin & CS Portal",
+    description:
+      "Freight Operations Management System for WeTruck TechEnable Solutions PLC",
+    url: siteUrl,
+    siteName: "WeTruck Admin & CS Portal",
+    images: [{ url: "/favicon.ico", width: 32, height: 32, alt: "WeTruck" }],
+    locale: "en",
+    type: "website",
+  },
+  twitter: {
+    card: "summary",
+    title: "WeTruck - Admin & CS Portal",
+    description:
+      "Freight Operations Management System for WeTruck TechEnable Solutions PLC",
+    images: ["/favicon.ico"],
+  },
 };
 
 export default function RootLayout({
