@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { Geist, Geist_Mono } from "next/font/google";
 import "./globals.css";
+import "@/tracing";
 import { AuthProvider } from "@/contexts/auth-context";
 import { ReactQueryProvider } from "@/components/provider/react-query-provider";
 import { Toaster } from "@/components/ui/sonner";
