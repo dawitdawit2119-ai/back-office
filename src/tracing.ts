@@ -1,49 +1,58 @@
+"use client";
+
 import { WebTracerProvider } from "@opentelemetry/sdk-trace-web";
 import { BatchSpanProcessor } from "@opentelemetry/sdk-trace-base";
 import { OTLPTraceExporter } from "@opentelemetry/exporter-trace-otlp-http";
 import { getWebAutoInstrumentations } from "@opentelemetry/auto-instrumentations-web";
 import { registerInstrumentations } from "@opentelemetry/instrumentation";
-import { Resource } from "@opentelemetry/resources";
+import { resourceFromAttributes } from "@opentelemetry/resources";
 import { W3CTraceContextPropagator } from "@opentelemetry/core";
 
-const otelTracesEndpoint =
-  process.env.NEXT_PUBLIC_OTEL_EXPORTER_OTLP_TRACES_ENDPOINT ??
-  "http://18.206.87.157:4318/v1/traces";
+function initTracing() {
+  if (typeof window === "undefined") return;
 
-const propagateTraceHeaderCorsUrls = [
-  /.*api-lb-dev.*/,
-  /.*api-lb-prod.*/,
-  /.*wetruck\.ai.*/,
-];
+  const otelTracesEndpoint =
+    process.env.NEXT_PUBLIC_OTEL_EXPORTER_OTLP_TRACES_ENDPOINT;
+  if (!otelTracesEndpoint) return;
 
-const resource = new Resource({
-  "service.name": "back-office-frontend",
-});
+  const propagateTraceHeaderCorsUrls = [
+    /.*api-lb-dev.*/,
+    /.*api-lb-prod.*/,
+    /.*wetruck\.ai.*/,
+  ];
 
-const provider = new WebTracerProvider({ resource });
+  const resource = resourceFromAttributes({
+    "service.name":
+      process.env.NEXT_PUBLIC_OTEL_SERVICE_NAME ?? "back-office-frontend",
+  });
 
-provider.addSpanProcessor(
-  new BatchSpanProcessor(
-    new OTLPTraceExporter({
-      url: otelTracesEndpoint,
-    }),
-  ),
-);
+  const provider = new WebTracerProvider({
+    resource,
+    spanProcessors: [
+      new BatchSpanProcessor(
+        new OTLPTraceExporter({
+          url: otelTracesEndpoint,
+        }),
+      ),
+    ],
+  });
 
-provider.register({
-  propagator: new W3CTraceContextPropagator(),
-});
+  provider.register({
+    propagator: new W3CTraceContextPropagator(),
+  });
 
-registerInstrumentations({
-  instrumentations: [
-    getWebAutoInstrumentations({
-      "@opentelemetry/instrumentation-fetch": {
-        propagateTraceHeaderCorsUrls,
-      },
-      "@opentelemetry/instrumentation-xml-http-request": {
-        propagateTraceHeaderCorsUrls,
-      },
-    }),
-  ],
-});
+  registerInstrumentations({
+    instrumentations: [
+      getWebAutoInstrumentations({
+        "@opentelemetry/instrumentation-fetch": {
+          propagateTraceHeaderCorsUrls,
+        },
+        "@opentelemetry/instrumentation-xml-http-request": {
+          propagateTraceHeaderCorsUrls,
+        },
+      }),
+    ],
+  });
+}
 
+initTracing();
