@@ -15,6 +15,7 @@ import {
   Building2,
   FileText,
   Wallet,
+  MapPin,
 } from "lucide-react";
 import { useAuth } from "@/contexts/auth-context";
 import {
@@ -87,7 +88,9 @@ const csMenuItems = [
     url: "/dashboard/cs/payments",
     icon: Wallet,
   },
+
 ];
+
 
 export function DashboardSidebar() {
   const { user, logout } = useAuth();

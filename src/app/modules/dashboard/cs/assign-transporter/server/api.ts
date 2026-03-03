@@ -19,6 +19,7 @@ import type {
   ShipItemDocumentsResponse,
   ShipItemDetailForTracking,
   TrackForCsResponse,
+  ShipTrackingByShipResponse,
 } from "./types";
 import { getMockShipItems } from "./mock-data";
 
@@ -70,9 +71,8 @@ export async function getShipItems(
     // Log the full error for debugging
     console.error("Error fetching ship items:", {
       endpoint,
-      fullUrl: `${
-        process.env.NEXT_PUBLIC_API_BASE_URL || "http://localhost:8000"
-      }${endpoint}`,
+      fullUrl: `${process.env.NEXT_PUBLIC_API_BASE_URL || "http://localhost:8000"
+        }${endpoint}`,
       error,
       params,
     });
@@ -129,9 +129,8 @@ export async function getShips(
   } catch (error) {
     console.error("Error fetching ships:", {
       endpoint,
-      fullUrl: `${
-        process.env.NEXT_PUBLIC_API_BASE_URL || "http://localhost:8000"
-      }${endpoint}`,
+      fullUrl: `${process.env.NEXT_PUBLIC_API_BASE_URL || "http://localhost:8000"
+        }${endpoint}`,
       error,
       params,
     });
@@ -159,9 +158,8 @@ export async function getShipById(
   } catch (error) {
     console.error("Error fetching ship details:", {
       endpoint,
-      fullUrl: `${
-        process.env.NEXT_PUBLIC_API_BASE_URL || "http://localhost:8000"
-      }${endpoint}`,
+      fullUrl: `${process.env.NEXT_PUBLIC_API_BASE_URL || "http://localhost:8000"
+        }${endpoint}`,
       error,
       id,
     });
@@ -183,9 +181,8 @@ export async function getShipDocuments(
   } catch (error) {
     console.error("Error fetching ship documents:", {
       endpoint,
-      fullUrl: `${
-        process.env.NEXT_PUBLIC_API_BASE_URL || "http://localhost:8000"
-      }${endpoint}`,
+      fullUrl: `${process.env.NEXT_PUBLIC_API_BASE_URL || "http://localhost:8000"
+        }${endpoint}`,
       error,
       shipId,
     });
@@ -204,9 +201,8 @@ export async function getSuggestedTransporters(
   } catch (error) {
     console.error("Error fetching suggested transporters:", {
       endpoint,
-      fullUrl: `${
-        process.env.NEXT_PUBLIC_API_BASE_URL || "http://localhost:8000"
-      }${endpoint}`,
+      fullUrl: `${process.env.NEXT_PUBLIC_API_BASE_URL || "http://localhost:8000"
+        }${endpoint}`,
       error,
       shipId,
     });
@@ -283,9 +279,8 @@ export async function assignTransporter(
   } catch (error) {
     console.error("Error assigning transporter:", {
       endpoint,
-      fullUrl: `${
-        process.env.NEXT_PUBLIC_API_BASE_URL || "http://localhost:8000"
-      }${endpoint}`,
+      fullUrl: `${process.env.NEXT_PUBLIC_API_BASE_URL || "http://localhost:8000"
+        }${endpoint}`,
       error,
       data,
     });
@@ -394,7 +389,7 @@ export async function getTrackForCs(
       error instanceof ApiError &&
       error.status === 400 &&
       (error.data as { code?: string } | undefined)?.code ===
-        "SHIP_ITEM_NOT_TRACKABLE";
+      "SHIP_ITEM_NOT_TRACKABLE";
     if (!isNotTrackable) {
       const message =
         error instanceof ApiError
@@ -411,6 +406,26 @@ export async function getTrackForCs(
         shipItemId,
       );
     }
+    throw error;
+  }
+}
+
+/**
+ * Get tracking data for all trucks assigned to a ship.
+ * GET /cs/track-for-cs/{ship_id}
+ */
+export async function getTrackForCsByShipId(
+  shipId: number,
+): Promise<ShipTrackingByShipResponse> {
+  const endpoint = `/cs/track-for-cs/${shipId}`;
+  try {
+    return await apiRequest<ShipTrackingByShipResponse>(endpoint);
+  } catch (error) {
+    console.error("Error fetching ship tracking:", {
+      endpoint,
+      shipId,
+      error,
+    });
     throw error;
   }
 }
