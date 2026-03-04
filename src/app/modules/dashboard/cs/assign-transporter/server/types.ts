@@ -383,3 +383,58 @@ export interface TrackForCsResponse {
   success_message: string | null;
   result: TrackForCsResult | null;
 }
+
+/** GET /cs/track-for-cs/{ship_id} — Ship-level tracking (all trucks for a ship) */
+export interface ShipTrackingReturnLocation {
+  country: string;
+  city: string;
+  port: string;
+  address: string;
+}
+
+export interface ShipTrackingContainer {
+  container_number: string;
+  container_size: string;
+  container_type: string;
+  return_location_info: ShipTrackingReturnLocation | null;
+  is_returning: boolean;
+}
+
+export interface ShipTrackingShipItem {
+  transporter_name: string | null;
+  containers: ShipTrackingContainer[];
+  origin: string | null;
+  destination: string | null;
+  pickup_date: string | null;
+  delivery_date: string | null;
+  status: string;
+}
+
+export interface ShipTrackingLocationLog {
+  latitude: number;
+  longitude: number;
+  speed: number;
+  direction: number;
+  is_moving: boolean;
+  accuracy_radius: number;
+  parking: boolean;
+  park_duration: number;
+  total_distance: number;
+  gps_time: string;
+  server_arrived_time: string;
+  update_time: string;
+}
+
+export interface ShipTrackingTruck {
+  truck_id: number;
+  ship_item: ShipTrackingShipItem;
+  location_log: ShipTrackingLocationLog[];
+  count_location_log: number;
+}
+
+export interface ShipTrackingByShipResponse {
+  status: boolean;
+  error_message: string | null;
+  success_message: string | null;
+  result: ShipTrackingTruck[];
+}

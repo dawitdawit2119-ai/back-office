@@ -58,6 +58,7 @@ import { AssignmentBar } from "../components/assignment-bar";
 import { EditAssignmentModal } from "../components/edit-assignment-modal";
 import { ShipItemDocumentsModal } from "../components/ship-item-documents-modal";
 import { ShipItemTrackingSheet } from "../components/ship-item-tracking-sheet";
+import { ShipmentTrackingSheet } from "../components/shipment-tracking-sheet";
 import type { Container } from "../components/container-selector";
 import type { Transporter } from "../components/transporter-selector";
 import type {
@@ -403,6 +404,7 @@ export const ShipmentDetailView = ({ shipmentId }: ShipmentDetailViewProps) => {
     null,
   );
   const [trackingSheetOpen, setTrackingSheetOpen] = useState(false);
+  const [shipmentTrackingOpen, setShipmentTrackingOpen] = useState(false);
 
   // Containers selectable in edit modal: current assignment's + available (price-requested), deduped
   const editModalContainers = useMemo(() => {
@@ -608,6 +610,15 @@ export const ShipmentDetailView = ({ shipmentId }: ShipmentDetailViewProps) => {
                 </div>
               </div>
             </div>
+            {ship && (ship.status === "accepted_by_shipper" || ship.status === "allocated" || ship.status === "ready_for_pickup" || ship.status === "in_transit" || ship.status === "delivered" || ship.status === "completed") && (
+              <Button
+                onClick={() => setShipmentTrackingOpen(true)}
+                className="bg-brand-primary hover:bg-brand-primary/90 text-white font-medium"
+              >
+                <MapPin className="h-4 w-4 mr-2" />
+                Track Shipment
+              </Button>
+            )}
           </div>
         </div>
 
@@ -1629,10 +1640,13 @@ export const ShipmentDetailView = ({ shipmentId }: ShipmentDetailViewProps) => {
         <ShipItemTrackingSheet
           shipItemId={trackingShipItemId}
           open={trackingSheetOpen}
-          onOpenChange={(open) => {
-            setTrackingSheetOpen(open);
-            if (!open) setTrackingShipItemId(null);
-          }}
+          onOpenChange={setTrackingSheetOpen}
+        />
+
+        <ShipmentTrackingSheet
+          shipmentId={shipmentId}
+          open={shipmentTrackingOpen}
+          onOpenChange={setShipmentTrackingOpen}
         />
       </div>
     </ProtectedRoute>
