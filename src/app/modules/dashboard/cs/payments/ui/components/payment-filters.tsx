@@ -24,12 +24,12 @@ export const PaymentFilters: React.FC<PaymentFiltersProps> = ({
     };
 
     return (
-        <div className="flex flex-wrap gap-1 mb-4">
+        <div className="grid grid-cols-2 md:flex md:flex-wrap gap-2 mb-4">
             <Select
                 value={filters.confirmation_method || "all"}
                 onValueChange={(v) => handleChange("confirmation_method", v === "all" ? undefined : v)}
             >
-                <SelectTrigger className="w-[140px] h-9">
+                <SelectTrigger className="w-full md:w-[140px] h-9">
                     <SelectValue placeholder="Confirmation" />
                 </SelectTrigger>
                 <SelectContent>
@@ -45,7 +45,7 @@ export const PaymentFilters: React.FC<PaymentFiltersProps> = ({
                     handleChange("paid", v === "all" ? undefined : v === "true")
                 }
             >
-                <SelectTrigger className="w-[120px] h-9">
+                <SelectTrigger className="w-full md:w-[120px] h-9">
                     <SelectValue placeholder="Status" />
                 </SelectTrigger>
                 <SelectContent>

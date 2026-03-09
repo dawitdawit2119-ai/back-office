@@ -17,8 +17,6 @@ import {
     Dialog,
     DialogContent,
     DialogDescription,
-    DialogFooter,
-    DialogHeader,
     DialogTitle,
 } from "@/components/ui/dialog";
 import type { PaymentResponse } from "../../server/types";
@@ -128,41 +126,43 @@ export const PaymentTable: React.FC<PaymentTableProps> = ({
                     <div className="p-8 text-center bg-white rounded-lg border">No payments found.</div>
                 ) : (
                     payments.map((payment) => (
-                        <div key={payment.id} className="bg-white rounded-lg border border-slate-200 p-4 space-y-4 shadow-sm">
-                            <div className="flex justify-between items-start">
-                                <div>
-                                    <div className="text-sm font-semibold text-slate-900 leading-none mb-1">
-                                        #{payment.id}
+                        <div key={payment.id} className="bg-white rounded-xl border border-slate-200 p-4 space-y-4 shadow-sm active:bg-slate-50 transition-colors">
+                            <div className="flex justify-between items-start gap-4">
+                                <div className="min-w-0 flex-1">
+                                    <div className="flex items-center gap-2 mb-1">
+                                        <span className="text-sm font-bold text-slate-900 leading-none">
+                                            #{payment.id}
+                                        </span>
+                                        {getMethodBadge(payment.confirmation_method)}
                                     </div>
-                                    <div className="text-[10px] text-slate-400">
+                                    <div className="text-[10px] uppercase tracking-wider font-bold text-slate-400">
                                         {formatDate(payment)}
                                     </div>
-                                    <div className="text-xs text-slate-500 capitalize mt-1">
+                                    <div className="text-xs text-slate-600 font-medium capitalize mt-1.5 flex items-center gap-1.5">
+                                        <span className="w-1.5 h-1.5 rounded-full bg-slate-300"></span>
                                         {payment.payment_type}
                                     </div>
                                 </div>
-                                <div className="text-right">
-                                    <div className="text-sm font-bold text-slate-900">
-                                        {payment.total} ETB
+                                <div className="text-right shrink-0">
+                                    <div className="text-base font-black text-slate-900">
+                                        {payment.total_str || payment.total} <span className="text-[10px] font-bold text-slate-400">ETB</span>
                                     </div>
-                                    {getMethodBadge(payment.confirmation_method)}
+                                    <div className="mt-1 flex flex-col items-end gap-1">
+                                        <Badge variant="outline" className="text-[10px] h-5 px-1.5 font-bold uppercase border-slate-200 bg-slate-50 text-slate-600">
+                                            {payment.payment_method.replace("_", " ")}
+                                        </Badge>
+                                    </div>
                                 </div>
                             </div>
 
-                            <div className="flex flex-wrap gap-2">
+                            <div className="flex items-center justify-between gap-2 pt-2 border-t border-slate-50">
                                 {getStatusBadge(payment)}
-                                <Badge variant="outline" className="text-[10px] capitalize">
-                                    {payment.payment_method.replace("_", " ")}
-                                </Badge>
-                            </div>
-
-                            <div className="flex gap-2 pt-2">
                                 <Button
                                     size="sm"
-                                    className="flex-1 h-8 text-xs bg-brand-primary hover:bg-brand-primary/90"
+                                    className="h-8 px-3 text-xs font-bold bg-brand-primary hover:bg-brand-primary/90 text-white shadow-sm shadow-brand-primary/10"
                                     onClick={() => setSelectedPaymentId(payment.id)}
                                 >
-                                    <Eye className="mr-2 h-3 w-3" /> View Details
+                                    View Details <Eye className="ml-2 h-3.5 w-3.5" />
                                 </Button>
                             </div>
                         </div>
@@ -210,7 +210,7 @@ export const PaymentTable: React.FC<PaymentTableProps> = ({
                                     <TableCell className="capitalize text-slate-600 font-medium">{payment.payment_type}</TableCell>
                                     <TableCell>
                                         <div className="flex items-center gap-1">
-                                            <span className="font-bold text-slate-900">{payment.total}</span>
+                                            <span className="font-bold text-slate-900">{payment.total_str || payment.total}</span>
                                             <span className="text-[10px] font-semibold text-slate-400">ETB</span>
                                         </div>
                                     </TableCell>
@@ -244,7 +244,7 @@ export const PaymentTable: React.FC<PaymentTableProps> = ({
                     if (!open) setSelectedPaymentId(null);
                 }}
             >
-                <DialogContent className="sm:max-w-[450px]">
+                <DialogContent className="w-[95%] max-w-[400px] p-0 rounded-2xl overflow-hidden flex flex-col max-h-[85vh] shadow-2xl">
                     {selectedPaymentId !== null && (
                         <>
                             {(() => {
@@ -252,91 +252,129 @@ export const PaymentTable: React.FC<PaymentTableProps> = ({
                                 if (!payment) return null;
                                 return (
                                     <>
-                                        <DialogHeader>
-                                            <div className="flex items-center justify-between">
-                                                <DialogTitle className="text-xl">Payment Details</DialogTitle>
+                                        <div className="px-5 py-4 border-b border-slate-100 bg-white shrink-0">
+                                            <div className="flex items-center justify-between mb-1.5">
+                                                <DialogTitle className="text-lg font-black text-slate-900 tracking-tight">Payment Details</DialogTitle>
                                                 {getStatusBadge(payment)}
                                             </div>
-                                            <DialogDescription>
-                                                Complete information for payment <span className="font-bold">#{payment.id}</span>
+                                            <DialogDescription className="text-slate-500 font-medium text-[12px]">
+                                                Details for <span className="text-slate-900 font-bold">#{payment.id}</span>
                                             </DialogDescription>
-                                        </DialogHeader>
+                                        </div>
 
-                                        <div className="space-y-4 my-2">
-                                            <div className="bg-slate-50 rounded-lg p-4 space-y-3">
-                                                <div className="flex justify-between items-center border-b border-slate-200 pb-2">
-                                                    <span className="text-slate-500 text-sm">Amount</span>
-                                                    <span className="font-bold text-lg">{payment.total} ETB</span>
+                                        <div className="flex-1 overflow-y-auto px-5 sm:px-6 py-4 space-y-5 scrollbar-thin scrollbar-thumb-slate-200">
+                                            <div className="bg-slate-50 rounded-xl p-4 space-y-3 border border-slate-100">
+                                                <div className="flex justify-between items-center border-b border-slate-200 pb-2.5">
+                                                    <span className="text-slate-500 text-xs font-bold uppercase tracking-wider">Subtotal</span>
+                                                    <span className="font-bold text-sm text-slate-700">{(Number(payment.total) - Number(payment.vat)).toFixed(2)} ETB</span>
                                                 </div>
-                                                <div className="flex justify-between items-center border-b border-slate-200 pb-2">
-                                                    <span className="text-slate-500 text-sm">Payment Type</span>
-                                                    <span className="text-sm capitalize font-medium">{payment.payment_type}</span>
+                                                <div className="flex justify-between items-center border-b border-slate-200 pb-2.5">
+                                                    <span className="text-slate-500 text-xs font-bold uppercase tracking-wider">VAT</span>
+                                                    <span className="font-bold text-sm text-slate-700">{payment.vat_str || payment.vat} ETB</span>
                                                 </div>
-                                                <div className="flex justify-between items-center">
-                                                    <span className="text-slate-500 text-sm">Created At</span>
-                                                    <span className="text-sm">{formatDate(payment)}</span>
+                                                <div className="flex justify-between items-center border-b border-slate-200 pb-2.5">
+                                                    <span className="text-slate-500 text-xs font-bold uppercase tracking-wider">Total</span>
+                                                    <span className="font-black text-xl text-brand-primary tracking-tight">{payment.total_str || payment.total} ETB</span>
+                                                </div>
+                                                <div className="flex justify-between items-center border-b border-slate-200 pb-2.5 text-xs">
+                                                    <span className="text-slate-500 font-bold uppercase tracking-wider">Type</span>
+                                                    <span className="capitalize font-black text-slate-900 bg-white px-2 py-0.5 rounded shadow-sm border border-slate-100">{payment.payment_type}</span>
+                                                </div>
+                                                {payment.transaction_receipt && (
+                                                    <div className="flex justify-between items-center border-b border-slate-200 pb-2.5 text-xs">
+                                                        <span className="text-slate-500 font-bold uppercase tracking-wider">Receipt ID</span>
+                                                        <span className="font-mono bg-white border border-slate-100 px-2 py-0.5 rounded shadow-sm text-slate-900 font-bold">{payment.transaction_receipt}</span>
+                                                    </div>
+                                                )}
+                                                <div className="flex justify-between items-center pt-0.5 text-xs">
+                                                    <span className="text-slate-500 font-bold uppercase tracking-wider">Date</span>
+                                                    <span className="font-black text-slate-900">{formatDate(payment)}</span>
                                                 </div>
                                             </div>
 
-                                            {payment.manual_payment_details ? (
-                                                <div className="border border-slate-200 rounded-lg p-4 space-y-3">
-                                                    <h3 className="text-xs font-bold uppercase tracking-wider text-slate-400">Manual Payment Info</h3>
-                                                    <div className="grid grid-cols-1 gap-3">
-                                                        <div className="flex justify-between items-start border-b border-slate-100 pb-2">
-                                                            <span className="text-slate-500 text-[13px]">Reference ID</span>
-                                                            <span className="font-mono text-[13px] text-right">{payment.manual_payment_details.reference_id || "--"}</span>
-                                                        </div>
-                                                        <div className="flex justify-between items-start border-b border-slate-100 pb-2">
-                                                            <span className="text-slate-500 text-[13px]">Date</span>
-                                                            <span className="text-[13px] text-right">{payment.manual_payment_details.date || "--"}</span>
-                                                        </div>
-                                                        {payment.manual_payment_details.reference_url && (
-                                                            <div className="flex justify-between items-start border-b border-slate-100 pb-2">
-                                                                <span className="text-slate-500 text-[13px]">Receipt URL</span>
-                                                                <a
-                                                                    href={payment.manual_payment_details.reference_url}
-                                                                    target="_blank"
-                                                                    rel="noopener noreferrer"
-                                                                    className="text-[13px] text-blue-600 hover:underline text-right break-all"
-                                                                >
-                                                                    View Receipt <Eye className="inline h-3 w-3 ml-1" />
-                                                                </a>
-                                                            </div>
-                                                        )}
-                                                        <div className="space-y-1 pt-1">
-                                                            <span className="text-slate-500 text-[13px]">Note</span>
-                                                            <p className="text-[13px] bg-slate-50 p-2 rounded text-slate-700 italic">
-                                                                {payment.manual_payment_details.note || "No notes provided."}
+                                            {/* Receipt Section */}
+                                            <div className="border border-slate-200 rounded-xl p-4 space-y-3 bg-white shadow-sm">
+                                                <h3 className="text-[10px] font-black uppercase tracking-[0.1em] text-slate-400">Documents</h3>
+                                                <div className="flex flex-col gap-2">
+                                                    <Button
+                                                        asChild
+                                                        variant="default"
+                                                        size="default"
+                                                        className="w-full bg-brand-primary hover:bg-brand-primary/90 text-white text-xs h-10 font-bold shrink-0 shadow-md shadow-brand-primary/20"
+                                                    >
+                                                        <a href={payment.manual_payment_details?.presigned_url || "#"} target="_blank" rel="noopener noreferrer">
+                                                            <Eye className="mr-2 h-4 w-4" /> View Internal Document
+                                                        </a>
+                                                    </Button>
+
+                                                    {payment.manual_payment_details?.reference_url && (
+                                                        <Button
+                                                            asChild
+                                                            variant="outline"
+                                                            size="default"
+                                                            className="w-full text-xs h-10 border-slate-200 font-bold hover:bg-slate-50 shrink-0 text-slate-700"
+                                                        >
+                                                            <a href={payment.manual_payment_details.reference_url} target="_blank" rel="noopener noreferrer">
+                                                                <Eye className="mr-2 h-4 w-4" /> External Receipt
+                                                            </a>
+                                                        </Button>
+                                                    )}
+
+                                                    {!payment.manual_payment_details?.presigned_url && !payment.manual_payment_details?.reference_url && (
+                                                        <div className="p-3 bg-slate-50 rounded-lg border border-dashed border-slate-200">
+                                                            <p className="text-[11px] text-slate-400 font-medium italic text-center">
+                                                                No active documents found.
                                                             </p>
                                                         </div>
-                                                    </div>
+                                                    )}
                                                 </div>
-                                            ) : (
-                                                <div className="bg-slate-50 rounded-lg p-4 text-center">
-                                                    <span className="text-slate-400 text-sm">No manual payment details available.</span>
+                                            </div>
+
+                                            {payment.manual_payment_details && (
+                                                <div className="border border-slate-200 rounded-xl p-4 space-y-4 bg-slate-50/50">
+                                                    <h3 className="text-[10px] font-black uppercase tracking-[0.1em] text-slate-400">Manual Details</h3>
+                                                    <div className="space-y-3">
+                                                        <div className="flex justify-between items-start gap-4 text-xs">
+                                                            <span className="text-slate-500 font-bold uppercase tracking-wider shrink-0">Ref ID</span>
+                                                            <span className="font-mono font-bold text-slate-900 text-right break-all">{payment.manual_payment_details.reference_id || "--"}</span>
+                                                        </div>
+                                                        <div className="flex justify-between items-start gap-4 text-xs">
+                                                            <span className="text-slate-500 font-bold uppercase tracking-wider shrink-0">Date</span>
+                                                            <span className="font-black text-slate-900 text-right">{payment.manual_payment_details.date || "--"}</span>
+                                                        </div>
+                                                        <div className="pt-2">
+                                                            <span className="text-slate-500 font-bold uppercase tracking-wider text-[10px]">Notes</span>
+                                                            <div className="mt-1.5 p-3 bg-white border border-slate-100 rounded-lg text-xs text-slate-600 leading-relaxed font-medium italic shadow-sm">
+                                                                {payment.manual_payment_details.note || "No notes provided."}
+                                                            </div>
+                                                        </div>
+                                                    </div>
                                                 </div>
                                             )}
                                         </div>
 
-                                        <DialogFooter className="gap-2 sm:gap-0 mt-4">
-                                            <Button
-                                                variant="outline"
-                                                onClick={() => setSelectedPaymentId(null)}
-                                                disabled={isConfirming}
-                                                className="flex-1"
-                                            >
-                                                Back
-                                            </Button>
+                                        <div className="p-4 bg-slate-50 border-t border-slate-100 flex flex-col sm:flex-row gap-2 min-h-[70px] shrink-0">
                                             {payment.confirmation_method === "manual" && !payment.paid && (
                                                 <Button
                                                     onClick={handleConfirm}
                                                     disabled={isConfirming}
-                                                    className="flex-1 bg-brand-primary hover:bg-brand-primary/90 font-semibold"
+                                                    className="w-full sm:flex-1 h-10 bg-brand-primary hover:bg-brand-primary/95 text-white font-black shadow-lg shadow-brand-primary/10 active:scale-95 transition-all text-xs order-1 sm:order-2"
                                                 >
+                                                    {isConfirming ? (
+                                                        <Loader2 className="mr-2 h-4 w-4 animate-spin" />
+                                                    ) : null}
                                                     {isConfirming ? "Confirming..." : "Confirm Payment"}
                                                 </Button>
                                             )}
-                                        </DialogFooter>
+                                            <Button
+                                                variant="outline"
+                                                onClick={() => setSelectedPaymentId(null)}
+                                                disabled={isConfirming}
+                                                className="w-full sm:flex-1 h-10 font-black text-slate-600 border-slate-200 bg-white hover:bg-slate-50 active:scale-95 transition-transform text-xs order-2 sm:order-1"
+                                            >
+                                                Close
+                                            </Button>
+                                        </div>
                                     </>
                                 );
                             })()}

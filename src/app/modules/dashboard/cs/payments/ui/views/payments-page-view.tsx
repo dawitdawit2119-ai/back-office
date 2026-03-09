@@ -107,30 +107,32 @@ export const PaymentsPageView: React.FC = () => {
             />
 
             {/* Pagination */}
-            <div className="flex items-center justify-between px-2">
-                <div className="text-sm text-muted-foreground">
-                    Showing <span className="font-medium">{payments.length}</span> of{" "}
-                    <span className="font-medium">{total}</span> payments
+            <div className="flex flex-col sm:flex-row items-center justify-between gap-4 px-2 pt-4 border-t border-slate-100">
+                <div className="text-sm text-slate-500 font-medium order-2 sm:order-1">
+                    Showing <span className="font-bold text-slate-900">{payments.length}</span> of{" "}
+                    <span className="font-bold text-slate-900">{total}</span> payments
                 </div>
-                <div className="flex items-center space-x-2">
+                <div className="flex items-center space-x-3 order-1 sm:order-2">
                     <Button
                         variant="outline"
                         size="sm"
                         onClick={() => setPage((p) => Math.max(1, p - 1))}
                         disabled={page === 1 || isLoading}
+                        className="h-9 w-9 p-0 rounded-full border-slate-200"
                     >
-                        <ChevronLeft className="h-4 w-4" />
+                        <ChevronLeft className="h-5 w-5 text-slate-600" />
                     </Button>
-                    <div className="text-sm font-medium">
-                        Page {page} of {pages}
+                    <div className="text-sm font-bold text-slate-900 bg-slate-50 px-3 py-1.5 rounded-lg border border-slate-100">
+                        <span className="sm:hidden">Page </span> {page} <span className="text-slate-400 mx-1">/</span> {pages}
                     </div>
                     <Button
                         variant="outline"
                         size="sm"
                         onClick={() => setPage((p) => Math.min(pages, p + 1))}
                         disabled={page === pages || isLoading}
+                        className="h-9 w-9 p-0 rounded-full border-slate-200"
                     >
-                        <ChevronRight className="h-4 w-4" />
+                        <ChevronRight className="h-5 w-5 text-slate-600" />
                     </Button>
                 </div>
             </div>
