@@ -7,7 +7,8 @@ import {
   PopoverTrigger,
 } from "@/components/ui/popover";
 import { Button } from "@/components/ui/button";
-import { ChevronDown, Truck } from "lucide-react";
+import { ChevronDown, Truck, MapPin } from "lucide-react";
+import { Badge } from "@/components/ui/badge";
 
 export interface Transporter {
   id?: number;
@@ -18,6 +19,8 @@ export interface Transporter {
   basePrice?: number; // Optional as not coming from suggestions anymore
   minWeight?: number; // Optional
   maxWeight?: number; // Optional
+  availableTrucks?: number;
+  nearestDistance?: number | null;
 }
 
 interface TransporterSelectorProps {
@@ -51,8 +54,8 @@ export function TransporterSelector({
           <ChevronDown className="h-4 w-4 opacity-50" />
         </Button>
       </PopoverTrigger>
-      <PopoverContent className="w-[300px] p-0" align="start">
-        <div className="max-h-[200px] overflow-y-auto scrollbar-hide">
+      <PopoverContent className="w-[320px] p-0" align="start">
+        <div className="max-h-[250px] overflow-y-auto scrollbar-hide">
           {transporters.length === 0 ? (
             <div className="p-4 text-sm text-zinc-500 text-center">
               No transporters available
@@ -67,20 +70,26 @@ export function TransporterSelector({
                   setOpen(false);
                 }}
               >
-                <Truck className="h-4 w-4 text-brand-primary/70" />
                 <div className="flex-1">
-                  <div className="text-sm font-medium">
+                  <div className="text-sm font-bold text-zinc-900 dark:text-zinc-100 mb-1">
                     {transporter.name}
                   </div>
-                  <div className="text-xs text-zinc-500">
-                    <div className="text-xs text-zinc-500">
-                      {transporter.email || "No email"}
-                      {(transporter.basePrice !== undefined) && (
-                        <>
-                          {" • "}${transporter.basePrice.toLocaleString()}
-                        </>
-                      )}
-                    </div>
+                  <div className="flex flex-wrap items-center gap-1.5">
+                    <Badge variant="secondary" className="bg-brand-primary/10 text-brand-primary hover:bg-brand-primary/10 border-transparent text-[10px] h-5 px-1.5 font-bold">
+                      <Truck className="h-2.5 w-2.5 mr-1" />
+                      {transporter.availableTrucks ?? 0} TRUCKS
+                    </Badge>
+                    {transporter.nearestDistance != null && (
+                      <Badge variant="outline" className="text-zinc-500 border-zinc-200 dark:border-zinc-800 text-[10px] h-5 px-1.5 font-bold">
+                        <MapPin className="h-2.5 w-2.5 mr-1" />
+                        {transporter.nearestDistance.toFixed(1)} KM
+                      </Badge>
+                    )}
+                    {transporter.basePrice !== undefined && transporter.basePrice > 0 && (
+                      <span className="text-[10px] font-bold text-zinc-400 ml-1">
+                        • ${transporter.basePrice.toLocaleString()}
+                      </span>
+                    )}
                   </div>
                 </div>
               </div>
@@ -88,10 +97,16 @@ export function TransporterSelector({
           )}
         </div>
         {selectedTransporter && (
-          <div className="border-t border-zinc-200 dark:border-zinc-800 p-3 text-xs text-zinc-600 dark:text-zinc-400">
-            {selectedTransporter.email || ""}
-            {selectedTransporter.basePrice !== undefined && (
-              <> • ${selectedTransporter.basePrice.toLocaleString()}</>
+          <div className="border-t border-zinc-200 dark:border-zinc-800 p-3 bg-zinc-50/50 dark:bg-zinc-900/50 flex flex-wrap gap-2 items-center">
+            <Badge variant="secondary" className="bg-brand-primary text-white hover:bg-brand-primary border-transparent text-[10px] h-5 px-2 font-black uppercase">
+              <Truck className="h-3 w-3 mr-1" />
+              {selectedTransporter.availableTrucks ?? 0} Trucks Available
+            </Badge>
+            {selectedTransporter.nearestDistance != null && (
+              <Badge variant="outline" className="bg-white dark:bg-zinc-950 text-zinc-900 dark:text-zinc-100 border-zinc-300 dark:border-zinc-700 text-[10px] h-5 px-2 font-bold uppercase">
+                <MapPin className="h-3 w-3 mr-1" />
+                {selectedTransporter.nearestDistance.toFixed(1)} KM
+              </Badge>
             )}
           </div>
         )}
@@ -99,4 +114,3 @@ export function TransporterSelector({
     </Popover>
   );
 }
-

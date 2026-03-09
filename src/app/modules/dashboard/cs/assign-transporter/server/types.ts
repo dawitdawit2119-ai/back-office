@@ -130,6 +130,8 @@ export interface SuggestedTransporter {
   phone: string;
   email: string;
   containers_covered: number;
+  available_trucks?: number;
+  nearest_distance?: number | null;
 }
 
 export interface SuggestedTransportersResponse {
@@ -221,6 +223,8 @@ export interface TransporterOrganization {
   email?: string;
   phone?: string;
   amount?: number;
+  available_trucks?: number;
+  nearest_distance?: number | null;
 }
 
 export interface Quote {

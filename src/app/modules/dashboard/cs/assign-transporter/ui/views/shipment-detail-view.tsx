@@ -226,6 +226,8 @@ export const ShipmentDetailView = ({ shipmentId }: ShipmentDetailViewProps) => {
           basePrice,
           minWeight,
           maxWeight,
+          availableTrucks: tq.organization.available_trucks ?? 0,
+          nearestDistance: tq.organization.nearest_distance,
         };
       }) || [];
 
@@ -240,6 +242,8 @@ export const ShipmentDetailView = ({ shipmentId }: ShipmentDetailViewProps) => {
         basePrice: 0,
         minWeight: 0,
         maxWeight: 0,
+        availableTrucks: st.available_trucks ?? 0,
+        nearestDistance: st.nearest_distance,
       })) || [];
 
     // Merge: prioritize data from quotes if same transporter exists

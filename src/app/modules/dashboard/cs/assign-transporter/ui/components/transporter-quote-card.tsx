@@ -3,7 +3,7 @@
 import React from 'react';
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
-import { Mail, Phone, Truck, Box, Scale, Calendar, AlertTriangle } from "lucide-react";
+import { Mail, Truck, Box, Scale, Calendar, AlertTriangle, MapPin } from "lucide-react";
 import { TransporterQuote } from '../../server/types';
 
 interface TransporterQuoteCardProps {
@@ -53,19 +53,27 @@ export function TransporterQuoteCard({ data }: TransporterQuoteCardProps) {
                         </div>
                     </div>
 
-                    <div className="flex flex-col gap-1 mt-1 pl-[52px]">
+                    <div className="flex flex-col gap-1.5 mt-2 pl-[52px]">
                         {organization.email && (
                             <div className="flex items-center gap-1.5 text-xs text-zinc-500 dark:text-zinc-400">
                                 <Mail className="h-3 w-3" />
                                 <span className="truncate">{organization.email}</span>
                             </div>
                         )}
-                        {organization.phone && (
-                            <div className="flex items-center gap-1.5 text-xs text-zinc-500 dark:text-zinc-400">
-                                <Phone className="h-3 w-3" />
-                                <span>{organization.phone}</span>
-                            </div>
-                        )}
+                        <div className="flex flex-wrap items-center gap-2 mt-2">
+                            <Badge variant="secondary" className="bg-brand-primary/10 text-brand-primary border-brand-primary/20 flex items-center gap-1 py-0.5 px-2">
+                                <Truck className="h-3 w-3" />
+                                <span className="font-bold">{organization.available_trucks ?? 0}</span>
+                                <span className="text-[10px] scale-90 opacity-80 uppercase tracking-tighter">Trucks</span>
+                            </Badge>
+                            {organization.nearest_distance != null && (
+                                <Badge variant="outline" className="text-zinc-500 border-zinc-200 dark:border-zinc-800 flex items-center gap-1 py-0.5 px-2">
+                                    <MapPin className="h-3 w-3" />
+                                    <span className="font-bold">{organization.nearest_distance.toFixed(1)}</span>
+                                    <span className="text-[10px] scale-90 opacity-80 uppercase tracking-tighter">km</span>
+                                </Badge>
+                            )}
+                        </div>
                     </div>
                 </div>
             </CardHeader>
