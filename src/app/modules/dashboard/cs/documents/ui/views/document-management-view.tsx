@@ -11,6 +11,7 @@ import {
   ChevronRight,
   MoreVertical,
 } from "lucide-react";
+import { useTranslation } from "react-i18next";
 
 import { Button } from "@/components/ui/button";
 import { Label } from "@/components/ui/label";
@@ -70,10 +71,10 @@ function getEntityType(
   return "organization";
 }
 
-function formatDate(val: string | undefined) {
+function formatDate(val: string | undefined, locale: string = "en") {
   if (!val) return "—";
   try {
-    return new Date(val).toLocaleDateString(undefined, {
+    return new Date(val).toLocaleDateString('en-US', {
       year: "numeric",
       month: "short",
       day: "numeric",
@@ -97,10 +98,11 @@ function EntityIcon({ entityType }: { entityType?: string }) {
 }
 
 function StatusBadge({ status }: { status?: string }) {
+  const { t } = useTranslation();
   const s = (status ?? "").toLowerCase();
-  if (s === "approved") return <Badge variant="success">Approved</Badge>;
-  if (s === "in_active") return <Badge variant="secondary">Inactive</Badge>;
-  return <Badge variant="warning">Pending</Badge>;
+  if (s === "approved") return <Badge variant="success">{t("approve")}</Badge>;
+  if (s === "in_active") return <Badge variant="secondary">{t("inactive")}</Badge>;
+  return <Badge variant="warning">{t("pending")}</Badge>;
 }
 
 function formatDocumentType(type: string) {
@@ -122,6 +124,7 @@ function DocumentActionsMenu({
   onSetPending: (doc: OrganizationDocument) => void;
   onSetInactive: (doc: OrganizationDocument) => void;
 }) {
+  const { t } = useTranslation();
   const [open, setOpen] = useState(false);
 
   return (
@@ -134,7 +137,7 @@ function DocumentActionsMenu({
           disabled={isUpdating}
         >
           <MoreVertical className="h-4 w-4" />
-          <span className="sr-only">Actions</span>
+          <span className="sr-only">{t("actions")}</span>
         </Button>
       </PopoverTrigger>
       <PopoverContent className="w-40 p-2" align="end" sideOffset={4}>
@@ -148,7 +151,7 @@ function DocumentActionsMenu({
               setOpen(false);
             }}
           >
-            View
+            {t("view")}
           </Button>
           <Button
             variant="outline"
@@ -159,7 +162,7 @@ function DocumentActionsMenu({
               setOpen(false);
             }}
           >
-            Approve
+            {t("approve")}
           </Button>
           <Button
             variant="outline"
@@ -170,7 +173,7 @@ function DocumentActionsMenu({
               setOpen(false);
             }}
           >
-            Pending
+            {t("pending")}
           </Button>
           <Button
             variant="outline"
@@ -181,7 +184,7 @@ function DocumentActionsMenu({
               setOpen(false);
             }}
           >
-            Inactive
+            {t("statuses.inactive")}
           </Button>
         </div>
       </PopoverContent>
@@ -190,6 +193,7 @@ function DocumentActionsMenu({
 }
 
 export default function DocumentManagementView() {
+  const { t, i18n } = useTranslation();
   const [organizationId, setOrganizationId] = useState<number | null>(null);
   const [docTypeFilter, setDocTypeFilter] = useState<string>("all");
   const [entityTypeFilter, setEntityTypeFilter] = useState<string>("all");
@@ -294,11 +298,10 @@ export default function DocumentManagementView() {
       <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
         <div>
           <h1 className="text-2xl font-bold tracking-tight text-zinc-900 dark:text-zinc-50">
-            Document Management
+            {t("document_management")}
           </h1>
           <p className="text-sm text-zinc-500 dark:text-zinc-400">
-            List, preview, approve or reject documents for organizations,
-            drivers, and trucks
+            {t("doc_management_description")}
           </p>
         </div>
         <Button
@@ -311,7 +314,7 @@ export default function DocumentManagementView() {
           <RefreshCw
             className={`mr-2 h-4 w-4 ${isFetching ? "animate-spin" : ""}`}
           />
-          {isFetching ? "Refreshing…" : "Refresh"}
+          {isFetching ? t("refreshing") : t("refresh")}
         </Button>
       </div>
 
@@ -319,7 +322,7 @@ export default function DocumentManagementView() {
       <div className="flex flex-col gap-4">
         <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
           <div className="space-y-2">
-            <Label htmlFor="org-select">Organization</Label>
+            <Label htmlFor="org-select">{t("organization")}</Label>
             <Select
               value={organizationSelectValue}
               onValueChange={(v) =>
@@ -327,64 +330,62 @@ export default function DocumentManagementView() {
               }
             >
               <SelectTrigger id="org-select" className="h-9 w-full">
-                <SelectValue placeholder="All organizations" />
+                <SelectValue placeholder={t("all_organizations")} />
               </SelectTrigger>
               <SelectContent position="popper" sideOffset={4}>
-                <SelectItem value="all">All organizations</SelectItem>
+                <SelectItem value="all">{t("all_organizations")}</SelectItem>
                 {organizations.map((org) => (
                   <SelectItem key={org.id} value={String(org.id)}>
-                    {org.name ?? `Organization #${org.id}`}
+                    {org.name ?? `${t("organization")} #${org.id}`}
                   </SelectItem>
                 ))}
               </SelectContent>
             </Select>
           </div>
           <div className="space-y-2">
-            <Label htmlFor="filter-doc-type">Document Type</Label>
+            <Label htmlFor="filter-doc-type">{t("type")}</Label>
             <Select value={docTypeFilter} onValueChange={setDocTypeFilter}>
               <SelectTrigger id="filter-doc-type" className="h-9 w-full">
-                <SelectValue placeholder="All types" />
+                <SelectValue placeholder={t("all_types")} />
               </SelectTrigger>
               <SelectContent position="popper" sideOffset={4}>
-                <SelectItem value="all">All types</SelectItem>
-                {documentTypes.map((t) => (
-                  <SelectItem key={t} value={t}>
-                    {formatDocumentType(t)}
+                <SelectItem value="all">{t("all_types")}</SelectItem>
+                {documentTypes.map((type) => (
+                  <SelectItem key={type} value={type}>
+                    {t(`document_types.${type.toLowerCase().replace(/ /g, "_")}`, { defaultValue: formatDocumentType(type) })}
                   </SelectItem>
                 ))}
               </SelectContent>
             </Select>
           </div>
           <div className="space-y-2">
-            <Label htmlFor="filter-entity-type">Entity Type</Label>
+            <Label htmlFor="filter-entity-type">{t("type")}</Label>
             <Select
               value={entityTypeFilter}
               onValueChange={setEntityTypeFilter}
             >
               <SelectTrigger id="filter-entity-type" className="h-9 w-full">
-                <SelectValue placeholder="All entities" />
+                <SelectValue placeholder={t("all_entities")} />
               </SelectTrigger>
               <SelectContent position="popper" sideOffset={4}>
-                {ENTITY_TYPE_OPTIONS.map((opt) => (
-                  <SelectItem key={opt.value} value={opt.value}>
-                    {opt.label}
-                  </SelectItem>
-                ))}
+                <SelectItem value="all">{t("all_entities")}</SelectItem>
+                <SelectItem value="organization">{t("organization")}</SelectItem>
+                <SelectItem value="driver">{t("driver")}</SelectItem>
+                <SelectItem value="truck">{t("truck")}</SelectItem>
               </SelectContent>
             </Select>
           </div>
           <div className="space-y-2">
-            <Label htmlFor="filter-status">Status</Label>
+            <Label htmlFor="filter-status">{t("status")}</Label>
             <Select value={statusFilter} onValueChange={setStatusFilter}>
               <SelectTrigger id="filter-status" className="h-9 w-full">
-                <SelectValue placeholder="All statuses" />
+                <SelectValue placeholder={t("all_statuses")} />
               </SelectTrigger>
               <SelectContent position="popper" sideOffset={4}>
-                {STATUS_OPTIONS.map((opt) => (
-                  <SelectItem key={opt.value} value={opt.value}>
-                    {opt.label}
-                  </SelectItem>
-                ))}
+                <SelectItem value="all">{t("all_statuses")}</SelectItem>
+                <SelectItem value="pending">{t("pending")}</SelectItem>
+                <SelectItem value="approved">{t("approve")}</SelectItem>
+                <SelectItem value="in_active">{t("inactive")}</SelectItem>
               </SelectContent>
             </Select>
           </div>
@@ -396,11 +397,11 @@ export default function DocumentManagementView() {
         <Table>
           <TableHeader>
             <TableRow>
-              <TableHead>Type</TableHead>
-              <TableHead>Entity</TableHead>
-              <TableHead>Status</TableHead>
-              <TableHead>Created</TableHead>
-              <TableHead className="text-right">Actions</TableHead>
+              <TableHead>{t("type")}</TableHead>
+              <TableHead>{t("entity")}</TableHead>
+              <TableHead>{t("status")}</TableHead>
+              <TableHead>{t("created")}</TableHead>
+              <TableHead className="text-right">{t("actions")}</TableHead>
             </TableRow>
           </TableHeader>
           <TableBody>
@@ -410,7 +411,7 @@ export default function DocumentManagementView() {
                   colSpan={5}
                   className="h-24 text-center text-sm text-muted-foreground"
                 >
-                  Loading documents…
+                  {t("loading_documents")}
                 </TableCell>
               </TableRow>
             ) : isError ? (
@@ -419,7 +420,7 @@ export default function DocumentManagementView() {
                   colSpan={5}
                   className="h-24 text-center text-sm text-destructive"
                 >
-                  Failed to load documents
+                  {t("fail_load_documents")}
                 </TableCell>
               </TableRow>
             ) : documents.length === 0 ? (
@@ -428,7 +429,7 @@ export default function DocumentManagementView() {
                   colSpan={5}
                   className="h-24 text-center text-sm text-muted-foreground"
                 >
-                  No documents found
+                  {t("no_documents_found")}
                 </TableCell>
               </TableRow>
             ) : (
@@ -436,19 +437,17 @@ export default function DocumentManagementView() {
                 <TableRow key={doc.id}>
                   <TableCell>
                     <span className="font-medium">
-                      {formatDocumentType(doc.document_type)}
+                      {t(`document_types.${doc.document_type.toLowerCase().replace(/ /g, "_")}`, { defaultValue: formatDocumentType(doc.document_type) })}
                     </span>
                   </TableCell>
                   <TableCell>
                     <div className="flex items-center gap-2">
                       <EntityIcon entityType={getEntityType(doc)} />
-                      <span className="capitalize">{getEntityType(doc)}</span>
+                      <span className="capitalize">{t(getEntityType(doc))}</span>
                     </div>
                   </TableCell>
-                  <TableCell>
-                    <StatusBadge status={doc.status} />
-                  </TableCell>
-                  <TableCell>{formatDate(doc.created_at)}</TableCell>
+                  <TableCell>{StatusBadge({ status: doc.status })}</TableCell>
+                  <TableCell>{formatDate(doc.created_at, i18n.language)}</TableCell>
                   <TableCell className="text-right">
                     <DocumentActionsMenu
                       doc={doc}
@@ -469,8 +468,11 @@ export default function DocumentManagementView() {
         {!isLoading && !isError && documents.length > 0 && (
           <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between border-t border-zinc-200 dark:border-zinc-800 px-4 py-3">
             <div className="text-sm text-muted-foreground">
-              Showing {(page - 1) * perPage + 1}–
-              {Math.min(page * perPage, total)} of {total}
+              {t("showing_pagination", {
+                start: (page - 1) * perPage + 1,
+                end: Math.min(page * perPage, total),
+                total,
+              })}
             </div>
             <div className="flex items-center gap-4">
               <div className="flex items-center gap-2">
@@ -482,10 +484,10 @@ export default function DocumentManagementView() {
                   disabled={!hasPrevPage}
                 >
                   <ChevronLeft className="h-4 w-4" />
-                  Previous
+                  {t("previous")}
                 </Button>
                 <span className="text-sm">
-                  Page {page} of {totalPages}
+                  {t("page_info", { page, pages: totalPages })}
                 </span>
                 <Button
                   variant="outline"
@@ -494,7 +496,7 @@ export default function DocumentManagementView() {
                   onClick={() => setPage((p) => Math.min(totalPages, p + 1))}
                   disabled={!hasNextPage}
                 >
-                  Next
+                  {t("next")}
                   <ChevronRight className="h-4 w-4" />
                 </Button>
               </div>
@@ -503,7 +505,7 @@ export default function DocumentManagementView() {
                   htmlFor="per-page"
                   className="text-sm text-muted-foreground whitespace-nowrap"
                 >
-                  Per page
+                  {t("per_page")}
                 </Label>
                 <Select
                   value={String(perPage)}

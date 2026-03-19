@@ -1,6 +1,7 @@
 "use client";
 
 import { Eye, Trash2 } from "lucide-react";
+import { useTranslation } from "react-i18next";
 import { Button } from "@/components/ui/button";
 import type { Organization } from "../../hooks/use-organizations";
 import {
@@ -23,19 +24,21 @@ export function OrganizationTable({
   onView: (id: number) => void;
   onDelete: (org: Organization) => void;
 }) {
+  const { t } = useTranslation();
+
   if (loading) {
-    return <div className="p-6 text-sm text-muted-foreground">Loading…</div>;
+    return <div className="p-6 text-sm text-muted-foreground">{t('loading')}</div>;
   }
 
   return (
     <Table>
       <TableHeader>
         <TableRow>
-          <TableHead>Name</TableHead>
-          <TableHead>Type</TableHead>
-          <TableHead>Email</TableHead>
-          <TableHead>Phone</TableHead>
-          <TableHead className="text-right">Actions</TableHead>
+          <TableHead>{t('name')}</TableHead>
+          <TableHead>{t('type')}</TableHead>
+          <TableHead>{t('email')}</TableHead>
+          <TableHead>{t('phone')}</TableHead>
+          <TableHead className="text-right">{t('actions')}</TableHead>
         </TableRow>
       </TableHeader>
 
@@ -46,7 +49,7 @@ export function OrganizationTable({
               colSpan={5}
               className="py-8 text-center text-sm text-muted-foreground"
             >
-              No organizations found
+              {t('no_orgs_found')}
             </TableCell>
           </TableRow>
         ) : (
@@ -55,7 +58,7 @@ export function OrganizationTable({
               <TableCell className="font-medium">{org.name || "—"}</TableCell>
               <TableCell>
                 <span className="rounded-full bg-green-100 px-2 py-1 text-xs capitalize">
-                  {org.type}
+                  {t(`org_types.${org.type}`, { defaultValue: org.type })}
                 </span>
               </TableCell>
               <TableCell>{org.email || "—"}</TableCell>

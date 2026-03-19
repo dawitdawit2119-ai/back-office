@@ -14,7 +14,9 @@ import {
 } from "@/components/ui/dialog";
 import { ContainerSelector, Container } from "./container-selector";
 import { TransporterSelector, Transporter } from "./transporter-selector";
-import { CheckCircle2, AlertTriangle } from "lucide-react";
+import { Trash2, ChevronRight, Package, Calculator, Truck, Loader2, CheckCircle2, AlertTriangle } from "lucide-react";
+import { useTranslation } from "react-i18next";
+import { cn } from "@/lib/utils";
 
 interface AssignmentBarProps {
   containers: Container[];
@@ -27,12 +29,8 @@ interface AssignmentBarProps {
   disabled?: boolean;
 }
 
-export function AssignmentBar({
-  containers,
-  transporters,
-  onConfirm,
-  disabled = false,
-}: AssignmentBarProps) {
+export function AssignmentBar({ containers, transporters, onConfirm, disabled }: AssignmentBarProps) {
+  const { t } = useTranslation();
   const [selectedContainers, setSelectedContainers] = useState<string[]>([]);
   const [selectedTransporter, setSelectedTransporter] =
     useState<Transporter | null>(null);
@@ -46,6 +44,7 @@ export function AssignmentBar({
     title: "",
     message: "",
   });
+  const [isSubmitting, setIsSubmitting] = useState(false); // Added for the new button state
 
   // Check if any selected container is returning (either isReturning is true OR has returnLocationInfo)
   const hasReturningContainer =
@@ -89,36 +88,41 @@ export function AssignmentBar({
     });
   };
 
-  const handleConfirm = () => {
+  const handleConfirm = async () => { // Made async for potential future use with isSubmitting
     if (selectedContainers.length === 0) {
-      showError("Missing Selection", "Please select at least one container.");
+      showError(t("missing_selection_title"), t("select_at_least_one_container"));
       return;
     }
 
     if (!selectedTransporter) {
-      showError("Missing Selection", "Please select a transporter.");
+      showError(t("missing_selection_title"), t("select_a_transporter"));
       return;
     }
 
     if (!price || parseFloat(price) <= 0) {
-      showError("Invalid Price", "Please enter a valid price.");
+      showError(t("invalid_price_title"), t("enter_valid_price"));
       return;
     }
 
-    // An additional container return fee (ETB 10,000) applies when returning containers are selected
-    // (handled by useEffect for auto-calculation or checkbox handler for manual entry)
-    const finalPrice = parseFloat(price);
+    setIsSubmitting(true); // Set submitting state
+    try {
+      // An additional container return fee (ETB 10,000) applies when returning containers are selected
+      // (handled by useEffect for auto-calculation or checkbox handler for manual entry)
+      const finalPrice = parseFloat(price);
 
-    onConfirm({
-      containers: selectedContainers,
-      transporter: selectedTransporter,
-      price: finalPrice,
-    });
+      onConfirm({
+        containers: selectedContainers,
+        transporter: selectedTransporter,
+        price: finalPrice,
+      });
 
-    // Reset form
-    setSelectedContainers([]);
-    setSelectedTransporter(null);
-    setPrice("");
+      // Reset form
+      setSelectedContainers([]);
+      setSelectedTransporter(null);
+      setPrice("");
+    } finally {
+      setIsSubmitting(false); // Reset submitting state
+    }
   };
 
   const canConfirm =
@@ -130,7 +134,7 @@ export function AssignmentBar({
   return (
     <div className="bg-zinc-50 dark:bg-zinc-900 rounded-lg p-4 md:p-5 flex flex-col sm:flex-row flex-wrap gap-4 items-stretch sm:items-start border border-zinc-200 dark:border-zinc-800">
       <div className="flex-1 min-w-[180px]">
-        <Label className="text-sm font-semibold mb-1 block">Containers</Label>
+        <Label className="text-sm font-semibold mb-1 block">{t('containers_label')}</Label>
         <ContainerSelector
           containers={containers}
           selectedContainers={selectedContainers}
@@ -141,7 +145,7 @@ export function AssignmentBar({
       </div>
 
       <div className="flex-1 min-w-[180px]">
-        <Label className="text-sm font-semibold mb-1 block">Transporter</Label>
+        <Label className="text-sm font-semibold mb-1 block">{t('transporter_label')}</Label>
         <TransporterSelector
           transporters={transporters}
           selectedTransporter={selectedTransporter}
@@ -155,7 +159,7 @@ export function AssignmentBar({
           htmlFor="price-input"
           className="text-sm font-semibold mb-1 block"
         >
-          Price (ETB)
+          {t('price_etb_label')}
         </Label>
         <Input
           id="price-input"
@@ -173,7 +177,7 @@ export function AssignmentBar({
         {hasReturningContainer && (
           <div className="mt-2 w-full flex items-center gap-1.5 text-[10px] font-bold text-brand-primary uppercase tracking-tight">
             <CheckCircle2 className="h-3 w-3 shrink-0" />
-            <span>10,000 will be added</span>
+            <span>{t('additional_return_fee_message')}</span>
           </div>
         )}
       </div>
@@ -183,11 +187,14 @@ export function AssignmentBar({
         {/* Spacer to align with labels */}
         <Button
           onClick={handleConfirm}
-          disabled={!canConfirm || disabled}
-          className="w-full sm:w-auto bg-brand-primary hover:bg-brand-primary/90 text-white font-semibold px-6 h-9"
+          disabled={selectedContainers.length === 0 || !selectedTransporter || !price || isSubmitting || disabled}
+          className="h-12 px-8 rounded-xl bg-brand-primary hover:bg-brand-primary/90 text-white shadow-lg shadow-brand-primary/20 transition-all font-bold text-sm flex items-center gap-2 group shrink-0"
         >
-          <CheckCircle2 className="mr-2 h-4 w-4" />
-          Confirm Assignment
+          {isSubmitting ? <Loader2 className="h-4 w-4 animate-spin" /> : null}
+          {t('confirm_assignment')}
+          <div className="flex items-center justify-center w-5 h-5 rounded-full bg-white/20 group-hover:translate-x-0.5 transition-transform">
+            <ChevronRight className="h-3 w-3" />
+          </div>
         </Button>
       </div>
 

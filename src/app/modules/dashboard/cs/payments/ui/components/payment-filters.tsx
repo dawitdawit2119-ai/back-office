@@ -8,6 +8,7 @@ import {
     SelectTrigger,
     SelectValue,
 } from "@/components/ui/select";
+import { useTranslation } from "react-i18next";
 import type { PaymentFilters as Filters } from "../../server/types";
 
 interface PaymentFiltersProps {
@@ -19,6 +20,7 @@ export const PaymentFilters: React.FC<PaymentFiltersProps> = ({
     onFilterChange,
     filters,
 }) => {
+    const { t } = useTranslation();
     const handleChange = (key: string, value: string | boolean | undefined) => {
         onFilterChange({ ...filters, [key]: value });
     };
@@ -30,12 +32,12 @@ export const PaymentFilters: React.FC<PaymentFiltersProps> = ({
                 onValueChange={(v) => handleChange("confirmation_method", v === "all" ? undefined : v)}
             >
                 <SelectTrigger className="w-full md:w-[140px] h-9">
-                    <SelectValue placeholder="Confirmation" />
+                    <SelectValue placeholder={t("confirmation")} />
                 </SelectTrigger>
                 <SelectContent>
-                    <SelectItem value="all">All Methods</SelectItem>
-                    <SelectItem value="manual">Manual</SelectItem>
-                    <SelectItem value="system">System</SelectItem>
+                    <SelectItem value="all">{t("all_methods")}</SelectItem>
+                    <SelectItem value="manual">{t("manual")}</SelectItem>
+                    <SelectItem value="system">{t("system")}</SelectItem>
                 </SelectContent>
             </Select>
 
@@ -46,12 +48,12 @@ export const PaymentFilters: React.FC<PaymentFiltersProps> = ({
                 }
             >
                 <SelectTrigger className="w-full md:w-[120px] h-9">
-                    <SelectValue placeholder="Status" />
+                    <SelectValue placeholder={t("status")} />
                 </SelectTrigger>
                 <SelectContent>
-                    <SelectItem value="all">All Status</SelectItem>
-                    <SelectItem value="true">Paid</SelectItem>
-                    <SelectItem value="false">Unpaid</SelectItem>
+                    <SelectItem value="all">{t("all_statuses")}</SelectItem>
+                    <SelectItem value="true">{t("paid")}</SelectItem>
+                    <SelectItem value="false">{t("unpaid")}</SelectItem>
                 </SelectContent>
             </Select>
         </div>

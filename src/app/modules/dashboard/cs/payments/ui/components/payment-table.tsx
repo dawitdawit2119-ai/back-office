@@ -19,6 +19,7 @@ import {
     DialogDescription,
     DialogTitle,
 } from "@/components/ui/dialog";
+import { useTranslation } from "react-i18next";
 import type { PaymentResponse } from "../../server/types";
 
 interface PaymentTableProps {
@@ -32,6 +33,7 @@ export const PaymentTable: React.FC<PaymentTableProps> = ({
     onConfirm,
     isLoading,
 }) => {
+    const { t, i18n } = useTranslation();
     const [selectedPaymentId, setSelectedPaymentId] = React.useState<number | null>(null);
     const [isConfirming, setIsConfirming] = React.useState(false);
 
@@ -52,27 +54,27 @@ export const PaymentTable: React.FC<PaymentTableProps> = ({
         if (payment.isConfirming) {
             return (
                 <Badge className="bg-blue-50 text-blue-700 border-blue-100 hover:bg-blue-50 animate-pulse">
-                    <Loader2 className="mr-1 h-3 w-3 animate-spin" /> Confirming...
+                    <Loader2 className="mr-1 h-3 w-3 animate-spin" /> {t("confirming")}
                 </Badge>
             );
         }
         if (payment.paid) {
             return (
                 <Badge className="bg-green-100 text-green-800 border-green-200 hover:bg-green-100">
-                    <CheckCircle2 className="mr-1 h-3 w-3" /> Paid
+                    <CheckCircle2 className="mr-1 h-3 w-3" /> {t("paid")}
                 </Badge>
             );
         }
         if (payment.confirmation_method === "manual") {
             return (
                 <Badge className="bg-yellow-100 text-yellow-800 border-yellow-200 hover:bg-yellow-100">
-                    <Clock className="mr-1 h-3 w-3" /> Awaiting Confirmation
+                    <Clock className="mr-1 h-3 w-3" /> {t("awaiting_confirmation")}
                 </Badge>
             );
         }
         return (
             <Badge className="bg-slate-100 text-slate-800 border-slate-200 hover:bg-slate-100">
-                <AlertCircle className="mr-1 h-3 w-3" /> Pending
+                <AlertCircle className="mr-1 h-3 w-3" /> {t("pending")}
             </Badge>
         );
     };
@@ -84,7 +86,7 @@ export const PaymentTable: React.FC<PaymentTableProps> = ({
                 variant="secondary"
                 className={isManual ? "bg-blue-50 text-blue-700" : "bg-purple-50 text-purple-700"}
             >
-                {method.charAt(0).toUpperCase() + method.slice(1)}
+                {t(method)}
             </Badge>
         );
     };
@@ -93,7 +95,7 @@ export const PaymentTable: React.FC<PaymentTableProps> = ({
         const dateString = payment.created_at || payment.manual_payment_details?.date;
         if (!dateString) return "--";
         const date = new Date(dateString);
-        return isNaN(date.getTime()) ? "--" : date.toLocaleDateString();
+        return isNaN(date.getTime()) ? "--" : date.toLocaleDateString('en-US');
     };
 
     return (
@@ -123,7 +125,7 @@ export const PaymentTable: React.FC<PaymentTableProps> = ({
                         </div>
                     ))
                 ) : payments.length === 0 ? (
-                    <div className="p-8 text-center bg-white rounded-lg border">No payments found.</div>
+                    <div className="p-8 text-center bg-white rounded-lg border">{t("no_payments_found")}</div>
                 ) : (
                     payments.map((payment) => (
                         <div key={payment.id} className="bg-white rounded-xl border border-slate-200 p-4 space-y-4 shadow-sm active:bg-slate-50 transition-colors">
@@ -140,7 +142,7 @@ export const PaymentTable: React.FC<PaymentTableProps> = ({
                                     </div>
                                     <div className="text-xs text-slate-600 font-medium capitalize mt-1.5 flex items-center gap-1.5">
                                         <span className="w-1.5 h-1.5 rounded-full bg-slate-300"></span>
-                                        {payment.payment_type}
+                                        {t(`payment_types.${payment.payment_type.toLowerCase().replace(/ /g, "_")}`, { defaultValue: payment.payment_type })}
                                     </div>
                                 </div>
                                 <div className="text-right shrink-0">
@@ -149,7 +151,7 @@ export const PaymentTable: React.FC<PaymentTableProps> = ({
                                     </div>
                                     <div className="mt-1 flex flex-col items-end gap-1">
                                         <Badge variant="outline" className="text-[10px] h-5 px-1.5 font-bold uppercase border-slate-200 bg-slate-50 text-slate-600">
-                                            {payment.payment_method.replace("_", " ")}
+                                            {t(`payment_methods.${payment.payment_method}`, { defaultValue: payment.payment_method.replace("_", " ") })}
                                         </Badge>
                                     </div>
                                 </div>
@@ -162,7 +164,7 @@ export const PaymentTable: React.FC<PaymentTableProps> = ({
                                     className="h-8 px-3 text-xs font-bold bg-brand-primary hover:bg-brand-primary/90 text-white shadow-sm shadow-brand-primary/10"
                                     onClick={() => setSelectedPaymentId(payment.id)}
                                 >
-                                    View Details <Eye className="ml-2 h-3.5 w-3.5" />
+                                    {t("view")} <Eye className="ml-2 h-3.5 w-3.5" />
                                 </Button>
                             </div>
                         </div>
@@ -175,13 +177,13 @@ export const PaymentTable: React.FC<PaymentTableProps> = ({
                 <Table>
                     <TableHeader>
                         <TableRow className="bg-slate-50/50">
-                            <TableHead className="w-[80px] font-semibold text-slate-900">ID</TableHead>
-                            <TableHead className="font-semibold text-slate-900">Type</TableHead>
-                            <TableHead className="font-semibold text-slate-900">Amount</TableHead>
-                            <TableHead className="font-semibold text-slate-900">Method</TableHead>
-                            <TableHead className="font-semibold text-slate-900 w-[200px]">Status</TableHead>
-                            <TableHead className="font-semibold text-slate-900">Confirmation</TableHead>
-                            <TableHead className="text-right font-semibold text-slate-900">Actions</TableHead>
+                            <TableHead className="w-[80px] font-semibold text-slate-900">{t("id")}</TableHead>
+                            <TableHead className="font-semibold text-slate-900">{t("type")}</TableHead>
+                            <TableHead className="font-semibold text-slate-900">{t("amount")}</TableHead>
+                            <TableHead className="font-semibold text-slate-900">{t("method")}</TableHead>
+                            <TableHead className="font-semibold text-slate-900 w-[200px]">{t("status")}</TableHead>
+                            <TableHead className="font-semibold text-slate-900">{t("confirmation")}</TableHead>
+                            <TableHead className="text-right font-semibold text-slate-900">{t("actions")}</TableHead>
                         </TableRow>
                     </TableHeader>
                     <TableBody>
@@ -200,14 +202,14 @@ export const PaymentTable: React.FC<PaymentTableProps> = ({
                         ) : payments.length === 0 ? (
                             <TableRow>
                                 <TableCell colSpan={7} className="h-32 text-center text-slate-500">
-                                    No payments found matching your criteria.
+                                    {t("no_payments_criteria")}
                                 </TableCell>
                             </TableRow>
                         ) : (
                             payments.map((payment) => (
                                 <TableRow key={payment.id} className="hover:bg-slate-50/50 transition-colors">
                                     <TableCell className="font-medium text-slate-900">#{payment.id}</TableCell>
-                                    <TableCell className="capitalize text-slate-600 font-medium">{payment.payment_type}</TableCell>
+                                    <TableCell className="capitalize text-slate-600 font-medium">{t(`payment_types.${payment.payment_type.toLowerCase().replace(/ /g, "_")}`, { defaultValue: payment.payment_type })}</TableCell>
                                     <TableCell>
                                         <div className="flex items-center gap-1">
                                             <span className="font-bold text-slate-900">{payment.total_str || payment.total}</span>
@@ -216,7 +218,7 @@ export const PaymentTable: React.FC<PaymentTableProps> = ({
                                     </TableCell>
                                     <TableCell className="capitalize text-slate-600">
                                         <Badge variant="outline" className="font-normal border-slate-200">
-                                            {payment.payment_method.replace("_", " ")}
+                                            {t(`payment_methods.${payment.payment_method}`, { defaultValue: payment.payment_method.replace("_", " ") })}
                                         </Badge>
                                     </TableCell>
                                     <TableCell className="w-[200px]">{getStatusBadge(payment)}</TableCell>
@@ -227,7 +229,7 @@ export const PaymentTable: React.FC<PaymentTableProps> = ({
                                             className="h-8 px-3 bg-brand-primary hover:bg-brand-primary/90 font-medium"
                                             onClick={() => setSelectedPaymentId(payment.id)}
                                         >
-                                            <Eye className="mr-2 h-4 w-4" /> View
+                                            <Eye className="mr-2 h-4 w-4" /> {t("view")}
                                         </Button>
                                     </TableCell>
                                 </TableRow>
@@ -254,47 +256,47 @@ export const PaymentTable: React.FC<PaymentTableProps> = ({
                                     <>
                                         <div className="px-5 py-4 border-b border-slate-100 bg-white shrink-0">
                                             <div className="flex items-center justify-between mb-1.5">
-                                                <DialogTitle className="text-lg font-black text-slate-900 tracking-tight">Payment Details</DialogTitle>
+                                                <DialogTitle className="text-lg font-black text-slate-900 tracking-tight">{t("payment_details")}</DialogTitle>
                                                 {getStatusBadge(payment)}
                                             </div>
                                             <DialogDescription className="text-slate-500 font-medium text-[12px]">
-                                                Details for <span className="text-slate-900 font-bold">#{payment.id}</span>
+                                                {t("details_for")} <span className="text-slate-900 font-bold">#{payment.id}</span>
                                             </DialogDescription>
                                         </div>
 
                                         <div className="flex-1 overflow-y-auto px-5 sm:px-6 py-4 space-y-5 scrollbar-thin scrollbar-thumb-slate-200">
                                             <div className="bg-slate-50 rounded-xl p-4 space-y-3 border border-slate-100">
                                                 <div className="flex justify-between items-center border-b border-slate-200 pb-2.5">
-                                                    <span className="text-slate-500 text-xs font-bold uppercase tracking-wider">Subtotal</span>
+                                                    <span className="text-slate-500 text-xs font-bold uppercase tracking-wider">{t("subtotal")}</span>
                                                     <span className="font-bold text-sm text-slate-700">{(Number(payment.total) - Number(payment.vat)).toFixed(2)} ETB</span>
                                                 </div>
                                                 <div className="flex justify-between items-center border-b border-slate-200 pb-2.5">
-                                                    <span className="text-slate-500 text-xs font-bold uppercase tracking-wider">VAT</span>
+                                                    <span className="text-slate-500 text-xs font-bold uppercase tracking-wider">{t("vat")}</span>
                                                     <span className="font-bold text-sm text-slate-700">{payment.vat_str || payment.vat} ETB</span>
                                                 </div>
                                                 <div className="flex justify-between items-center border-b border-slate-200 pb-2.5">
-                                                    <span className="text-slate-500 text-xs font-bold uppercase tracking-wider">Total</span>
+                                                    <span className="text-slate-500 text-xs font-bold uppercase tracking-wider">{t("total")}</span>
                                                     <span className="font-black text-xl text-brand-primary tracking-tight">{payment.total_str || payment.total} ETB</span>
                                                 </div>
                                                 <div className="flex justify-between items-center border-b border-slate-200 pb-2.5 text-xs">
-                                                    <span className="text-slate-500 font-bold uppercase tracking-wider">Type</span>
-                                                    <span className="capitalize font-black text-slate-900 bg-white px-2 py-0.5 rounded shadow-sm border border-slate-100">{payment.payment_type}</span>
+                                                    <span className="text-slate-500 font-bold uppercase tracking-wider">{t("type")}</span>
+                                                    <span className="capitalize font-black text-slate-900 bg-white px-2 py-0.5 rounded shadow-sm border border-slate-100">{t(`payment_types.${payment.payment_type.toLowerCase().replace(/ /g, "_")}`, { defaultValue: payment.payment_type })}</span>
                                                 </div>
                                                 {payment.transaction_receipt && (
                                                     <div className="flex justify-between items-center border-b border-slate-200 pb-2.5 text-xs">
-                                                        <span className="text-slate-500 font-bold uppercase tracking-wider">Receipt ID</span>
+                                                        <span className="text-slate-500 font-bold uppercase tracking-wider">{t("receipt_id")}</span>
                                                         <span className="font-mono bg-white border border-slate-100 px-2 py-0.5 rounded shadow-sm text-slate-900 font-bold">{payment.transaction_receipt}</span>
                                                     </div>
                                                 )}
                                                 <div className="flex justify-between items-center pt-0.5 text-xs">
-                                                    <span className="text-slate-500 font-bold uppercase tracking-wider">Date</span>
+                                                    <span className="text-slate-500 font-bold uppercase tracking-wider">{t("date")}</span>
                                                     <span className="font-black text-slate-900">{formatDate(payment)}</span>
                                                 </div>
                                             </div>
 
                                             {/* Receipt Section */}
                                             <div className="border border-slate-200 rounded-xl p-4 space-y-3 bg-white shadow-sm">
-                                                <h3 className="text-[10px] font-black uppercase tracking-[0.1em] text-slate-400">Documents</h3>
+                                                <h3 className="text-[10px] font-black uppercase tracking-[0.1em] text-slate-400">{t("associated_documents")}</h3>
                                                 <div className="flex flex-col gap-2">
                                                     <Button
                                                         asChild
@@ -303,7 +305,7 @@ export const PaymentTable: React.FC<PaymentTableProps> = ({
                                                         className="w-full bg-brand-primary hover:bg-brand-primary/90 text-white text-xs h-10 font-bold shrink-0 shadow-md shadow-brand-primary/20"
                                                     >
                                                         <a href={payment.manual_payment_details?.presigned_url || "#"} target="_blank" rel="noopener noreferrer">
-                                                            <Eye className="mr-2 h-4 w-4" /> View Internal Document
+                                                            <Eye className="mr-2 h-4 w-4" /> {t("view_internal_doc")}
                                                         </a>
                                                     </Button>
 
@@ -315,7 +317,7 @@ export const PaymentTable: React.FC<PaymentTableProps> = ({
                                                             className="w-full text-xs h-10 border-slate-200 font-bold hover:bg-slate-50 shrink-0 text-slate-700"
                                                         >
                                                             <a href={payment.manual_payment_details.reference_url} target="_blank" rel="noopener noreferrer">
-                                                                <Eye className="mr-2 h-4 w-4" /> External Receipt
+                                                                <Eye className="mr-2 h-4 w-4" /> {t("external_receipt")}
                                                             </a>
                                                         </Button>
                                                     )}
@@ -323,7 +325,7 @@ export const PaymentTable: React.FC<PaymentTableProps> = ({
                                                     {!payment.manual_payment_details?.presigned_url && !payment.manual_payment_details?.reference_url && (
                                                         <div className="p-3 bg-slate-50 rounded-lg border border-dashed border-slate-200">
                                                             <p className="text-[11px] text-slate-400 font-medium italic text-center">
-                                                                No active documents found.
+                                                                {t("no_active_docs")}
                                                             </p>
                                                         </div>
                                                     )}
@@ -332,20 +334,20 @@ export const PaymentTable: React.FC<PaymentTableProps> = ({
 
                                             {payment.manual_payment_details && (
                                                 <div className="border border-slate-200 rounded-xl p-4 space-y-4 bg-slate-50/50">
-                                                    <h3 className="text-[10px] font-black uppercase tracking-[0.1em] text-slate-400">Manual Details</h3>
+                                                    <h3 className="text-[10px] font-black uppercase tracking-[0.1em] text-slate-400">{t("manual_details")}</h3>
                                                     <div className="space-y-3">
                                                         <div className="flex justify-between items-start gap-4 text-xs">
-                                                            <span className="text-slate-500 font-bold uppercase tracking-wider shrink-0">Ref ID</span>
+                                                            <span className="text-slate-500 font-bold uppercase tracking-wider shrink-0">{t("ref_id")}</span>
                                                             <span className="font-mono font-bold text-slate-900 text-right break-all">{payment.manual_payment_details.reference_id || "--"}</span>
                                                         </div>
                                                         <div className="flex justify-between items-start gap-4 text-xs">
-                                                            <span className="text-slate-500 font-bold uppercase tracking-wider shrink-0">Date</span>
+                                                            <span className="text-slate-500 font-bold uppercase tracking-wider shrink-0">{t("date")}</span>
                                                             <span className="font-black text-slate-900 text-right">{payment.manual_payment_details.date || "--"}</span>
                                                         </div>
                                                         <div className="pt-2">
-                                                            <span className="text-slate-500 font-bold uppercase tracking-wider text-[10px]">Notes</span>
+                                                            <span className="text-slate-500 font-bold uppercase tracking-wider text-[10px]">{t("notes")}</span>
                                                             <div className="mt-1.5 p-3 bg-white border border-slate-100 rounded-lg text-xs text-slate-600 leading-relaxed font-medium italic shadow-sm">
-                                                                {payment.manual_payment_details.note || "No notes provided."}
+                                                                {payment.manual_payment_details.note || t("no_notes")}
                                                             </div>
                                                         </div>
                                                     </div>
@@ -363,7 +365,7 @@ export const PaymentTable: React.FC<PaymentTableProps> = ({
                                                     {isConfirming ? (
                                                         <Loader2 className="mr-2 h-4 w-4 animate-spin" />
                                                     ) : null}
-                                                    {isConfirming ? "Confirming..." : "Confirm Payment"}
+                                                    {isConfirming ? t("confirming") : t("confirm_payment")}
                                                 </Button>
                                             )}
                                             <Button
@@ -372,7 +374,7 @@ export const PaymentTable: React.FC<PaymentTableProps> = ({
                                                 disabled={isConfirming}
                                                 className="w-full sm:flex-1 h-10 font-black text-slate-600 border-slate-200 bg-white hover:bg-slate-50 active:scale-95 transition-transform text-xs order-2 sm:order-1"
                                             >
-                                                Close
+                                                {t("close")}
                                             </Button>
                                         </div>
                                     </>

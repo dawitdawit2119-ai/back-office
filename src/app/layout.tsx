@@ -43,19 +43,23 @@ export const metadata: Metadata = {
   },
 };
 
+import { I18nProvider } from "@/components/provider/i18n-provider";
+
 export default function RootLayout({
   children,
 }: {
   children: React.ReactNode;
 }) {
   return (
-    <html lang="en">
+    <html>
       <body
         className={`${geistSans.variable} ${geistMono.variable} antialiased`}
       >
-        <ReactQueryProvider>
-          <AuthProvider>{children}</AuthProvider>
-        </ReactQueryProvider>
+        <I18nProvider>
+          <ReactQueryProvider>
+            <AuthProvider>{children}</AuthProvider>
+          </ReactQueryProvider>
+        </I18nProvider>
 
         <Toaster position="top-right" richColors closeButton />
       </body>

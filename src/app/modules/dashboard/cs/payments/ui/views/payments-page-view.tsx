@@ -5,12 +5,14 @@ import { PaymentFilters } from "../components/payment-filters";
 import { PaymentTable } from "../components/payment-table";
 import { getPayments } from "../../server/queries";
 import { confirmPayment } from "../../server/actions";
-import type { PaymentResponse, PaymentFilters as Filters } from "../../server/types";
+import { PaymentResponse, PaymentFilters as Filters } from "../../server/types";
 import { toast } from "sonner";
+import { useTranslation } from "react-i18next";
 import { Button } from "@/components/ui/button";
 import { ChevronLeft, ChevronRight, RefreshCw } from "lucide-react";
 
 export const PaymentsPageView: React.FC = () => {
+    const { t } = useTranslation();
     const [payments, setPayments] = useState<(PaymentResponse & { isConfirming?: boolean })[]>([]);
     const [total, setTotal] = useState(0);
     const [page, setPage] = useState(1);
@@ -30,7 +32,7 @@ export const PaymentsPageView: React.FC = () => {
             setTotal(response.total);
             setPages(response.pages);
         } catch (error: unknown) {
-            const message = error instanceof Error ? error.message : "Failed to fetch payments";
+            const message = error instanceof Error ? error.message : t("fail_fetch_payments");
             toast.error(message);
         } finally {
             if (!background) setIsLoading(false);
@@ -59,13 +61,13 @@ export const PaymentsPageView: React.FC = () => {
 
         try {
             await confirmPayment(id);
-            toast.success("Payment confirmed successfully");
+            toast.success(t("payment_confirmed_success"));
             // Background refresh to sync with server
             await fetchData(true);
         } catch (error: unknown) {
             // Rollback on error
             setPayments(previousPayments);
-            const message = error instanceof Error ? error.message : "Failed to confirm payment";
+            const message = error instanceof Error ? error.message : t("fail_confirm_payment");
             toast.error(message);
         } finally {
             // Ensure confirming state is cleared
@@ -81,9 +83,9 @@ export const PaymentsPageView: React.FC = () => {
         <div className="space-y-6 p-6">
             <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
                 <div>
-                    <h1 className="text-2xl font-bold tracking-tight">Payment Management</h1>
+                    <h1 className="text-2xl font-bold tracking-tight">{t("payment_management")}</h1>
                     <p className="text-muted-foreground">
-                        Monitor and confirm customer payments for WeTruck platform.
+                        {t("payment_management_description")}
                     </p>
                 </div>
                 <Button
@@ -94,7 +96,7 @@ export const PaymentsPageView: React.FC = () => {
                     disabled={isLoading}
                 >
                     <RefreshCw className={`mr-2 h-4 w-4 ${isLoading ? "animate-spin" : ""}`} />
-                    Refresh
+                    {isLoading ? t("refreshing") : t("refresh")}
                 </Button>
             </div>
 
@@ -109,8 +111,7 @@ export const PaymentsPageView: React.FC = () => {
             {/* Pagination */}
             <div className="flex flex-col sm:flex-row items-center justify-between gap-4 px-2 pt-4 border-t border-slate-100">
                 <div className="text-sm text-slate-500 font-medium order-2 sm:order-1">
-                    Showing <span className="font-bold text-slate-900">{payments.length}</span> of{" "}
-                    <span className="font-bold text-slate-900">{total}</span> payments
+                    {t("showing_payments", { count: payments.length, total })}
                 </div>
                 <div className="flex items-center space-x-3 order-1 sm:order-2">
                     <Button
@@ -123,7 +124,7 @@ export const PaymentsPageView: React.FC = () => {
                         <ChevronLeft className="h-5 w-5 text-slate-600" />
                     </Button>
                     <div className="text-sm font-bold text-slate-900 bg-slate-50 px-3 py-1.5 rounded-lg border border-slate-100">
-                        <span className="sm:hidden">Page </span> {page} <span className="text-slate-400 mx-1">/</span> {pages}
+                        <span className="sm:hidden">{t("page")} </span> {page} <span className="text-slate-400 mx-1">/</span> {pages}
                     </div>
                     <Button
                         variant="outline"

@@ -7,8 +7,10 @@ import {
   PopoverTrigger,
 } from "@/components/ui/popover";
 import { Button } from "@/components/ui/button";
+import { Badge } from "@/components/ui/badge";
 import { Checkbox } from "@/components/ui/checkbox";
 import { ChevronDown } from "lucide-react";
+import { useTranslation } from "react-i18next";
 import { cn } from "@/lib/utils";
 
 export interface ReturnLocationInfo {
@@ -48,6 +50,7 @@ export function ContainerSelector({
   maxSelection = 2,
   disabled = false,
 }: ContainerSelectorProps) {
+  const { t } = useTranslation();
   const [open, setOpen] = useState(false);
 
   const availableContainers = containers.filter(
@@ -84,21 +87,26 @@ export function ContainerSelector({
           className="w-full justify-between"
           disabled={disabled}
         >
-          <span>
-            {selectedContainers.length > 0
-              ? `${selectedContainers.length} container${
-                  selectedContainers.length > 1 ? "s" : ""
-                } selected`
-              : `Select containers (max ${maxSelection})`}
-          </span>
+          <div className="flex flex-col items-start">
+            <span className="text-[9px] uppercase tracking-widest font-bold text-zinc-500">
+              {t('containers')}
+            </span>
+            <span className="text-xs font-bold text-zinc-900 dark:text-zinc-100 truncate max-w-[150px]">
+              {selectedContainers.length === 0
+                ? t('select')
+                : `${selectedContainers.length} ${t('selected')}`}
+            </span>
+          </div>
           <ChevronDown className="h-4 w-4 opacity-50" />
         </Button>
       </PopoverTrigger>
       <PopoverContent className="w-[300px] p-0" align="start">
         <div className="max-h-[200px] overflow-y-auto scrollbar-hide">
           {availableContainers.length === 0 ? (
-            <div className="p-4 text-sm text-zinc-500 text-center">
-              No available containers
+            <div className="p-4 text-center">
+              <p className="text-[10px] font-bold uppercase tracking-widest text-zinc-400">
+                {t('available_containers')}
+              </p>
             </div>
           ) : (
             availableContainers.map((container) => (

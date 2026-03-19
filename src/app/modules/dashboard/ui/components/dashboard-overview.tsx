@@ -27,6 +27,8 @@ import type { Ship as ShipType } from "@/app/modules/dashboard/cs/assign-transpo
 /*  Stat Card                                                                  */
 /* -------------------------------------------------------------------------- */
 
+import { useTranslation } from "react-i18next";
+
 function StatCard({
   title,
   value,
@@ -162,6 +164,7 @@ function RecentShips({
   loading: boolean;
   isAdmin: boolean;
 }) {
+  const { t } = useTranslation();
   const baseUrl = "/dashboard/cs/assign-transporter";
 
   return (
@@ -170,7 +173,7 @@ function RecentShips({
         <div className="flex items-center gap-2">
           <Ship className="h-4 w-4 text-zinc-500" />
           <h3 className="font-semibold text-zinc-900 dark:text-zinc-100">
-            Recent Ships
+            {t('recent_ships')}
           </h3>
         </div>
         {!isAdmin && (
@@ -178,7 +181,7 @@ function RecentShips({
             href="/dashboard/cs/assign-transporter"
             className="text-xs font-medium text-brand-primary hover:underline flex items-center gap-1"
           >
-            View all <ArrowRight className="h-3 w-3" />
+            {t('view_all')} <ArrowRight className="h-3 w-3" />
           </Link>
         )}
       </div>
@@ -197,7 +200,7 @@ function RecentShips({
           ))
         ) : ships.length === 0 ? (
           <div className="px-5 py-8 text-center text-sm text-zinc-500">
-            No ships found
+            {t('no_ships_found')}
           </div>
         ) : (
           ships.map((ship) => (
@@ -228,8 +231,7 @@ function RecentShips({
                 {statusBadge(ship.status)}
                 {ship.total_containers != null && (
                   <span className="text-[10px] text-zinc-400 font-medium tabular-nums">
-                    {ship.assigned_containers ?? 0}/{ship.total_containers}{" "}
-                    assigned
+                    {t('assigned_count', { count: ship.assigned_containers ?? 0, total: ship.total_containers })}
                   </span>
                 )}
               </div>
@@ -252,6 +254,7 @@ function OrgBreakdown({
   organizations: Organization[];
   loading: boolean;
 }) {
+  const { t } = useTranslation();
   const counts = useMemo(() => {
     const shippers = organizations.filter((o) => o.type === "shipper").length;
     const transporters = organizations.filter(
@@ -266,14 +269,14 @@ function OrgBreakdown({
         <div className="flex items-center gap-2">
           <Building2 className="h-4 w-4 text-zinc-500" />
           <h3 className="font-semibold text-zinc-900 dark:text-zinc-100">
-            Organization Breakdown
+            {t('org_breakdown')}
           </h3>
         </div>
         <Link
           href="/dashboard/cs/organizations"
           className="text-xs font-medium text-brand-primary hover:underline flex items-center gap-1"
         >
-          Manage <ArrowRight className="h-3 w-3" />
+          {t('manage')} <ArrowRight className="h-3 w-3" />
         </Link>
       </div>
       <div className="p-5 space-y-4">
@@ -287,7 +290,7 @@ function OrgBreakdown({
             <div className="space-y-2">
               <div className="flex items-center justify-between text-sm">
                 <span className="text-zinc-600 dark:text-zinc-400">
-                  Shippers
+                  {t('shippers')}
                 </span>
                 <span className="font-bold text-zinc-900 dark:text-zinc-100 tabular-nums">
                   {counts.shippers}
@@ -305,7 +308,7 @@ function OrgBreakdown({
             <div className="space-y-2">
               <div className="flex items-center justify-between text-sm">
                 <span className="text-zinc-600 dark:text-zinc-400">
-                  Transporters
+                  {t('transporters')}
                 </span>
                 <span className="font-bold text-zinc-900 dark:text-zinc-100 tabular-nums">
                   {counts.transporters}
@@ -333,6 +336,7 @@ function OrgBreakdown({
 
 export function DashboardOverview() {
   const { user } = useAuth();
+  const { t } = useTranslation();
   const isAdmin = user?.role === "admin";
 
   // Data fetching
@@ -356,14 +360,14 @@ export function DashboardOverview() {
   const ships = shipsData?.items ?? [];
 
   const description = isAdmin
-    ? "Manage users and platform settings."
-    : "Manage users, organizations, and transporter assignments.";
+    ? t('manage_users_settings')
+    : t('manage_users_orgs_ships');
 
-  const greeting = useMemo(() => {
+  const greetingKey = useMemo(() => {
     const hour = new Date().getHours();
-    if (hour < 12) return "Good morning";
-    if (hour < 17) return "Good afternoon";
-    return "Good evening";
+    if (hour < 12) return "good_morning";
+    if (hour < 17) return "good_afternoon";
+    return "good_evening";
   }, []);
 
   const displayName =
@@ -374,7 +378,7 @@ export function DashboardOverview() {
       {/* Header */}
       <div>
         <h1 className="text-2xl font-bold tracking-tight text-zinc-900 dark:text-zinc-50">
-          {greeting}, {displayName}
+          {t(greetingKey)}, {displayName}
         </h1>
         <p className="text-sm text-zinc-500 dark:text-zinc-400 mt-1">
           {description}
@@ -384,7 +388,7 @@ export function DashboardOverview() {
       {/* Stat cards */}
       <div className="grid gap-4 grid-cols-2 lg:grid-cols-3">
         <StatCard
-          title="Total Users"
+          title={t('total_users')}
           value={usersCount}
           icon={Users}
           href={isAdmin ? "/dashboard/admin/users" : "/dashboard/cs/users"}
@@ -394,7 +398,7 @@ export function DashboardOverview() {
         {!isAdmin && (
           <>
             <StatCard
-              title="Organizations"
+              title={t('organizations')}
               value={organizationsTotal}
               icon={Building2}
               href="/dashboard/cs/organizations"
@@ -402,7 +406,7 @@ export function DashboardOverview() {
               color="blue"
             />
             <StatCard
-              title="Ships"
+              title={t('ships')}
               value={shipsCount}
               icon={Ship}
               href="/dashboard/cs/assign-transporter"
@@ -418,11 +422,11 @@ export function DashboardOverview() {
         /* Admin: simple quick actions list */
         <div className="space-y-3">
           <h3 className="text-sm font-semibold text-zinc-500 dark:text-zinc-400 uppercase tracking-wider px-1">
-            Quick Actions
+            {t('quick_actions')}
           </h3>
           <QuickLink
-            title="User Management"
-            description="Create and manage user accounts"
+            title={t('user_management')}
+            description={t('create_manage_users')}
             icon={Users}
             href="/dashboard/admin/users"
           />
@@ -449,23 +453,23 @@ export function DashboardOverview() {
             {/* Quick actions */}
             <div className="space-y-3">
               <h3 className="text-sm font-semibold text-zinc-500 dark:text-zinc-400 uppercase tracking-wider px-1">
-                Quick Actions
+                {t('quick_actions')}
               </h3>
               <QuickLink
-                title="Manage Users"
-                description="Create and manage user accounts"
+                title={t('manage_users')}
+                description={t('create_manage_users')}
                 icon={Users}
                 href="/dashboard/cs/users"
               />
               <QuickLink
-                title="Manage Organizations"
-                description="Shipper & transporter organizations"
+                title={t('manage_orgs')}
+                description={t('shipper_transporter_orgs')}
                 icon={Building2}
                 href="/dashboard/cs/organizations"
               />
               <QuickLink
-                title="Assign Transporters"
-                description="Review ships and assign transporters"
+                title={t('assign_transporters')}
+                description={t('review_ships_assign')}
                 icon={Truck}
                 href="/dashboard/cs/assign-transporter"
               />

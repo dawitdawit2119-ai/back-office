@@ -92,15 +92,66 @@ const csMenuItems = [
 ];
 
 
+import { useTranslation } from "react-i18next";
+
 export function DashboardSidebar() {
   const { user, logout } = useAuth();
+  const { t } = useTranslation();
   const pathname = usePathname();
   const [showLogoutDialog, setShowLogoutDialog] = useState(false);
   const [showPasswordDialog, setShowPasswordDialog] = useState(false);
   const [isProfileExpanded, setIsProfileExpanded] = useState(false);
 
+  // Admin Menu Items (only pages that exist)
+  const adminMenuItems = [
+    {
+      title: t('dashboard'),
+      url: "/dashboard/admin",
+      icon: LayoutDashboard,
+    },
+    {
+      title: t('user_management'),
+      url: "/dashboard/admin/users",
+      icon: Users,
+    },
+  ];
+
+  // CS Team Menu Items (only pages that exist)
+  const csMenuItems = [
+    {
+      title: t('dashboard'),
+      url: "/dashboard/cs",
+      icon: LayoutDashboard,
+    },
+    {
+      title: t('user_management'),
+      url: "/dashboard/cs/users",
+      icon: Users,
+    },
+    {
+      title: t('org_management'),
+      url: "/dashboard/cs/organizations",
+      icon: Building2,
+    },
+    {
+      title: t('transporter_assignment'),
+      url: "/dashboard/cs/assign-transporter",
+      icon: Truck,
+    },
+    {
+      title: t('documents'),
+      url: "/dashboard/cs/documents",
+      icon: FileText,
+    },
+    {
+      title: t('payment_management'),
+      url: "/dashboard/cs/payments",
+      icon: Wallet,
+    },
+  ];
+
   const menuItems = user?.role === "admin" ? adminMenuItems : csMenuItems;
-  const roleLabel = user?.role === "admin" ? "Admin Portal" : "CS Team Portal";
+  const roleLabel = user?.role === "admin" ? t('admin_portal') : t('cs_portal');
 
   const handleLogout = () => {
     logout();
@@ -137,7 +188,7 @@ export function DashboardSidebar() {
               {menuItems.map((item) => {
                 const isActive = pathname === item.url;
                 return (
-                  <SidebarMenuItem key={item.title}>
+                  <SidebarMenuItem key={item.url}>
                     <SidebarMenuButton asChild isActive={isActive}>
                       <Link
                         href={item.url}
@@ -203,7 +254,7 @@ export function DashboardSidebar() {
                 className="w-full flex items-center gap-3 px-3 py-2 rounded-lg bg-sidebar-accent/50 hover:bg-brand-secondary/20 hover:text-brand-primary text-sidebar-accent-foreground transition-colors"
               >
                 <Lock className="w-4 h-4" />
-                <span className="text-sm font-medium">Change Password</span>
+                <span className="text-sm font-medium">{t('change_password')}</span>
               </button>
 
               {/* Logout Button */}
@@ -212,7 +263,7 @@ export function DashboardSidebar() {
                 className="w-full flex items-center gap-3 px-3 py-2 rounded-lg bg-sidebar-accent/50 hover:bg-destructive/10 hover:text-destructive text-sidebar-accent-foreground transition-colors"
               >
                 <LogOut className="w-4 h-4" />
-                <span className="text-sm font-medium">Logout</span>
+                <span className="text-sm font-medium">{t('logout')}</span>
               </button>
             </div>
           )}
@@ -233,10 +284,10 @@ export function DashboardSidebar() {
               <div className="flex items-center justify-center w-10 h-10 rounded-full bg-yellow-100">
                 <AlertTriangle className="w-5 h-5 text-yellow-600" />
               </div>
-              <DialogTitle className="text-lg">Confirm Logout</DialogTitle>
+              <DialogTitle className="text-lg">{t('confirm_logout')}</DialogTitle>
             </div>
             <DialogDescription className="text-sm">
-              Are you sure you want to logout?
+              {t('logout_description')}
             </DialogDescription>
           </DialogHeader>
           <DialogFooter className="flex-row gap-3 sm:gap-3 mt-4">
@@ -246,7 +297,7 @@ export function DashboardSidebar() {
               onClick={() => setShowLogoutDialog(false)}
               className="flex-1"
             >
-              Cancel
+              {t('cancel')}
             </Button>
             <Button
               type="button"
@@ -254,7 +305,7 @@ export function DashboardSidebar() {
               className="flex-1 bg-destructive hover:bg-destructive/90 text-white"
             >
               <LogOut className="w-4 h-4 mr-2" />
-              Logout
+              {t('logout')}
             </Button>
           </DialogFooter>
         </DialogContent>

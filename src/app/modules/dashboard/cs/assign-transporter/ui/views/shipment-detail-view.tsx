@@ -30,6 +30,7 @@ import {
   Mail,
   Phone,
 } from "lucide-react";
+import { useTranslation } from "react-i18next";
 import Link from "next/link";
 import {
   Breadcrumb,
@@ -105,6 +106,7 @@ interface ShipmentDetailViewProps {
 }
 
 export const ShipmentDetailView = ({ shipmentId }: ShipmentDetailViewProps) => {
+  const { t } = useTranslation();
   // Fetch ship details first (needed to decide if we fetch transporter data)
   const {
     data: ship,
@@ -569,7 +571,7 @@ export const ShipmentDetailView = ({ shipmentId }: ShipmentDetailViewProps) => {
                       href="/dashboard/cs"
                       className="text-zinc-600 hover:text-zinc-900 dark:text-zinc-400 dark:hover:text-zinc-100"
                     >
-                      Dashboard
+                      {t('dashboard')}
                     </Link>
                   </BreadcrumbLink>
                 </BreadcrumbItem>
@@ -582,7 +584,7 @@ export const ShipmentDetailView = ({ shipmentId }: ShipmentDetailViewProps) => {
                       href="/dashboard/cs/assign-transporter"
                       className="text-zinc-600 hover:text-brand-primary dark:text-zinc-400 dark:hover:text-brand-accent"
                     >
-                      Transporter Assignment
+                      {t('transporter_assignment')}
                     </Link>
                   </BreadcrumbLink>
                 </BreadcrumbItem>
@@ -590,7 +592,7 @@ export const ShipmentDetailView = ({ shipmentId }: ShipmentDetailViewProps) => {
                   <ChevronRight className="h-4 w-4" />
                 </BreadcrumbSeparator>
                 <BreadcrumbItem>
-                  <BreadcrumbPage>Shipment Details</BreadcrumbPage>
+                  <BreadcrumbPage>{t('shipment_details')}</BreadcrumbPage>
                 </BreadcrumbItem>
               </BreadcrumbList>
             </Breadcrumb>
@@ -603,10 +605,10 @@ export const ShipmentDetailView = ({ shipmentId }: ShipmentDetailViewProps) => {
                 </div>
                 <div>
                   <h1 className="text-3xl font-bold tracking-tight text-zinc-900 dark:text-zinc-50">
-                    Shipment Details
+                    {t('shipment_details')}
                   </h1>
                   <p className="text-sm text-zinc-500 dark:text-zinc-400 mt-1">
-                    Shipment ID:{" "}
+                    {t('shipment_id')}:{" "}
                     <span className="font-mono font-medium">
                       {isShipLoading ? "..." : ship?.ship_number || shipmentId}
                     </span>
@@ -620,7 +622,7 @@ export const ShipmentDetailView = ({ shipmentId }: ShipmentDetailViewProps) => {
                 className="bg-brand-primary hover:bg-brand-primary/90 text-white font-medium"
               >
                 <MapPin className="h-4 w-4 mr-2" />
-                Track Shipment
+                {t('track_shipment')}
               </Button>
             )}
           </div>
@@ -635,12 +637,10 @@ export const ShipmentDetailView = ({ shipmentId }: ShipmentDetailViewProps) => {
             <AlertTriangle className="h-5 w-5 shrink-0 text-amber-600 dark:text-amber-400 mt-0.5" />
             <div>
               <p className="font-medium text-amber-900 dark:text-amber-100">
-                Shipment accepted by shipper
+                {t('shipment_accepted_banner')}
               </p>
               <p className="mt-1 text-amber-800 dark:text-amber-200">
-                This shipment is confirmed. Track assigned ship items and view
-                their latest location using the <strong>Track</strong> action in
-                the Assignment History table below.
+                {t('confirmed_shipment_notice')}
               </p>
             </div>
           </div>
@@ -654,7 +654,7 @@ export const ShipmentDetailView = ({ shipmentId }: ShipmentDetailViewProps) => {
               <CardHeader className="pb-4">
                 <CardTitle className="text-lg font-semibold flex items-center gap-2">
                   <Ship className="h-5 w-5 text-zinc-600 dark:text-zinc-400" />
-                  Ship & Voyage Information
+                  {t('ship_voyage_info')}
                 </CardTitle>
               </CardHeader>
               <CardContent className="pt-2">
@@ -666,8 +666,8 @@ export const ShipmentDetailView = ({ shipmentId }: ShipmentDetailViewProps) => {
                       <div className="flex items-center gap-2 text-[10px] font-bold text-zinc-400 uppercase tracking-widest mb-1.5">
                         <MapPin className="h-3.5 w-3.5 text-brand-primary" />
                         {ship?.origin?.toLowerCase().includes("djibouti")
-                          ? "Origin Port"
-                          : "Origin"}
+                          ? t('origin_port')
+                          : t('origin')}
                       </div>
                       <h3 className="text-xl font-bold text-zinc-900 dark:text-zinc-50 capitalize leading-tight mb-1">
                         {isShipLoading ? (
@@ -706,8 +706,8 @@ export const ShipmentDetailView = ({ shipmentId }: ShipmentDetailViewProps) => {
                       <div className="flex items-center gap-2 md:flex-row-reverse text-[10px] font-bold text-zinc-400 uppercase tracking-widest mb-1.5">
                         <MapPin className="h-3.5 w-3.5 text-brand-primary" />
                         {ship?.destination?.toLowerCase().includes("djibouti")
-                          ? "Destination Port"
-                          : "Destination"}
+                          ? t('destination_port')
+                          : t('destination')}
                       </div>
                       <h3 className="text-xl font-bold text-zinc-900 dark:text-zinc-50 capitalize leading-tight mb-1">
                         {isShipLoading ? (
@@ -737,7 +737,7 @@ export const ShipmentDetailView = ({ shipmentId }: ShipmentDetailViewProps) => {
                     <div className="flex items-center gap-6">
                       <div className="flex flex-col gap-1">
                         <span className="text-[10px] uppercase font-bold text-zinc-400 tracking-wider">
-                          Status
+                          {t('status')}
                         </span>
                         {isShipLoading ? (
                           <Skeleton className="h-6 w-24 rounded-full" />
@@ -779,26 +779,26 @@ export const ShipmentDetailView = ({ shipmentId }: ShipmentDetailViewProps) => {
                                 "bg-zinc-900 text-white border-zinc-900",
                               )}
                             >
-                              {ship.status.replace(/_/g, " ")}
+                              {t(`ship_statuses.${ship.status}`)}
                             </Badge>
                           )
                         )}
                       </div>
                       <div className="flex flex-col gap-1">
                         <span className="text-[10px] uppercase font-bold text-zinc-400 tracking-wider">
-                          Voyage Status
+                          {t('voyage_status')}
                         </span>
                         <div className="flex items-center gap-1.5 text-xs font-bold text-zinc-700 dark:text-zinc-300">
                           <Package className="h-3.5 w-3.5 text-zinc-400" />
                           {ship?.status === "assigned"
-                            ? "In Schedule"
-                            : "Pending Preparation"}
+                            ? t('in_schedule')
+                            : t('pending_preparation')}
                         </div>
                       </div>
                     </div>
                     {/* Add any secondary action or additional ship property here */}
                     <div className="hidden sm:flex text-[11px] text-zinc-400 font-medium italic">
-                      Express Freight Service
+                       {t('express_freight')}
                     </div>
                   </div>
                 </div>
@@ -812,8 +812,8 @@ export const ShipmentDetailView = ({ shipmentId }: ShipmentDetailViewProps) => {
                 <Card className="border-zinc-200 dark:border-zinc-800 shadow-sm lg:flex-1 lg:min-w-0">
                   <CardHeader className="pb-4">
                     <CardTitle className="text-lg font-semibold flex items-center gap-2">
-                      <Building2 className="h-5 w-5 text-zinc-600 dark:text-zinc-400" />
-                      Shipper
+                       <Building2 className="h-5 w-5 text-zinc-600 dark:text-zinc-400" />
+                       {t('shipper')}
                     </CardTitle>
                   </CardHeader>
                   <CardContent className="pt-2">
@@ -853,7 +853,7 @@ export const ShipmentDetailView = ({ shipmentId }: ShipmentDetailViewProps) => {
                 <CardHeader className="pb-4">
                   <CardTitle className="text-lg font-semibold flex items-center gap-2">
                     <FileText className="h-5 w-5 text-zinc-600 dark:text-zinc-400" />
-                    Associated Documents
+                    {t('associated_documents')}
                   </CardTitle>
                 </CardHeader>
                 <CardContent>
@@ -861,9 +861,9 @@ export const ShipmentDetailView = ({ shipmentId }: ShipmentDetailViewProps) => {
                     {(shipDocumentsData?.documents ?? []).map((doc) => {
                       const label =
                         doc.document_type === "PACKING_LIST"
-                          ? "Packing List"
+                          ? t('packing_list')
                           : doc.document_type === "BILL_OF_LADING"
-                            ? "Bill of Lading"
+                            ? t('bill_of_lading')
                             : doc.document_type
                               .replace(/_/g, " ")
                               .toLowerCase()
@@ -897,7 +897,7 @@ export const ShipmentDetailView = ({ shipmentId }: ShipmentDetailViewProps) => {
                               variant="ghost"
                               size="icon"
                               className="h-10 w-10 text-zinc-400 hover:text-brand-primary hover:bg-brand-primary/5 rounded-full transition-colors shrink-0"
-                              title={`View ${label}`}
+                              title={`${t('view')} ${label}`}
                               onClick={() =>
                                 window.open(
                                   doc.presigned_url,
@@ -915,7 +915,7 @@ export const ShipmentDetailView = ({ shipmentId }: ShipmentDetailViewProps) => {
                     {shipDocumentsData &&
                       shipDocumentsData.documents.length === 0 && (
                         <p className="text-sm text-zinc-500 dark:text-zinc-400 col-span-full">
-                          No documents available for this ship.
+                          {t('no_documents')}
                         </p>
                       )}
                   </div>
@@ -930,7 +930,7 @@ export const ShipmentDetailView = ({ shipmentId }: ShipmentDetailViewProps) => {
                   <CardTitle className="text-base font-bold text-zinc-900 dark:text-zinc-50 flex items-center justify-between gap-2">
                     <div className="flex items-center gap-2">
                       <Package className="h-5 w-5 text-brand-primary" />
-                      Price Requested Containers
+                      {t('price_requested_containers')}
                       <Badge
                         variant="secondary"
                         className="ml-2 bg-brand-primary/10 text-brand-primary border-transparent h-5 text-[10px] font-bold"
@@ -965,7 +965,7 @@ export const ShipmentDetailView = ({ shipmentId }: ShipmentDetailViewProps) => {
                           <TableHeader>
                             <TableRow className="bg-zinc-50 dark:bg-zinc-900/50 hover:bg-transparent">
                               <TableHead className="font-bold text-zinc-800 dark:text-zinc-300 uppercase text-xs tracking-widest">
-                                Container Name
+                                {t('container_name')}
                               </TableHead>
                               <TableHead className="font-bold text-zinc-800 dark:text-zinc-300 uppercase text-xs tracking-widest">
                                 Type
@@ -1009,10 +1009,10 @@ export const ShipmentDetailView = ({ shipmentId }: ShipmentDetailViewProps) => {
                     <div className="text-center py-12">
                       <Package className="mx-auto h-12 w-12 text-zinc-300 dark:text-zinc-700" />
                       <p className="mt-4 text-sm font-medium text-zinc-500 dark:text-zinc-400">
-                        No containers remaining
+                        {t('no_containers_remaining')}
                       </p>
                       <p className="mt-1 text-xs text-zinc-400 dark:text-zinc-500">
-                        All containers have been assigned
+                        {t('all_containers_assigned')}
                       </p>
                     </div>
                   ) : (
@@ -1036,14 +1036,14 @@ export const ShipmentDetailView = ({ shipmentId }: ShipmentDetailViewProps) => {
                                 variant="outline"
                                 className="bg-brand-primary/10 text-brand-primary border-brand-primary/20"
                               >
-                                Available
+                                {t('available')}
                               </Badge>
                             </div>
                             <div className="grid grid-cols-2 gap-2 mt-2">
                               <div>
                                 <div className="bg-zinc-100/50 dark:bg-zinc-800/50 px-2 py-1 rounded mb-1">
                                   <p className="text-[10px] uppercase tracking-wider text-zinc-800 dark:text-zinc-300 font-bold">
-                                    Weight
+                                    {t('weight')}
                                   </p>
                                 </div>
                                 <p className="text-xs px-2">
@@ -1056,7 +1056,7 @@ export const ShipmentDetailView = ({ shipmentId }: ShipmentDetailViewProps) => {
                               <div>
                                 <div className="bg-zinc-100/50 dark:bg-zinc-800/50 px-2 py-1 rounded mb-1">
                                   <p className="text-[10px] uppercase tracking-wider text-zinc-800 dark:text-zinc-300 font-bold">
-                                    Contents
+                                    {t('contents')}
                                   </p>
                                 </div>
                                 <p className="text-xs truncate px-2">
@@ -1072,7 +1072,7 @@ export const ShipmentDetailView = ({ shipmentId }: ShipmentDetailViewProps) => {
                           <TableHeader>
                             <TableRow className="bg-zinc-50 dark:bg-zinc-900/50 hover:bg-transparent">
                               <TableHead className="font-bold text-zinc-800 dark:text-zinc-300 uppercase text-xs tracking-widest">
-                                Container Name
+                                {t('container_name')}
                               </TableHead>
                               <TableHead className="font-bold text-zinc-800 dark:text-zinc-300 uppercase text-xs tracking-widest">
                                 Type
@@ -1107,7 +1107,7 @@ export const ShipmentDetailView = ({ shipmentId }: ShipmentDetailViewProps) => {
                                     variant="outline"
                                     className="bg-brand-primary/10 text-brand-primary border-brand-primary/20"
                                   >
-                                    Price Requested
+                                    {t('price_requested')}
                                   </Badge>
                                 </TableCell>
                               </TableRow>
@@ -1128,8 +1128,8 @@ export const ShipmentDetailView = ({ shipmentId }: ShipmentDetailViewProps) => {
                 <CardHeader className="pb-4">
                   <div className="flex items-center justify-between">
                     <CardTitle className="text-lg font-semibold flex items-center gap-2">
-                      Assignment History
-                      {!isShipLoading && (
+                       {t('assignment_history')}
+                       {!isShipLoading && (
                         <Badge
                           variant="outline"
                           className="ml-2 bg-zinc-100 text-zinc-700 border-zinc-200 dark:bg-zinc-800 dark:text-zinc-300 dark:border-zinc-700"
@@ -1145,9 +1145,9 @@ export const ShipmentDetailView = ({ shipmentId }: ShipmentDetailViewProps) => {
                         <Badge
                           variant="outline"
                           className="bg-emerald-50 text-emerald-700 border-emerald-200 dark:bg-emerald-950/50 dark:text-emerald-400 dark:border-emerald-800"
-                        >
-                          Priced
-                        </Badge>
+                         >
+                           {t('priced')}
+                         </Badge>
                       )}
                     {!isShipLoading &&
                       ship &&
@@ -1170,7 +1170,7 @@ export const ShipmentDetailView = ({ shipmentId }: ShipmentDetailViewProps) => {
                                   {isConfirming ? (
                                     <Loader2 className="h-4 w-4 mr-2 animate-spin" />
                                   ) : null}
-                                  Confirm Price
+                                  {t('confirm_price')}
                                 </Button>
                               </div>
                             </TooltipTrigger>
@@ -1179,8 +1179,8 @@ export const ShipmentDetailView = ({ shipmentId }: ShipmentDetailViewProps) => {
                                 <TooltipContent>
                                   <p>
                                     {availableContainers.length > 0
-                                      ? "Please assign all containers"
-                                      : "Processing..."}
+                                      ? t('please_assign_all_containers')
+                                      : t('processing')}
                                   </p>
                                 </TooltipContent>
                               )}
@@ -1209,20 +1209,20 @@ export const ShipmentDetailView = ({ shipmentId }: ShipmentDetailViewProps) => {
                         <Table>
                           <TableHeader>
                             <TableRow className="bg-zinc-50 dark:bg-zinc-900/50 hover:bg-transparent">
-                              <TableHead className="font-bold text-zinc-800 dark:text-zinc-300 uppercase text-xs tracking-widest">
-                                Assignment Date
-                              </TableHead>
-                              <TableHead className="font-bold text-zinc-800 dark:text-zinc-300 uppercase text-xs tracking-widest">
-                                Containers
-                              </TableHead>
-                              <TableHead className="font-bold text-zinc-800 dark:text-zinc-300 uppercase text-xs tracking-widest">
-                                Status
+                               <TableHead className="font-bold text-zinc-800 dark:text-zinc-300 uppercase text-xs tracking-widest">
+                                 {t('assignment_date')}
+                               </TableHead>
+                               <TableHead className="font-bold text-zinc-800 dark:text-zinc-300 uppercase text-xs tracking-widest">
+                                 {t('containers')}
+                               </TableHead>
+                               <TableHead className="font-bold text-zinc-800 dark:text-zinc-300 uppercase text-xs tracking-widest">
+                                 {t('status')}
+                               </TableHead>
+                              <TableHead className="font-bold text-zinc-800 dark:text-zinc-300 uppercase text-xs tracking-widest text-right">
+                                {t('price')}
                               </TableHead>
                               <TableHead className="font-bold text-zinc-800 dark:text-zinc-300 uppercase text-xs tracking-widest text-right">
-                                Price
-                              </TableHead>
-                              <TableHead className="font-bold text-zinc-800 dark:text-zinc-300 uppercase text-xs tracking-widest text-right">
-                                Actions
+                                {t('actions')}
                               </TableHead>
                             </TableRow>
                           </TableHeader>
@@ -1288,11 +1288,11 @@ export const ShipmentDetailView = ({ shipmentId }: ShipmentDetailViewProps) => {
                               </div>
                             </div>
                             <div className="mb-4">
-                              <div className="bg-zinc-100/50 dark:bg-zinc-800/50 px-2 py-1 rounded mb-1">
-                                <p className="text-[10px] uppercase text-zinc-800 dark:text-zinc-300 font-bold">
-                                  Containers
-                                </p>
-                              </div>
+                               <div className="bg-zinc-100/50 dark:bg-zinc-800/50 px-2 py-1 rounded mb-1">
+                                 <p className="text-[10px] uppercase text-zinc-800 dark:text-zinc-300 font-bold">
+                                   {t('containers')}
+                                 </p>
+                               </div>
                               <div className="flex flex-wrap gap-1 px-2">
                                 {assignment.containers.map((c) => (
                                   <Badge
@@ -1316,7 +1316,7 @@ export const ShipmentDetailView = ({ shipmentId }: ShipmentDetailViewProps) => {
                                     >
                                       <span className="sr-only">Open menu</span>
                                       <MoreHorizontal className="h-4 w-4" />
-                                      <span className="ml-2">Actions</span>
+                                      <span className="ml-2">{t('actions')}</span>
                                     </Button>
                                   </DropdownMenuTrigger>
                                   <DropdownMenuContent align="end">
@@ -1324,31 +1324,31 @@ export const ShipmentDetailView = ({ shipmentId }: ShipmentDetailViewProps) => {
                                       onClick={() => handleViewDocs(index)}
                                     >
                                       <Eye className="mr-2 h-4 w-4" />
-                                      <span>View Docs</span>
+                                      <span>{t('view_docs')}</span>
                                     </DropdownMenuItem>
                                     <DropdownMenuItem
-                                      onClick={() => handleTrack(index)}
-                                    >
-                                      <MapPin className="mr-2 h-4 w-4" />
-                                      <span>Track</span>
-                                    </DropdownMenuItem>
+                                       onClick={() => handleTrack(index)}
+                                     >
+                                       <MapPin className="mr-2 h-4 w-4" />
+                                       <span>{t('track')}</span>
+                                     </DropdownMenuItem>
                                     <DropdownMenuItem
                                       onClick={() => handleEdit(index)}
                                       disabled={
                                         ship?.status === "accepted_by_shipper"
                                       }
                                     >
-                                      <Edit className="mr-2 h-4 w-4" />
-                                      <span>Edit</span>
-                                    </DropdownMenuItem>
+                                       <Edit className="mr-2 h-4 w-4" />
+                                       <span>{t('edit')}</span>
+                                     </DropdownMenuItem>
                                     <DropdownMenuSeparator />
                                     <DropdownMenuItem
                                       onClick={() => handleRemoveClick(index)}
                                       className="text-red-600"
                                     >
-                                      <Trash2 className="mr-2 h-4 w-4" />
-                                      <span>Remove</span>
-                                    </DropdownMenuItem>
+                                       <Trash2 className="mr-2 h-4 w-4" />
+                                       <span>{t('remove')}</span>
+                                     </DropdownMenuItem>
                                   </DropdownMenuContent>
                                 </DropdownMenu>
                               </div>
@@ -1360,21 +1360,21 @@ export const ShipmentDetailView = ({ shipmentId }: ShipmentDetailViewProps) => {
                         <Table>
                           <TableHeader>
                             <TableRow className="bg-zinc-50 dark:bg-zinc-900/50 hover:bg-transparent">
-                              <TableHead className="font-bold text-zinc-800 dark:text-zinc-300 uppercase text-xs tracking-wider whitespace-nowrap">
-                                Date
+                               <TableHead className="font-bold text-zinc-800 dark:text-zinc-300 uppercase text-xs tracking-wider whitespace-nowrap">
+                                 {t('date')}
+                               </TableHead>
+                              <TableHead className="font-bold text-zinc-800 dark:text-zinc-300 uppercase text-xs tracking-wider">
+                                {t('containers')}
                               </TableHead>
                               <TableHead className="font-bold text-zinc-800 dark:text-zinc-300 uppercase text-xs tracking-wider">
-                                Containers
-                              </TableHead>
-                              <TableHead className="font-bold text-zinc-800 dark:text-zinc-300 uppercase text-xs tracking-wider">
-                                Status
+                                {t('status')}
                               </TableHead>
                               <TableHead className="font-bold text-zinc-800 dark:text-zinc-300 uppercase text-xs tracking-wider text-right whitespace-nowrap">
-                                Price (ETB)
+                                {t('price_etb_label')}
                               </TableHead>
-                              <TableHead className="font-bold text-zinc-800 dark:text-zinc-300 uppercase text-xs tracking-wider text-right">
-                                Actions
-                              </TableHead>
+                               <TableHead className="font-bold text-zinc-800 dark:text-zinc-300 uppercase text-xs tracking-wider text-right">
+                                 {t('actions')}
+                               </TableHead>
                             </TableRow>
                           </TableHeader>
                           <TableBody>
@@ -1447,38 +1447,39 @@ export const ShipmentDetailView = ({ shipmentId }: ShipmentDetailViewProps) => {
                                       </DropdownMenuTrigger>
                                       <DropdownMenuContent align="end">
                                         <DropdownMenuItem
-                                          onClick={() => handleViewDocs(index)}
-                                        >
-                                          <Eye className="mr-2 h-4 w-4" />
-                                          <span>View Docs</span>
-                                        </DropdownMenuItem>
-                                        <DropdownMenuItem
-                                          onClick={() => handleTrack(index)}
-                                        >
-                                          <MapPin className="mr-2 h-4 w-4" />
-                                          <span>Track</span>
-                                        </DropdownMenuItem>
-                                        <DropdownMenuItem
-                                          onClick={() => handleEdit(index)}
-                                          disabled={
-                                            ship?.status ===
-                                            "accepted_by_shipper"
-                                          }
-                                        >
-                                          <Edit className="mr-2 h-4 w-4" />
-                                          <span>Edit</span>
-                                        </DropdownMenuItem>
-                                        <DropdownMenuSeparator />
-                                        <DropdownMenuItem
-                                          onClick={() =>
-                                            handleRemoveClick(index)
-                                          }
-                                          className="text-red-600"
-                                        >
-                                          <Trash2 className="mr-2 h-4 w-4" />
-                                          <span>Remove</span>
-                                        </DropdownMenuItem>
-                                      </DropdownMenuContent>
+                                        onClick={() => handleTrack(index)}
+                                        className="gap-2 cursor-pointer font-medium"
+                                      >
+                                        <MapPin className="h-4 w-4 text-zinc-500" />
+                                        {t('track')}
+                                      </DropdownMenuItem>
+                                      <DropdownMenuItem
+                                        onClick={() => handleViewDocs(index)}
+                                        className="gap-2 cursor-pointer font-medium"
+                                      >
+                                        <FileText className="h-4 w-4 text-zinc-500" />
+                                        {t('documents')}
+                                      </DropdownMenuItem>
+                                      <DropdownMenuSeparator />
+                                      {ship?.status !== "accepted_by_shipper" && (
+                                        <>
+                                          <DropdownMenuItem
+                                            onClick={() => handleEdit(index)}
+                                            className="gap-2 cursor-pointer font-medium"
+                                          >
+                                            <Edit className="h-4 w-4 text-zinc-500" />
+                                            {t('edit')}
+                                          </DropdownMenuItem>
+                                          <DropdownMenuItem
+                                            onClick={() => handleRemoveClick(index)}
+                                            className="gap-2 cursor-pointer text-red-600 focus:text-red-600 focus:bg-red-50 dark:focus:bg-red-950/20 font-semibold"
+                                          >
+                                            <Trash2 className="h-4 w-4" />
+                                            {t('remove')}
+                                          </DropdownMenuItem>
+                                        </>
+                                      )}
+        </DropdownMenuContent>
                                     </DropdownMenu>
                                   ) : (
                                     <span className="text-xs text-zinc-400">
@@ -1503,27 +1504,27 @@ export const ShipmentDetailView = ({ shipmentId }: ShipmentDetailViewProps) => {
             <div className="xl:w-80 xl:shrink-0 space-y-6">
               <Card className="border-zinc-200 dark:border-zinc-800 shadow-sm sticky top-6">
                 <CardHeader className="pb-4">
-                  <CardTitle className="text-lg font-semibold flex items-center gap-2">
-                    <Ship className="h-5 w-5 text-zinc-600 dark:text-zinc-400" />
-                    Available Transporters
-                  </CardTitle>
+                   <CardTitle className="text-lg font-semibold flex items-center gap-2">
+                     <Ship className="h-5 w-5 text-zinc-600 dark:text-zinc-400" />
+                     {t('available_transporters')}
+                   </CardTitle>
                 </CardHeader>
                 <CardContent className="space-y-4 max-h-[80vh] overflow-y-auto pr-2">
                   {isQuotesLoading ? (
                     <div className="text-center py-8">
-                      <Loader2 className="mx-auto h-6 w-6 animate-spin text-zinc-400" />
-                      <p className="mt-2 text-sm text-zinc-500">
-                        Loading quotes...
-                      </p>
+                       <Loader2 className="mx-auto h-6 w-6 animate-spin text-zinc-400" />
+                       <p className="mt-2 text-sm text-zinc-500">
+                         {t('loading_quotes')}
+                       </p>
                     </div>
                   ) : isQuotesError ? (
-                    <div className="text-center py-8 text-sm text-red-500">
-                      Failed to load quotes
-                    </div>
+                     <div className="text-center py-8 text-sm text-red-500">
+                       {t('fail_load_quotes')}
+                     </div>
                   ) : !transporterQuotes || transporterQuotes.length === 0 ? (
-                    <div className="text-center py-8 text-sm text-zinc-500 font-medium">
-                      No quotes available
-                    </div>
+                     <div className="text-center py-8 text-sm text-zinc-500 font-medium">
+                       {t('no_quotes')}
+                     </div>
                   ) : (
                     <div className="space-y-3">
                       {transporterQuotes.map(
@@ -1567,30 +1568,29 @@ export const ShipmentDetailView = ({ shipmentId }: ShipmentDetailViewProps) => {
                 <div className="flex items-center justify-center w-12 h-12 rounded-full bg-red-100 dark:bg-red-900/20">
                   <AlertTriangle className="w-6 h-6 text-red-600 dark:text-red-400" />
                 </div>
-                <DialogTitle className="text-lg font-semibold">
-                  Remove Assignment
-                </DialogTitle>
+                 <DialogTitle className="text-lg font-semibold">
+                   {t('remove_assignment')}
+                 </DialogTitle>
               </div>
-              <DialogDescription className="text-sm text-zinc-600 dark:text-zinc-400 pt-2">
-                Are you sure you want to remove this assignment? The containers
-                will be returned to the available pool.
-              </DialogDescription>
+               <DialogDescription className="text-sm text-zinc-600 dark:text-zinc-400 pt-2">
+                 {t('remove_assignment_confirm')}
+               </DialogDescription>
               {removingIndex !== null && displayAssignments[removingIndex] && (
                 <div className="mt-4 p-3 bg-zinc-50 dark:bg-zinc-900/50 rounded-lg border border-zinc-200 dark:border-zinc-800 text-sm space-y-1.5">
                   <div>
-                    <span className="text-zinc-500">Transporter: </span>
+                    <span className="text-zinc-500">{t('transporter_label')}: </span>
                     <span className="font-medium">
                       {displayAssignments[removingIndex].transporter}
                     </span>
                   </div>
                   <div>
-                    <span className="text-zinc-500">Containers: </span>
+                    <span className="text-zinc-500">{t('containers_label')}: </span>
                     <span className="font-medium">
                       {displayAssignments[removingIndex].containers.length}
                     </span>
                   </div>
                   <div>
-                    <span className="text-zinc-500">Price: </span>
+                    <span className="text-zinc-500">{t('price')}: </span>
                     <span className="font-medium">
                       ETB{" "}
                       {displayAssignments[removingIndex].price.toLocaleString()}
@@ -1609,7 +1609,7 @@ export const ShipmentDetailView = ({ shipmentId }: ShipmentDetailViewProps) => {
                 }}
                 className="flex-1"
               >
-                Cancel
+                {t('cancel')}
               </Button>
               <Button
                 type="button"
@@ -1620,10 +1620,10 @@ export const ShipmentDetailView = ({ shipmentId }: ShipmentDetailViewProps) => {
                 {isDeleting ? (
                   <>
                     <Loader2 className="mr-2 h-4 w-4 animate-spin" />
-                    Removing...
+                    {t('deleting')}
                   </>
                 ) : (
-                  "Remove Assignment"
+                  t('remove_assignment')
                 )}
               </Button>
             </DialogFooter>

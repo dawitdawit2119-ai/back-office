@@ -1,12 +1,7 @@
 "use client";
 
-import {
-    Dialog,
-    DialogContent,
-    DialogHeader,
-    DialogTitle,
-    DialogDescription,
-} from "@/components/ui/dialog";
+import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription } from "@/components/ui/dialog";
+import { useTranslation } from "react-i18next";
 import { Button } from "@/components/ui/button";
 import { Loader2, FileText, Eye, AlertCircle } from "lucide-react";
 import { useShipItemDocuments } from "../../server/hooks/use-ship-item-documents";
@@ -24,6 +19,7 @@ export const ShipItemDocumentsModal = ({
     onOpenChange,
     shipItemId,
 }: ShipItemDocumentsModalProps) => {
+    const { t } = useTranslation();
     const { data: documents, isLoading, isError } = useShipItemDocuments(shipItemId || undefined);
 
     // Helper to format document type
@@ -40,10 +36,10 @@ export const ShipItemDocumentsModal = ({
                 <DialogHeader>
                     <DialogTitle className="flex items-center gap-2">
                         <FileText className="h-5 w-5 text-brand-primary" />
-                        Ship Item Documents
+                        {t('ship_item_documents')}
                     </DialogTitle>
                     <DialogDescription>
-                        Documents associated with this assignment.
+                        {t('assignment_documents_description')}
                     </DialogDescription>
                 </DialogHeader>
 
@@ -51,19 +47,19 @@ export const ShipItemDocumentsModal = ({
                     {isLoading ? (
                         <div className="flex flex-col items-center justify-center h-40 gap-3 text-zinc-500">
                             <Loader2 className="h-8 w-8 animate-spin text-brand-primary/50" />
-                            <p className="text-sm">Loading documents...</p>
+                            <p className="text-sm">{t('loading_documents')}</p>
                         </div>
                     ) : isError ? (
                         <div className="flex flex-col items-center justify-center h-40 gap-3 text-red-500">
                             <AlertCircle className="h-8 w-8" />
-                            <p className="text-sm">Failed to load documents</p>
+                            <p className="text-sm">{t('failed_load_documents')}</p>
                         </div>
                     ) : !documents || documents.length === 0 ? (
                         <div className="flex flex-col items-center justify-center h-40 gap-3 text-zinc-400">
                             <div className="p-3 bg-zinc-50 dark:bg-zinc-900 rounded-full">
                                 <FileText className="h-8 w-8 opacity-50" />
                             </div>
-                            <p className="text-sm">No documents found for this assignment.</p>
+                            <p className="text-sm">{t('no_documents_found')}</p>
                         </div>
                     ) : (
                         <div className="grid gap-3 py-2">
@@ -114,7 +110,7 @@ export const ShipItemDocumentsModal = ({
 
                                             {doc.rejection_reason && (
                                                 <div className="text-[11px] text-red-600 bg-red-50 dark:bg-red-900/10 px-2 py-1 rounded mt-1">
-                                                    Reason: {doc.rejection_reason}
+                                                    {t('reason')}: {doc.rejection_reason}
                                                 </div>
                                             )}
                                         </div>
