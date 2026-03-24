@@ -14,6 +14,7 @@ import {
   MeSchema,
 } from "@/lib/zod";
 import api from "@/lib/api";
+import i18n from "@/lib/i18n";
 import type { AdminAppRole } from "@/lib/zod";
 
 export interface AuthUser {
@@ -23,7 +24,7 @@ export interface AuthUser {
   first_name: string | null;
   last_name: string | null;
   full_name: string;
-  role: AdminAppRole; 
+  role: AdminAppRole;
 }
 
 interface AuthContextType {
@@ -35,7 +36,7 @@ interface AuthContextType {
     password: string,
     role: AdminAppRole,
     captchaId?: string,
-    captchaSolution?: string
+    captchaSolution?: string,
   ) => Promise<void>;
   logout: () => Promise<void>;
 }
@@ -49,8 +50,8 @@ const API_BASE =
     ? (() => {
         console.warn(
           "⚠️ NEXT_PUBLIC_API_BASE_URL is not defined. Using default: http://localhost:8000\n" +
-          "Please create a .env.local file with:\n" +
-          "NEXT_PUBLIC_API_BASE_URL=http://localhost:8000"
+            "Please create a .env.local file with:\n" +
+            "NEXT_PUBLIC_API_BASE_URL=http://localhost:8000",
         );
         return "http://localhost:8000";
       })()
@@ -85,7 +86,10 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     try {
       const res = await fetch(`${API_BASE}/auth/refresh`, {
         method: "POST",
-        headers: { "Content-Type": "application/json" },
+        headers: {
+          "Content-Type": "application/json",
+          "Accept-Language": i18n.language || "en",
+        },
         body: JSON.stringify({ refresh_token: refresh }),
       });
 
@@ -114,6 +118,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
 
         const res = await fetch(`${API_BASE}/auth/me`, {
           headers: {
+            "Accept-Language": i18n.language || "en",
             Authorization: `Bearer ${token}`,
           },
         });
@@ -163,14 +168,17 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     password: string,
     role: AdminAppRole,
     captchaId?: string,
-    captchaSolution?: string
+    captchaSolution?: string,
   ) => {
     // Don't set global isLoading during login - let the component handle its own loading state
-    // setIsLoading(true); 
+    // setIsLoading(true);
     try {
       const res = await fetch(`${API_BASE}/auth/login`, {
         method: "POST",
-        headers: { "Content-Type": "application/json" },
+        headers: {
+          "Content-Type": "application/json",
+          "Accept-Language": i18n.language || "en",
+        },
         body: JSON.stringify({
           email,
           password,
@@ -220,6 +228,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
       // 🔥 IMPORTANT: load real user data
       const meRes = await fetch(`${API_BASE}/auth/me`, {
         headers: {
+          "Accept-Language": i18n.language || "en",
           Authorization: `Bearer ${parsed.access_token}`,
         },
       });

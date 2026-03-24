@@ -1,15 +1,17 @@
+import i18n from "@/lib/i18n";
+
 // Get API_BASE_URL from environment variable, with fallback for development
 const API_BASE_URL =
   process.env.NEXT_PUBLIC_API_BASE_URL ||
   (process.env.NODE_ENV === "development"
     ? (() => {
-      console.warn(
-        "⚠️ NEXT_PUBLIC_API_BASE_URL is not defined. Using default: http://localhost:8000\n" +
-        "Please create a .env.local file with:\n" +
-        "NEXT_PUBLIC_API_BASE_URL=http://localhost:8000"
-      );
-      return "http://localhost:8000";
-    })()
+        console.warn(
+          "⚠️ NEXT_PUBLIC_API_BASE_URL is not defined. Using default: http://localhost:8000\n" +
+            "Please create a .env.local file with:\n" +
+            "NEXT_PUBLIC_API_BASE_URL=http://localhost:8000",
+        );
+        return "http://localhost:8000";
+      })()
     : "https://dxbwhjuvzlyvd.cloudfront.net/api/v1");
 
 export interface CaptchaData {
@@ -31,6 +33,9 @@ export const captchaService = {
 
       const response = await fetch(`${API_BASE_URL}/auth/captcha`, {
         method: "GET",
+        headers: {
+          "Accept-Language": i18n.language || "en",
+        },
         credentials: "include",
       });
 
@@ -64,7 +69,7 @@ export const captchaService = {
 
         // Check if CORS is blocking the header
         const exposedHeaders = response.headers.get(
-          "Access-Control-Expose-Headers"
+          "Access-Control-Expose-Headers",
         );
         console.warn("CORS Exposed Headers:", exposedHeaders);
 
@@ -73,7 +78,7 @@ export const captchaService = {
           !exposedHeaders?.includes("x-captcha-id")
         ) {
           throw new Error(
-            "Unable to load security code. Please refresh the page or contact support if the problem persists."
+            "Unable to load security code. Please refresh the page or contact support if the problem persists.",
           );
         }
 
@@ -97,7 +102,7 @@ export const captchaService = {
         errorMsg.toLowerCase().includes("header")
       ) {
         throw new Error(
-          "Unable to load security code. Please refresh the page and try again."
+          "Unable to load security code. Please refresh the page and try again.",
         );
       }
 
@@ -108,7 +113,7 @@ export const captchaService = {
   // Verify CAPTCHA solution
   async verifyCaptcha(
     captchaId: string,
-    solution: string
+    solution: string,
   ): Promise<VerifyCaptchaResponse> {
     try {
       const formData = new URLSearchParams();
@@ -119,6 +124,7 @@ export const captchaService = {
         method: "POST",
         headers: {
           "Content-Type": "application/x-www-form-urlencoded",
+          "Accept-Language": i18n.language || "en",
         },
         credentials: "include",
         body: formData,
@@ -128,8 +134,8 @@ export const captchaService = {
         const errorData = await response.json().catch(() => ({}));
         throw new Error(
           errorData.detail ||
-          errorData.message ||
-          `HTTP ${response.status}: ${response.statusText}`
+            errorData.message ||
+            `HTTP ${response.status}: ${response.statusText}`,
         );
       }
 
@@ -137,7 +143,9 @@ export const captchaService = {
       return data;
     } catch (error: unknown) {
       const errorMessage =
-        error instanceof Error ? error.message : "Network error during CAPTCHA verification";
+        error instanceof Error
+          ? error.message
+          : "Network error during CAPTCHA verification";
       const lowerMsg = errorMessage.toLowerCase();
 
       // Make error messages user-friendly
@@ -147,13 +155,13 @@ export const captchaService = {
         lowerMsg.includes("wrong")
       ) {
         throw new Error(
-          "The security code you entered is incorrect. Please try again."
+          "The security code you entered is incorrect. Please try again.",
         );
       }
 
       if (lowerMsg.includes("expired") || lowerMsg.includes("timeout")) {
         throw new Error(
-          "The security code has expired. Please get a new code and try again."
+          "The security code has expired. Please get a new code and try again.",
         );
       }
 
@@ -161,4 +169,3 @@ export const captchaService = {
     }
   },
 };
-

@@ -1,3 +1,5 @@
+import i18n from "@/lib/i18n";
+
 const API_BASE_URL = process.env.NEXT_PUBLIC_API_BASE_URL ?? "";
 
 export class ApiError extends Error {
@@ -42,6 +44,7 @@ async function tryRefreshToken(): Promise<boolean> {
 
     const headers: Record<string, string> = {
       "Content-Type": "application/json",
+      "Accept-Language": i18n.language || "en",
     };
 
     if (refreshToken) {
@@ -81,6 +84,7 @@ export async function apiRequest<T>(
   const { requireAuth = true, ...fetchOptions } = options;
 
   const headers: Record<string, string> = {
+    "Accept-Language": i18n.language || "en",
     ...(fetchOptions.headers as Record<string, string>),
   };
 
