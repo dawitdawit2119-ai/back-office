@@ -28,6 +28,7 @@ import {
   PasswordResetSchema,
   type PasswordResetFormValues,
 } from "@/lib/zod/auth/password-reset.schema";
+import i18n from "@/lib/i18n";
 
 interface PasswordResetDialogProps {
   open: boolean;
@@ -147,6 +148,7 @@ export function PasswordResetDialog({
         method: "POST",
         headers: {
           "Content-Type": "application/json",
+          "Accept-Language": i18n.language || "en",
           Authorization: `Bearer ${token}`,
         },
         body: JSON.stringify({
