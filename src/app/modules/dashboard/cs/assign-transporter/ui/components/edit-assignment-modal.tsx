@@ -29,6 +29,7 @@ import { Container } from "./container-selector";
 import { Transporter } from "./transporter-selector";
 import { ChevronDown } from "lucide-react";
 import { cn } from "@/lib/utils";
+import { useTranslation } from "react-i18next";
 
 interface Assignment {
   date: Date;
@@ -59,6 +60,7 @@ export function EditAssignmentModal({
   availableContainersForEdit,
   onSave,
 }: EditAssignmentModalProps) {
+  const { t } = useTranslation();
   const [transporter, setTransporter] = useState(assignment?.transporter || "");
   const [price, setPrice] = useState(assignment?.price.toString() || "");
   const [selectedContainerIds, setSelectedContainerIds] = useState<string[]>(
@@ -88,12 +90,12 @@ export function EditAssignmentModal({
 
   const handleSave = () => {
     if (!price || parseFloat(price) <= 0) {
-      alert("Enter valid price.");
+      alert(t("enter_valid_price"));
       return;
     }
 
     if (!transporter) {
-      alert("Please select a transporter.");
+      alert(t("select_a_transporter"));
       return;
     }
 
@@ -102,7 +104,7 @@ export function EditAssignmentModal({
       .filter((id): id is number => id != null);
 
     if (containerIds.length === 0) {
-      alert("Please select at least one container.");
+      alert(t("select_at_least_one_container"));
       return;
     }
 
@@ -121,15 +123,15 @@ export function EditAssignmentModal({
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent className="sm:max-w-[500px]">
         <DialogHeader>
-          <DialogTitle>Edit Assignment</DialogTitle>
+          <DialogTitle>{t('edit_assignment')}</DialogTitle>
           <DialogDescription>
-            Update containers, transporter and price for this assignment
+            {t('update_assignment_description')}
           </DialogDescription>
         </DialogHeader>
 
         <div className="space-y-4 py-4">
           <div>
-            <Label>Containers</Label>
+            <Label>{t('containers_label')}</Label>
             <Popover open={containersOpen} onOpenChange={setContainersOpen}>
               <PopoverTrigger asChild>
                 <Button
@@ -141,10 +143,8 @@ export function EditAssignmentModal({
                 >
                   <span>
                     {selectedContainerIds.length > 0
-                      ? `${selectedContainerIds.length} container${
-                          selectedContainerIds.length > 1 ? "s" : ""
-                        } selected`
-                      : "Select containers"}
+                      ? `${selectedContainerIds.length} ${t('containers')} ${t('selected')}`
+                      : t('select_containers')}
                   </span>
                   <ChevronDown className="h-4 w-4 opacity-50" />
                 </Button>
@@ -156,7 +156,7 @@ export function EditAssignmentModal({
                 <div className="max-h-[220px] overflow-y-auto">
                   {availableContainersForEdit.length === 0 ? (
                     <div className="p-4 text-sm text-zinc-500 text-center">
-                      No containers available
+                      {t('no_containers_remaining')}
                     </div>
                   ) : (
                     availableContainersForEdit.map((container) => (
@@ -191,7 +191,7 @@ export function EditAssignmentModal({
                 </div>
                 {selectedContainersData.length > 0 && (
                   <div className="border-t border-zinc-200 dark:border-zinc-800 px-3 py-2 text-xs text-zinc-600 dark:text-zinc-400">
-                    Selected:{" "}
+                    {t('selected')}:{" "}
                     {selectedContainersData
                       .map((c) => c.containerName ?? c.id)
                       .join(", ")}
@@ -202,10 +202,10 @@ export function EditAssignmentModal({
           </div>
 
           <div>
-            <Label htmlFor="edit-transporter">Transporter</Label>
+            <Label htmlFor="edit-transporter">{t('transporter_label')}</Label>
             <Select value={transporter} onValueChange={setTransporter}>
               <SelectTrigger id="edit-transporter" className="w-full mt-2">
-                <SelectValue placeholder="Select a transporter" />
+                <SelectValue placeholder={t('select_a_transporter')} />
               </SelectTrigger>
               <SelectContent>
                 {transporters.map((t) => (
@@ -218,7 +218,7 @@ export function EditAssignmentModal({
           </div>
 
           <div>
-            <Label htmlFor="edit-price">Price (ETB)</Label>
+            <Label htmlFor="edit-price">{t('price_etb_label')}</Label>
             <Input
               id="edit-price"
               type="number"
@@ -232,13 +232,13 @@ export function EditAssignmentModal({
 
         <DialogFooter>
           <Button variant="outline" onClick={() => onOpenChange(false)}>
-            Cancel
+            {t('cancel')}
           </Button>
           <Button
             onClick={handleSave}
             className="bg-brand-primary hover:bg-brand-primary/90"
           >
-            Save
+            {t('save')}
           </Button>
         </DialogFooter>
       </DialogContent>

@@ -1,11 +1,7 @@
 "use client";
 
-import {
-    Sheet,
-    SheetContent,
-    SheetHeader,
-    SheetTitle,
-} from "@/components/ui/sheet";
+import { Sheet, SheetContent, SheetHeader, SheetTitle } from "@/components/ui/sheet";
+import { useTranslation } from "react-i18next";
 import { Badge } from "@/components/ui/badge";
 import { Card, CardContent } from "@/components/ui/card";
 import { Skeleton } from "@/components/ui/skeleton";
@@ -35,18 +31,19 @@ interface ShipmentTrackingSheetProps {
 }
 
 const TIMELINE_STEPS = [
-    { key: "created", label: "Created" },
-    { key: "price_requested", label: "Price Requested" },
-    { key: "priced", label: "Priced" },
-    { key: "accepted_by_shipper", label: "Accepted" },
-    { key: "allocated", label: "Allocated" },
-    { key: "ready_for_pickup", label: "Ready for Pickup" },
-    { key: "in_transit", label: "In Transit" },
-    { key: "delivered", label: "Delivered" },
-    { key: "completed", label: "Completed" },
+    { key: "created", labelKey: "timeline_created" },
+    { key: "price_requested", labelKey: "timeline_price_requested" },
+    { key: "priced", labelKey: "timeline_priced" },
+    { key: "accepted_by_shipper", labelKey: "timeline_accepted" },
+    { key: "allocated", labelKey: "timeline_allocated" },
+    { key: "ready_for_pickup", labelKey: "timeline_ready_for_pickup" },
+    { key: "in_transit", labelKey: "timeline_in_transit" },
+    { key: "delivered", labelKey: "timeline_delivered" },
+    { key: "completed", labelKey: "timeline_completed" },
 ];
 
 function StatusTimeline({ currentStatus }: { currentStatus: string }) {
+    const { t } = useTranslation();
     const currentIdx = TIMELINE_STEPS.findIndex(
         (s) => s.key === currentStatus.toLowerCase(),
     );
@@ -56,7 +53,7 @@ function StatusTimeline({ currentStatus }: { currentStatus: string }) {
             <CardContent className="p-6">
                 <h3 className="text-sm font-bold text-zinc-900 dark:text-zinc-50 flex items-center gap-2 mb-5">
                     <Circle className="h-4 w-4 text-brand-primary" />
-                    Status Timeline
+                    {t('status_timeline')}
                 </h3>
                 <div className="flex items-center justify-between overflow-x-auto pb-2">
                     {TIMELINE_STEPS.map((step, i) => {
@@ -100,7 +97,7 @@ function StatusTimeline({ currentStatus }: { currentStatus: string }) {
                                                 : "text-zinc-400",
                                     )}
                                 >
-                                    {step.label}
+                                    {t(step.labelKey)}
                                 </span>
                             </div>
                         );
@@ -140,6 +137,7 @@ export function ShipmentTrackingSheet({
     open,
     onOpenChange,
 }: ShipmentTrackingSheetProps) {
+    const { t } = useTranslation();
     const searchId = shipmentId ? parseInt(shipmentId, 10) : undefined;
     const { data: trucks, isLoading, isError, error } = useTrackShip(open ? searchId : undefined);
     const { data: ship, isLoading: isShipLoading } = useShipDetail(
@@ -157,7 +155,7 @@ export function ShipmentTrackingSheet({
                 <SheetHeader className="border-b pb-4">
                     <SheetTitle className="flex items-center gap-2">
                         <MapPin className="h-5 w-5 text-brand-primary" />
-                        Shipment Tracking
+                        {t('shipment_tracking')}
                     </SheetTitle>
                 </SheetHeader>
 
@@ -173,7 +171,7 @@ export function ShipmentTrackingSheet({
                     {isError && (
                         <div className="flex flex-col items-center justify-center py-12 text-center text-destructive">
                             <AlertCircle className="h-10 w-10 mb-2" />
-                            <p className="font-semibold">Failed to load tracking data</p>
+                            <p className="font-semibold">{t('failed_load_tracking')}</p>
                             <p className="text-sm opacity-80">{error instanceof Error ? error.message : "An unexpected error occurred."}</p>
                         </div>
                     )}
@@ -205,7 +203,7 @@ export function ShipmentTrackingSheet({
                                 <CardContent className="p-6">
                                     <div className="flex flex-col md:flex-row items-center justify-between gap-4">
                                         <div className="flex flex-col items-center md:items-start text-center md:text-left">
-                                            <span className="text-[10px] uppercase font-bold text-zinc-400 tracking-widest mb-1">Origin</span>
+                                            <span className="text-[10px] uppercase font-bold text-zinc-400 tracking-widest mb-1">{t('origin')}</span>
                                             <h3 className="text-lg font-bold text-zinc-900 dark:text-zinc-50 capitalize">
                                                 {ship.origin?.replace(/_/g, " ") || "N/A"}
                                             </h3>
@@ -222,7 +220,7 @@ export function ShipmentTrackingSheet({
                                         </div>
 
                                         <div className="flex flex-col items-center md:items-end text-center md:text-right">
-                                            <span className="text-[10px] uppercase font-bold text-zinc-400 tracking-widest mb-1">Destination</span>
+                                            <span className="text-[10px] uppercase font-bold text-zinc-400 tracking-widest mb-1">{t('destination')}</span>
                                             <h3 className="text-lg font-bold text-zinc-900 dark:text-zinc-50 capitalize">
                                                 {ship.destination?.replace(/_/g, " ") || "N/A"}
                                             </h3>
@@ -235,11 +233,11 @@ export function ShipmentTrackingSheet({
 
                                     <div className="mt-6 pt-6 border-t border-zinc-100 dark:border-zinc-800 flex justify-between gap-4">
                                         <div className="flex-1 text-center">
-                                            <p className="text-[10px] uppercase font-bold text-zinc-400">Trucks</p>
+                                            <p className="text-[10px] uppercase font-bold text-zinc-400">{t('trucks')}</p>
                                             <p className="text-lg font-bold">{trucks?.length ?? 0}</p>
                                         </div>
                                         <div className="flex-1 text-center border-l border-zinc-100 dark:border-zinc-800">
-                                            <p className="text-[10px] uppercase font-bold text-zinc-400">Containers</p>
+                                            <p className="text-[10px] uppercase font-bold text-zinc-400">{t('containers')}</p>
                                             <p className="text-lg font-bold">{totalContainers}</p>
                                         </div>
                                     </div>
@@ -253,7 +251,7 @@ export function ShipmentTrackingSheet({
                                 <div className="space-y-2">
                                     <h3 className="text-sm font-bold text-zinc-900 dark:text-zinc-50 flex items-center gap-2">
                                         <MapPin className="h-4 w-4 text-brand-primary" />
-                                        Live Tracking Map
+                                        {t('live_tracking_map')}
                                     </h3>
                                     <TrackingMap trucks={trucks} height={340} />
                                 </div>
@@ -263,7 +261,7 @@ export function ShipmentTrackingSheet({
                                 <div className="space-y-4 mt-10">
                                     <h3 className="text-sm font-bold text-zinc-900 dark:text-zinc-50 flex items-center gap-2">
                                         <Truck className="h-4 w-4 text-brand-primary" />
-                                        Assigned Trucks
+                                        {t('assigned_trucks')}
                                     </h3>
                                     <div className="space-y-6">
                                         {trucks.map((truck, i) => (
@@ -282,7 +280,7 @@ export function ShipmentTrackingSheet({
                                     <div className="p-3 rounded-full bg-zinc-100 dark:bg-zinc-800 mb-3">
                                         <Truck className="h-6 w-6 opacity-40" />
                                     </div>
-                                    <p className="text-sm">No truck tracking data available yet.</p>
+                                    <p className="text-sm">{t('no_truck_tracking_data')}</p>
                                 </div>
                             )}
                         </>

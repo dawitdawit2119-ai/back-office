@@ -54,7 +54,10 @@ function filterUsers(
   });
 }
 
+import { useTranslation } from "react-i18next";
+
 export default function UsersPageView() {
+  const { t } = useTranslation();
   const [page, setPage] = useState(1);
   const [open, setOpen] = useState(false);
   const [nameFilter, setNameFilter] = useState("");
@@ -64,6 +67,20 @@ export default function UsersPageView() {
   const [organizationFilter, setOrganizationFilter] = useState<number | "all">(
     "all",
   );
+
+  const ROLE_OPTIONS: { value: UserType | "all"; label: string }[] = useMemo(() => [
+    { value: "all", label: t('all_roles') },
+    { value: "admin", label: t('roles.admin') },
+    { value: "cs", label: t('roles.cs') },
+    { value: "shipper", label: t('roles.shipper') },
+    { value: "transporter", label: t('roles.transporter') },
+  ], [t]);
+
+  const STATUS_OPTIONS: { value: UserStatus | "all"; label: string }[] = useMemo(() => [
+    { value: "all", label: t('all_statuses') },
+    { value: "active", label: t('statuses.active') },
+    { value: "inactive", label: t('statuses.inactive') },
+  ], [t]);
 
   const { organizations } = useOrganizations();
   const { data, isLoading, isFetching } = useUsers({
@@ -102,8 +119,8 @@ export default function UsersPageView() {
     <div className="space-y-6 p-6">
       {/* Header */}
       <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-        <h1 className="text-2xl font-bold">User Management</h1>
-        <Button onClick={() => setOpen(true)}>Register User</Button>
+        <h1 className="text-2xl font-bold">{t('user_management')}</h1>
+        <Button onClick={() => setOpen(true)}>{t('register_user')}</Button>
       </div>
 
       {/* Filters - single row, full width */}
@@ -114,7 +131,7 @@ export default function UsersPageView() {
               htmlFor="filter-organization"
               className="text-muted-foreground text-sm"
             >
-              Organization
+              {t('organization')}
             </Label>
             <Select
               value={
@@ -128,7 +145,7 @@ export default function UsersPageView() {
               }}
             >
               <SelectTrigger id="filter-organization" className="h-9 w-full">
-                <SelectValue placeholder="All organizations" />
+                <SelectValue placeholder={t('all_organizations')} />
               </SelectTrigger>
               <SelectContent
                 position="popper"
@@ -136,10 +153,10 @@ export default function UsersPageView() {
                 sideOffset={4}
                 collisionPadding={12}
               >
-                <SelectItem value="all">All organizations</SelectItem>
+                <SelectItem value="all">{t('all_organizations')}</SelectItem>
                 {organizations.map((org) => (
                   <SelectItem key={org.id} value={String(org.id)}>
-                    {org.name || `Organization #${org.id}`}
+                    {org.name || `${t('organization')} #${org.id}`}
                   </SelectItem>
                 ))}
               </SelectContent>
@@ -150,11 +167,11 @@ export default function UsersPageView() {
               htmlFor="filter-name"
               className="text-muted-foreground text-sm"
             >
-              Name
+              {t('name')}
             </Label>
             <Input
               id="filter-name"
-              placeholder="Filter by name..."
+              placeholder={t('filter_by_name')}
               value={nameFilter}
               onChange={(e) => setNameFilter(e.target.value)}
               className="h-9"
@@ -165,12 +182,12 @@ export default function UsersPageView() {
               htmlFor="filter-email"
               className="text-muted-foreground text-sm"
             >
-              Email
+              {t('email')}
             </Label>
             <Input
               id="filter-email"
               type="email"
-              placeholder="Filter by email..."
+              placeholder={t('filter_by_email')}
               value={emailFilter}
               onChange={(e) => setEmailFilter(e.target.value)}
               className="h-9"
@@ -181,7 +198,7 @@ export default function UsersPageView() {
               htmlFor="filter-role"
               className="text-muted-foreground text-sm"
             >
-              Role
+              {t('role')}
             </Label>
             <Select
               value={roleFilter}
@@ -191,7 +208,7 @@ export default function UsersPageView() {
               }}
             >
               <SelectTrigger id="filter-role" className="h-9 w-full">
-                <SelectValue placeholder="All roles" />
+                <SelectValue placeholder={t('all_roles')} />
               </SelectTrigger>
               <SelectContent
                 position="popper"
@@ -212,7 +229,7 @@ export default function UsersPageView() {
               htmlFor="filter-status"
               className="text-muted-foreground text-sm"
             >
-              Status
+              {t('status')}
             </Label>
             <Select
               value={statusFilter}
@@ -222,7 +239,7 @@ export default function UsersPageView() {
               }}
             >
               <SelectTrigger id="filter-status" className="h-9 w-full">
-                <SelectValue placeholder="All statuses" />
+                <SelectValue placeholder={t('all_statuses')} />
               </SelectTrigger>
               <SelectContent
                 position="popper"
@@ -242,7 +259,7 @@ export default function UsersPageView() {
         {hasActiveFilters && (
           <div className="flex justify-end">
             <Button variant="ghost" size="sm" onClick={clearFilters}>
-              Clear filters
+              {t('clear_filters')}
             </Button>
           </div>
         )}

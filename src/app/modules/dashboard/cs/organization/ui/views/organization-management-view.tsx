@@ -3,6 +3,7 @@
 import { useMemo, useState } from "react";
 import { useRouter } from "next/navigation";
 import { Plus, RefreshCw } from "lucide-react";
+import { useTranslation } from "react-i18next";
 
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -26,10 +27,10 @@ import {
 } from "../../hooks/use-organizations";
 import { useDeleteOrganization } from "../../hooks/use-delete-organization";
 
-const TYPE_OPTIONS: { value: OrganizationType | "all"; label: string }[] = [
-  { value: "all", label: "All types" },
-  { value: "shipper", label: "Shipper" },
-  { value: "transporter", label: "Transporter" },
+const TYPE_OPTIONS = (t: any): { value: OrganizationType | "all"; label: string }[] => [
+  { value: "all", label: t('all_types') },
+  { value: "shipper", label: t('roles.shipper') },
+  { value: "transporter", label: t('roles.transporter') },
 ];
 
 function filterOrganizations(
@@ -50,6 +51,7 @@ function filterOrganizations(
 }
 
 export default function OrganizationManagementView() {
+  const { t } = useTranslation();
   const router = useRouter();
   const [open, setOpen] = useState(false);
   const [searchQuery, setSearchQuery] = useState("");
@@ -57,6 +59,8 @@ export default function OrganizationManagementView() {
 
   const [deleteOpen, setDeleteOpen] = useState(false);
   const [orgToDelete, setOrgToDelete] = useState<Organization | null>(null);
+
+  const typeOptions = useMemo(() => TYPE_OPTIONS(t), [t]);
 
   const { organizations, isLoading, refetch, error } =
     useOrganizations<Organization>();
@@ -100,10 +104,10 @@ export default function OrganizationManagementView() {
       <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
         <div>
           <h1 className="text-2xl font-bold tracking-tight text-zinc-900 dark:text-zinc-50">
-            Organizations
+            {t('organizations')}
           </h1>
           <p className="text-sm text-zinc-500 dark:text-zinc-400">
-            Manage shipper & transporter organizations
+            {t('manage_orgs_description')}
           </p>
         </div>
         <div className="flex gap-2">
@@ -114,14 +118,14 @@ export default function OrganizationManagementView() {
             className="h-10"
           >
             <RefreshCw className="mr-2 h-4 w-4" />
-            Refresh
+            {t('refresh')}
           </Button>
           <Button
             onClick={() => setOpen(true)}
             className="h-10 bg-brand-primary hover:bg-brand-primary/90"
           >
             <Plus className="mr-2 h-4 w-4" />
-            Create Organization
+            {t('create_org')}
           </Button>
         </div>
       </div>
@@ -134,11 +138,11 @@ export default function OrganizationManagementView() {
               htmlFor="filter-search"
               className="text-muted-foreground text-sm"
             >
-              Search
+              {t('search')}
             </Label>
             <Input
               id="filter-search"
-              placeholder="Search by name, email, or phone..."
+              placeholder={t('org_search_placeholder')}
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
               className="h-9"
@@ -149,7 +153,7 @@ export default function OrganizationManagementView() {
               htmlFor="filter-type"
               className="text-muted-foreground text-sm"
             >
-              Type
+              {t('type')}
             </Label>
             <Select
               value={typeFilter}
@@ -158,14 +162,14 @@ export default function OrganizationManagementView() {
               }
             >
               <SelectTrigger id="filter-type" className="h-9 w-full">
-                <SelectValue placeholder="All types" />
+                <SelectValue placeholder={t('all_types')} />
               </SelectTrigger>
               <SelectContent
                 position="popper"
                 sideOffset={4}
                 collisionPadding={12}
               >
-                {TYPE_OPTIONS.map((opt) => (
+                {typeOptions.map((opt) => (
                   <SelectItem key={opt.value} value={opt.value}>
                     {opt.label}
                   </SelectItem>
@@ -177,7 +181,7 @@ export default function OrganizationManagementView() {
         {hasActiveFilters && (
           <div className="flex justify-end">
             <Button variant="ghost" size="sm" onClick={clearFilters}>
-              Clear filters
+              {t('clear_filters')}
             </Button>
           </div>
         )}
@@ -193,7 +197,7 @@ export default function OrganizationManagementView() {
         />
         {error && (
           <p className="p-4 text-sm text-destructive">
-            Failed to load organizations
+            {t('load_orgs_error')}
           </p>
         )}
       </div>

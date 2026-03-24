@@ -24,6 +24,8 @@ import { Input } from "@/components/ui/input";
 import { Alert, AlertDescription } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
 import { useAuth } from "@/contexts/auth-context";
+import { useTranslation } from "react-i18next";
+import { LanguageSwitcher } from "@/components/language-switcher";
 import { useState, useCallback, useRef } from "react";
 import Image from "next/image";
 import Link from "next/link";
@@ -40,6 +42,7 @@ const formSchema = z.object({
 
 export const SignInView = () => {
   const { login } = useAuth();
+  const { t } = useTranslation();
   const [error, setError] = useState<string | null>(null);
   const [pending, setPending] = useState(false);
   const [showPassword, setShowPassword] = useState(false);
@@ -132,7 +135,10 @@ export const SignInView = () => {
 
 
   return (
-    <div className="min-h-screen flex items-center justify-center bg-background px-4 py-8">
+    <div className="min-h-screen flex flex-col items-center justify-center bg-background px-4 py-8 relative">
+      <div className="absolute top-4 right-4 z-50">
+        <LanguageSwitcher />
+      </div>
       <div className="flex flex-col gap-6 w-full max-w-[900px] mx-auto">
         <Card className="overflow-hidden border-none shadow-2xl bg-white">
           <CardContent className="grid p-0 md:grid-cols-2 min-h-[600px]">
@@ -145,10 +151,10 @@ export const SignInView = () => {
                 >
                   <div className="space-y-2">
                     <h1 className="text-3xl font-bold tracking-tight text-brand-primary">
-                      Sign In
+                      {t('auth.login')}
                     </h1>
                     <p className="text-muted-foreground text-sm">
-                      Enter your credentials to manage freight operations.
+                      {t('auth.login_description')}
                     </p>
                   </div>
 
@@ -159,13 +165,13 @@ export const SignInView = () => {
                       render={({ field }) => (
                         <FormItem>
                           <FormLabel required className="text-xs font-semibold uppercase tracking-wider text-gray-500">
-                            Work Email
+                            {t('auth.email')}
                           </FormLabel>
                           <FormControl>
                             <div className="relative">
                               <Mail className="absolute left-3 top-1/2 pt-0.5 -translate-y-1/2 h-4 w-4 text-gray-400 pointer-events-none" />
                               <Input
-                                placeholder="name@wetruck.com"
+                                placeholder={t('auth.email_placeholder', 'name@wetruck.com')}
                                 {...field}
                                 className="pl-9 h-11 border border-gray-200 focus-visible:border-brand-primary focus-visible:ring-1 focus-visible:ring-brand-primary focus-visible:ring-offset-0"
                               />
@@ -183,13 +189,13 @@ export const SignInView = () => {
                         <FormItem>
                           <div className="flex items-center justify-between">
                             <FormLabel required className="text-xs font-semibold uppercase tracking-wider text-gray-500">
-                              Password
+                              {t('auth.password')}
                             </FormLabel>
                             <Link
                               href="/forgot-password"
                               className="text-xs text-amber-600 hover:underline"
                             >
-                              Forgot?
+                              {t('auth.forgot_password')}
                             </Link>
                           </div>
                           <FormControl>
@@ -258,10 +264,10 @@ export const SignInView = () => {
                     {pending ? (
                       <>
                         <Loader2 className="mr-2 h-4 w-4 animate-spin" />
-                        Authenticating...
+                        {t('auth.authenticating')}
                       </>
                     ) : (
-                      "Sign In to Dashboard"
+                      t('auth.signin_button')
                     )}
                   </Button>
 
@@ -296,7 +302,7 @@ export const SignInView = () => {
         </Card>
 
         <p className="text-center text-xs text-gray-400">
-          &copy; {new Date().getFullYear()} WeTruck TechEnable Solutions PLC.
+          &copy; {new Date().getFullYear()} {t('common.company_name', 'WeTruck TechEnable Solutions PLC.')}
         </p>
       </div>
     </div >

@@ -30,6 +30,7 @@ import {
   ChevronRight,
   RefreshCw,
 } from "lucide-react";
+import { useTranslation } from "react-i18next";
 import Link from "next/link";
 import { useShips } from "../../server/hooks/use-ships";
 import type { Ship } from "../../server/types";
@@ -39,6 +40,7 @@ import { useEffect } from "react";
 import { cn } from "@/lib/utils";
 
 export const AssignTransporterView = () => {
+  const { t, i18n } = useTranslation();
   const [searchQuery, setSearchQuery] = useState("");
   const [originFilter, setOriginFilter] = useState<string>("all");
   const [destinationFilter, setDestinationFilter] = useState<string>("all");
@@ -113,10 +115,10 @@ export const AssignTransporterView = () => {
           <div className="flex items-center gap-3">
             <div>
               <h1 className="text-2xl font-bold tracking-tight text-zinc-900 dark:text-zinc-50">
-                Transporter Assignment
+                {t('transporter_assignment')}
               </h1>
               <p className="text-sm text-zinc-500 dark:text-zinc-400">
-                Review ships and assign transporters for price confirmation
+                {t('assign_transporter_description')}
               </p>
             </div>
           </div>
@@ -130,7 +132,7 @@ export const AssignTransporterView = () => {
             <RefreshCw
               className={cn("h-4 w-4 mr-2", isFetching && "animate-spin")}
             />
-            Refresh
+            {t('refresh')}
           </Button>
         </div>
 
@@ -139,7 +141,7 @@ export const AssignTransporterView = () => {
           <div className="relative flex-1">
             <Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-zinc-400" />
             <Input
-              placeholder="Search by ship number, origin, or destination..."
+              placeholder={t('ship_search_placeholder')}
               value={searchQuery}
               onChange={(e) => {
                 setSearchQuery(e.target.value);
@@ -157,13 +159,13 @@ export const AssignTransporterView = () => {
               }}
             >
               <SelectTrigger className="w-full xl:w-[180px]">
-                <SelectValue placeholder="Origin" />
+                <SelectValue placeholder={t('origin')} />
               </SelectTrigger>
               <SelectContent>
-                <SelectItem value="all">All Origins</SelectItem>
+                <SelectItem value="all">{t('all_origins')}</SelectItem>
                 {uniqueOrigins.map((origin: string) => (
                   <SelectItem key={origin} value={origin}>
-                    {origin}
+                    {t(`locations.${origin.toLowerCase().replace(/ /g, "_")}`, { defaultValue: origin })}
                   </SelectItem>
                 ))}
               </SelectContent>
@@ -176,13 +178,13 @@ export const AssignTransporterView = () => {
               }}
             >
               <SelectTrigger className="w-full xl:w-[180px]">
-                <SelectValue placeholder="Destination" />
+                <SelectValue placeholder={t('destination')} />
               </SelectTrigger>
               <SelectContent>
-                <SelectItem value="all">All Destinations</SelectItem>
+                <SelectItem value="all">{t('all_destinations')}</SelectItem>
                 {uniqueDestinations.map((destination: string) => (
                   <SelectItem key={destination} value={destination}>
-                    {destination}
+                    {t(`locations.${destination.toLowerCase().replace(/ /g, "_")}`, { defaultValue: destination })}
                   </SelectItem>
                 ))}
               </SelectContent>
@@ -195,20 +197,20 @@ export const AssignTransporterView = () => {
               }}
             >
               <SelectTrigger className="w-full xl:w-[180px]">
-                <SelectValue placeholder="Status" />
+                <SelectValue placeholder={t('status')} />
               </SelectTrigger>
               <SelectContent position="popper" sideOffset={4}>
-                <SelectItem value="all">All Statuses</SelectItem>
-                <SelectItem value="created">Created</SelectItem>
-                <SelectItem value="price_requested">Price Requested</SelectItem>
-                <SelectItem value="priced">Priced</SelectItem>
-                <SelectItem value="accepted_by_shipper">Accepted By Shipper</SelectItem>
-                <SelectItem value="rejected_by_shipper">Rejected By Shipper</SelectItem>
-                <SelectItem value="allocated">Allocated</SelectItem>
-                <SelectItem value="ready_for_pickup">Ready For Pickup</SelectItem>
-                <SelectItem value="in_transit">In Transit</SelectItem>
-                <SelectItem value="delivered">Delivered</SelectItem>
-                <SelectItem value="completed">Completed</SelectItem>
+                <SelectItem value="all">{t('all_statuses')}</SelectItem>
+                <SelectItem value="created">{t('ship_statuses.created')}</SelectItem>
+                <SelectItem value="price_requested">{t('ship_statuses.price_requested')}</SelectItem>
+                <SelectItem value="priced">{t('ship_statuses.priced')}</SelectItem>
+                <SelectItem value="accepted_by_shipper">{t('ship_statuses.accepted_by_shipper')}</SelectItem>
+                <SelectItem value="rejected_by_shipper">{t('ship_statuses.rejected_by_shipper')}</SelectItem>
+                <SelectItem value="allocated">{t('ship_statuses.allocated')}</SelectItem>
+                <SelectItem value="ready_for_pickup">{t('ship_statuses.ready_for_pickup')}</SelectItem>
+                <SelectItem value="in_transit">{t('ship_statuses.in_transit')}</SelectItem>
+                <SelectItem value="delivered">{t('ship_statuses.delivered')}</SelectItem>
+                <SelectItem value="completed">{t('ship_statuses.completed')}</SelectItem>
               </SelectContent>
             </Select>
           </div>
@@ -260,7 +262,7 @@ export const AssignTransporterView = () => {
                 <CardContent className="py-12">
                   <div className="text-center">
                     <Package className="mx-auto h-12 w-12 text-zinc-400" />
-                    <p className="mt-4 text-sm text-zinc-500">No ships found</p>
+                    <p className="mt-4 text-sm text-zinc-500">{t('no_ships_found')}</p>
                   </div>
                 </CardContent>
               </Card>
@@ -298,9 +300,7 @@ export const AssignTransporterView = () => {
                           "bg-zinc-900 text-white border-zinc-900",
                         )}
                       >
-                        {ship.status
-                          .replace(/_/g, " ")
-                          .replace(/\b\w/g, (l) => l.toUpperCase())}
+                        {t(`ship_statuses.${ship.status}`)}
                       </Badge>
                     </div>
                   </CardHeader>
@@ -309,21 +309,21 @@ export const AssignTransporterView = () => {
                       <div>
                         <div className="bg-zinc-100/50 dark:bg-zinc-800/50 px-2 py-1 rounded mb-1">
                           <p className="text-xs uppercase tracking-widest text-zinc-800 dark:text-zinc-300 font-bold">
-                            Origin
+                            {t('origin')}
                           </p>
                         </div>
                         <p className="text-sm font-medium px-2">
-                          {ship.origin}
+                          {t(`locations.${ship.origin.toLowerCase().replace(/ /g, "_")}`, { defaultValue: ship.origin })}
                         </p>
                       </div>
                       <div>
                         <div className="bg-zinc-100/50 dark:bg-zinc-800/50 px-2 py-1 rounded mb-1">
                           <p className="text-xs uppercase tracking-widest text-zinc-800 dark:text-zinc-300 font-bold">
-                            Destination
+                            {t('destination')}
                           </p>
                         </div>
                         <p className="text-sm font-medium px-2">
-                          {ship.destination}
+                          {t(`locations.${ship.destination.toLowerCase().replace(/ /g, "_")}`, { defaultValue: ship.destination })}
                         </p>
                       </div>
                     </div>
@@ -331,7 +331,7 @@ export const AssignTransporterView = () => {
                       <div>
                         <div className="bg-zinc-100/50 dark:bg-zinc-800/50 px-2 py-1 rounded mb-1">
                           <p className="text-xs uppercase tracking-widest text-zinc-800 dark:text-zinc-300 font-bold">
-                            Departure
+                            {t('departure')}
                           </p>
                         </div>
                         <div className="flex items-center gap-1.5 text-zinc-600 dark:text-zinc-400 px-2">
@@ -340,7 +340,7 @@ export const AssignTransporterView = () => {
                             {ship.departure_date || ship.pickup_date
                               ? new Date(
                                 ship.departure_date || ship.pickup_date || "",
-                              ).toLocaleDateString()
+                              ).toLocaleDateString("en-US")
                               : "N/A"}
                           </span>
                         </div>
@@ -348,7 +348,7 @@ export const AssignTransporterView = () => {
                       <div>
                         <div className="bg-zinc-100/50 dark:bg-zinc-800/50 px-2 py-1 rounded mb-1">
                           <p className="text-xs uppercase tracking-widest text-zinc-800 dark:text-zinc-300 font-bold">
-                            Arrival
+                            {t('arrival')}
                           </p>
                         </div>
                         <div className="flex items-center gap-1.5 text-zinc-600 dark:text-zinc-400 px-2">
@@ -357,7 +357,7 @@ export const AssignTransporterView = () => {
                             {ship.arrival_date || ship.delivery_date
                               ? new Date(
                                 ship.arrival_date || ship.delivery_date || "",
-                              ).toLocaleDateString()
+                              ).toLocaleDateString("en-US")
                               : "N/A"}
                           </span>
                         </div>
@@ -368,7 +368,7 @@ export const AssignTransporterView = () => {
                       className="block pt-2"
                     >
                       <Button className="w-full" size="sm">
-                        Review & Assign
+                        {t('review_assign')}
                         <ArrowRight className="ml-2 h-3 w-3" />
                       </Button>
                     </Link>
@@ -385,25 +385,25 @@ export const AssignTransporterView = () => {
                 <TableHeader className="sticky top-0 bg-zinc-50 dark:bg-zinc-900 z-10 border-b border-zinc-200 dark:border-zinc-800">
                   <TableRow className="hover:bg-transparent">
                     <TableHead className="font-bold text-zinc-800 dark:text-zinc-300 uppercase text-xs tracking-widest bg-transparent">
-                      Shipment ID
+                      {t('shipment_id')}
                     </TableHead>
                     <TableHead className="font-bold text-zinc-800 dark:text-zinc-300 uppercase text-xs tracking-widest bg-transparent">
-                      Origin
+                      {t('origin')}
                     </TableHead>
                     <TableHead className="font-bold text-zinc-800 dark:text-zinc-300 uppercase text-xs tracking-widest bg-transparent">
-                      Destination
+                      {t('destination')}
                     </TableHead>
                     <TableHead className="font-bold text-zinc-800 dark:text-zinc-300 uppercase text-xs tracking-widest bg-transparent">
-                      Departure Date
+                      {t('departure_date')}
                     </TableHead>
                     <TableHead className="font-bold text-zinc-800 dark:text-zinc-300 uppercase text-xs tracking-widest bg-transparent">
-                      Arrival Date
+                      {t('arrival_date')}
                     </TableHead>
                     <TableHead className="font-bold text-zinc-800 dark:text-zinc-300 uppercase text-xs tracking-widest bg-transparent">
-                      Status
+                      {t('status')}
                     </TableHead>
                     <TableHead className="font-bold text-zinc-800 dark:text-zinc-300 uppercase text-xs tracking-widest text-right bg-transparent">
-                      Actions
+                      {t('actions')}
                     </TableHead>
                   </TableRow>
                 </TableHeader>
@@ -449,7 +449,7 @@ export const AssignTransporterView = () => {
                         colSpan={7}
                         className="h-32 text-center text-zinc-500"
                       >
-                        No ships found
+                        {t('no_ships_found')}
                       </TableCell>
                     </TableRow>
                   ) : (
@@ -459,10 +459,10 @@ export const AssignTransporterView = () => {
                           {ship.id}
                         </TableCell>
                         <TableCell className="text-sm font-medium text-zinc-900 dark:text-zinc-100 capitalize">
-                          {ship.origin.replace(/_/g, " ")}
+                          {t(`locations.${ship.origin.toLowerCase().replace(/ /g, "_")}`, { defaultValue: ship.origin.replace(/_/g, " ") })}
                         </TableCell>
                         <TableCell className="text-sm font-medium text-zinc-900 dark:text-zinc-100 capitalize">
-                          {ship.destination.replace(/_/g, " ")}
+                          {t(`locations.${ship.destination.toLowerCase().replace(/ /g, "_")}`, { defaultValue: ship.destination.replace(/_/g, " ") })}
                         </TableCell>
                         <TableCell className="text-zinc-600 dark:text-zinc-400">
                           <div className="flex items-center gap-2">
@@ -473,7 +473,7 @@ export const AssignTransporterView = () => {
                                   ship.departure_date ||
                                   ship.pickup_date ||
                                   "",
-                                ).toLocaleDateString()
+                                ).toLocaleDateString("en-US")
                                 : "N/A"}
                             </span>
                           </div>
@@ -487,7 +487,7 @@ export const AssignTransporterView = () => {
                                   ship.arrival_date ||
                                   ship.delivery_date ||
                                   "",
-                                ).toLocaleDateString()
+                                ).toLocaleDateString("en-US")
                                 : "N/A"}
                             </span>
                           </div>
@@ -519,9 +519,7 @@ export const AssignTransporterView = () => {
                               "bg-zinc-900 text-white border-zinc-900",
                             )}
                           >
-                            {ship.status
-                              .replace(/_/g, " ")
-                              .replace(/\b\w/g, (l) => l.toUpperCase())}
+                            {t(`ship_statuses.${ship.status}`)}
                           </Badge>
                         </TableCell>
                         <TableCell className="text-right">
@@ -529,7 +527,7 @@ export const AssignTransporterView = () => {
                             href={`/dashboard/cs/assign-transporter/${ship.id}`}
                           >
                             <Button size="sm" variant="default">
-                              Review & Assign
+                              {t('review_assign')}
                               <ArrowRight className="ml-2 h-3 w-3" />
                             </Button>
                           </Link>
@@ -546,12 +544,15 @@ export const AssignTransporterView = () => {
               <div className="flex items-center justify-between border-t border-zinc-200 dark:border-zinc-800 bg-white dark:bg-zinc-900 px-4 py-3">
                 <div className="flex items-center gap-4">
                   <div className="text-sm text-zinc-600 dark:text-zinc-400">
-                    Showing {startIndex + 1} to {endIndex} of {totalItems} ship
-                    {totalItems !== 1 ? "s" : ""}
+                    {t('showing_info', {
+                      start: totalItems === 0 ? 0 : startIndex + 1,
+                      end: endIndex,
+                      total: totalItems,
+                    })}
                   </div>
                   <div className="flex items-center gap-2">
                     <span className="text-sm text-zinc-600 dark:text-zinc-400">
-                      Rows per page:
+                      {t('rows_per_page')}
                     </span>
                     <Select
                       value={perPage.toString()}
@@ -578,7 +579,7 @@ export const AssignTransporterView = () => {
                     disabled={page === 1}
                   >
                     <ChevronLeft className="h-4 w-4" />
-                    Previous
+                    {t('previous')}
                   </Button>
                   {totalPages > 1 && (
                     <div className="flex items-center gap-1">
@@ -627,7 +628,7 @@ export const AssignTransporterView = () => {
                     onClick={() => setPage((p) => Math.min(totalPages, p + 1))}
                     disabled={page === totalPages}
                   >
-                    Next
+                    {t('next')}
                     <ChevronRight className="h-4 w-4" />
                   </Button>
                 </div>

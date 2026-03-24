@@ -1,11 +1,7 @@
 "use client";
 
-import {
-  Sheet,
-  SheetContent,
-  SheetHeader,
-  SheetTitle,
-} from "@/components/ui/sheet";
+import { Sheet, SheetContent, SheetHeader, SheetTitle } from "@/components/ui/sheet";
+import { useTranslation } from "react-i18next";
 import { Badge } from "@/components/ui/badge";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Skeleton } from "@/components/ui/skeleton";
@@ -81,6 +77,7 @@ export function ShipItemTrackingSheet({
   open,
   onOpenChange,
 }: ShipItemTrackingSheetProps) {
+  const { t } = useTranslation();
   const { data, isLoading, isError, error } = useShipItemDetailForTracking(
     open ? (shipItemId ?? undefined) : undefined,
   );
@@ -98,7 +95,7 @@ export function ShipItemTrackingSheet({
       >
         <SheetHeader className="border-b pb-4">
           <SheetTitle className="flex items-center gap-2">
-            Track Ship Item
+            {t('track_ship_item')}
             {data && (
               <span className="text-muted-foreground font-normal">
                 #{data.id}
@@ -121,7 +118,7 @@ export function ShipItemTrackingSheet({
             <div className="flex flex-col items-center justify-center py-8 text-center">
               <AlertCircle className="h-10 w-10 text-destructive mb-2" />
               <p className="text-sm font-medium text-destructive">
-                Failed to load tracking details
+                {t('failed_load_tracking')}
               </p>
               <p className="text-xs text-muted-foreground mt-1">
                 {error instanceof Error ? error.message : "Unknown error"}
@@ -133,7 +130,7 @@ export function ShipItemTrackingSheet({
             <>
               {/* Status */}
               <div className="flex items-center gap-2 flex-wrap">
-                <span className="text-sm text-muted-foreground">Status</span>
+                <span className="text-sm text-muted-foreground">{t('status')}</span>
                 <Badge
                   variant={statusVariant(data.status)}
                   className="capitalize"
@@ -147,7 +144,7 @@ export function ShipItemTrackingSheet({
                 <CardHeader className="pb-2">
                   <CardTitle className="text-sm font-medium flex items-center gap-2">
                     <MapPin className="h-4 w-4 text-zinc-500" />
-                    Latest location
+                    {t('latest_location')}
                     {isLocationRefetching && (
                       <Loader2 className="h-3.5 w-3.5 animate-spin text-muted-foreground" />
                     )}
@@ -159,7 +156,7 @@ export function ShipItemTrackingSheet({
                   )}
                   {!isLocationLoading && !locationData && (
                     <p className="text-muted-foreground text-xs">
-                      No location data yet
+                      {t('no_location_data')}
                     </p>
                   )}
                   {locationData && (
@@ -192,7 +189,7 @@ export function ShipItemTrackingSheet({
                           className="inline-flex items-center gap-1.5 text-brand-primary hover:underline text-xs font-medium"
                         >
                           <ExternalLink className="h-3.5 w-3.5" />
-                          Open in Google Maps
+                          {t('open_in_google_maps')}
                         </a>
                       </div>
                     </>
@@ -206,7 +203,7 @@ export function ShipItemTrackingSheet({
                   <CardHeader className="pb-2">
                     <CardTitle className="text-sm font-medium flex items-center gap-2">
                       <User className="h-4 w-4 text-zinc-500" />
-                      Driver
+                      {t('driver')}
                     </CardTitle>
                   </CardHeader>
                   <CardContent className="space-y-1.5 text-sm">
@@ -238,7 +235,7 @@ export function ShipItemTrackingSheet({
                     {data.driver.driver_license_number && (
                       <p className="flex items-center gap-2 text-muted-foreground">
                         <FileText className="h-3.5 w-3.5 shrink-0" />
-                        License: {data.driver.driver_license_number}
+                        {t('driver_license')}: {data.driver.driver_license_number}
                       </p>
                     )}
                   </CardContent>
@@ -251,7 +248,7 @@ export function ShipItemTrackingSheet({
                   <CardHeader className="pb-2">
                     <CardTitle className="text-sm font-medium flex items-center gap-2">
                       <Truck className="h-4 w-4 text-zinc-500" />
-                      Truck
+                      {t('truck')}
                     </CardTitle>
                   </CardHeader>
                   <CardContent className="space-y-1.5 text-sm">
@@ -260,7 +257,7 @@ export function ShipItemTrackingSheet({
                     </p>
                     {data.truck.vin && (
                       <p className="text-muted-foreground">
-                        VIN: {data.truck.vin}
+                        {t('vin')}: {data.truck.vin}
                       </p>
                     )}
                     <div className="flex flex-wrap gap-2 mt-2">
@@ -269,7 +266,7 @@ export function ShipItemTrackingSheet({
                       </Badge>
                       {data.truck.capacity_quintal != null && (
                         <Badge variant="outline" className="text-xs">
-                          {data.truck.capacity_quintal} quintal
+                          {data.truck.capacity_quintal} {t('quintal')}
                         </Badge>
                       )}
                       {data.truck.status && (
@@ -288,7 +285,7 @@ export function ShipItemTrackingSheet({
                   <CardHeader className="pb-2">
                     <CardTitle className="text-sm font-medium flex items-center gap-2">
                       <Building2 className="h-4 w-4 text-zinc-500" />
-                      Transporter
+                      {t('transporter')}
                     </CardTitle>
                   </CardHeader>
                   <CardContent className="space-y-1.5 text-sm">
@@ -325,7 +322,7 @@ export function ShipItemTrackingSheet({
                   <CardHeader className="pb-2">
                     <CardTitle className="text-sm font-medium flex items-center gap-2">
                       <Package className="h-4 w-4 text-zinc-500" />
-                      Containers ({data.containers.length})
+                      {t('containers')} ({data.containers.length})
                     </CardTitle>
                   </CardHeader>
                   <CardContent>
@@ -362,7 +359,7 @@ export function ShipItemTrackingSheet({
                   {data.computed_price != null && (
                     <div className="flex items-baseline justify-between">
                       <span className="text-sm text-muted-foreground">
-                        Price
+                        {t('price')}
                       </span>
                       <span className="font-semibold">
                         {Number(data.computed_price).toLocaleString()}{" "}
@@ -372,11 +369,11 @@ export function ShipItemTrackingSheet({
                   )}
                   <div className="flex items-center gap-2 text-xs text-muted-foreground pt-2 border-t">
                     <Calendar className="h-3.5 w-3.5 shrink-0" />
-                    <span>Created {formatDate(data.created_at)}</span>
+                    <span>{t('created_at')} {formatDate(data.created_at)}</span>
                   </div>
                   <div className="flex items-center gap-2 text-xs text-muted-foreground">
                     <Calendar className="h-3.5 w-3.5 shrink-0" />
-                    <span>Updated {formatDate(data.updated_at)}</span>
+                    <span>{t('updated_at')} {formatDate(data.updated_at)}</span>
                   </div>
                 </CardContent>
               </Card>

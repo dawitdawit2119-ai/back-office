@@ -16,16 +16,19 @@ import type { User } from "../../server/types";
 /*                                  Helpers                                   */
 /* -------------------------------------------------------------------------- */
 
-function userTypeBadge(type: User["user_type"]) {
+import { useTranslation } from "react-i18next";
+
+function UserTypeBadge({ type }: { type: User["user_type"] }) {
+  const { t } = useTranslation();
   switch (type) {
     case "admin":
-      return <Badge className="bg-emerald-100 text-emerald-700">Admin</Badge>;
+      return <Badge className="bg-emerald-100 text-emerald-700">{t('roles.admin')}</Badge>;
     case "cs":
-      return <Badge className="bg-green-100 text-green-700">CS</Badge>;
+      return <Badge className="bg-green-100 text-green-700">{t('roles.cs')}</Badge>;
     case "shipper":
-      return <Badge className="bg-lime-100 text-lime-700">Shipper</Badge>;
+      return <Badge className="bg-lime-100 text-lime-700">{t('roles.shipper')}</Badge>;
     case "transporter":
-      return <Badge className="bg-teal-100 text-teal-700">Transporter</Badge>;
+      return <Badge className="bg-teal-100 text-teal-700">{t('roles.transporter')}</Badge>;
     case "backoffice":
       return (
         <Badge className="bg-emerald-50 text-emerald-800">Backoffice</Badge>
@@ -35,11 +38,12 @@ function userTypeBadge(type: User["user_type"]) {
   }
 }
 
-function statusBadge(status: User["status"]) {
+function StatusBadge({ status }: { status: User["status"] }) {
+  const { t } = useTranslation();
   return status === "active" ? (
-    <Badge className="bg-green-600 text-white">Active</Badge>
+    <Badge className="bg-green-600 text-white">{t('statuses.active')}</Badge>
   ) : (
-    <Badge className="bg-gray-200 text-gray-700">Inactive</Badge>
+    <Badge className="bg-gray-200 text-gray-700">{t('statuses.inactive')}</Badge>
   );
 }
 
@@ -65,13 +69,14 @@ export function UsersTable({
   onPageChange,
   organizations = [],
 }: Props) {
-  const orgById = Object.fromEntries(
-    organizations.map((o) => [o.id, o.name || `Organization #${o.id}`]),
+  const { t } = useTranslation();
+  const orgById: Record<number, string> = Object.fromEntries(
+    organizations.map((o: OrganizationOption) => [o.id, o.name || `${t('organization')} #${o.id}`]),
   );
   if (loading) {
     return (
       <div className="rounded-lg border p-6 text-sm text-muted-foreground">
-        Loading users…
+        {t('loading_users')}
       </div>
     );
   }
@@ -79,7 +84,7 @@ export function UsersTable({
   if (users.length === 0) {
     return (
       <div className="rounded-lg border p-6 text-sm text-muted-foreground">
-        No users found
+        {t('no_ships_found')}
       </div>
     );
   }
@@ -93,15 +98,15 @@ export function UsersTable({
         <Table>
           <TableHeader>
             <TableRow className="bg-muted/40">
-              <TableHead>User</TableHead>
-              <TableHead className="hidden md:table-cell">Email</TableHead>
-              <TableHead className="hidden lg:table-cell">Phone</TableHead>
+              <TableHead>{t('user')}</TableHead>
+              <TableHead className="hidden md:table-cell">{t('email')}</TableHead>
+              <TableHead className="hidden lg:table-cell">{t('phone')}</TableHead>
               <TableHead className="hidden lg:table-cell">
-                Organization
+                {t('organization')}
               </TableHead>
-              <TableHead>Type</TableHead>
-              <TableHead>Status</TableHead>
-              <TableHead className="text-right">Created</TableHead>
+              <TableHead>{t('type')}</TableHead>
+              <TableHead>{t('status')}</TableHead>
+              <TableHead className="text-right">{t('created')}</TableHead>
             </TableRow>
           </TableHeader>
 
@@ -141,10 +146,10 @@ export function UsersTable({
                 </TableCell>
 
                 {/* Type */}
-                <TableCell>{userTypeBadge(u.user_type)}</TableCell>
+                <TableCell><UserTypeBadge type={u.user_type} /></TableCell>
 
                 {/* Status */}
-                <TableCell>{statusBadge(u.status)}</TableCell>
+                <TableCell><StatusBadge status={u.status} /></TableCell>
 
                 {/* Created */}
                 <TableCell className="text-right text-sm text-muted-foreground">
@@ -159,7 +164,7 @@ export function UsersTable({
       {/* ---------------- Pagination ---------------- */}
       <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
         <p className="text-sm text-muted-foreground">
-          Page {page} of {pages}
+          {t('page_info', { page, pages })}
         </p>
 
         <div className="flex gap-2">
@@ -169,7 +174,7 @@ export function UsersTable({
             disabled={page <= 1}
             onClick={() => onPageChange(page - 1)}
           >
-            Previous
+            {t('previous')}
           </Button>
 
           <Button
@@ -178,7 +183,7 @@ export function UsersTable({
             disabled={page >= pages}
             onClick={() => onPageChange(page + 1)}
           >
-            Next
+            {t('next')}
           </Button>
         </div>
       </div>

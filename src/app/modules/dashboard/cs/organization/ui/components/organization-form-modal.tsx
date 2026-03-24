@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import { useTranslation } from "react-i18next";
 import {
   Dialog,
   DialogContent,
@@ -25,6 +26,7 @@ type Props = {
 };
 
 export function OrganizationFormModal({ open, onClose }: Props) {
+  const { t } = useTranslation();
   const [type, setType] = useState<"shipper" | "transporter">("shipper");
   const [name, setName] = useState("");
   const [email, setEmail] = useState("");
@@ -56,7 +58,7 @@ export function OrganizationFormModal({ open, onClose }: Props) {
     <Dialog open={open} onOpenChange={onClose}>
       <DialogContent className="sm:max-w-md">
         <DialogHeader>
-          <DialogTitle>Create Organization</DialogTitle>
+          <DialogTitle>{t('create_org')}</DialogTitle>
         </DialogHeader>
 
         <div className="space-y-4">
@@ -65,28 +67,28 @@ export function OrganizationFormModal({ open, onClose }: Props) {
             onValueChange={(v) => setType(v as "shipper" | "transporter")}
           >
             <SelectTrigger>
-              <SelectValue placeholder="Organization type" />
+              <SelectValue placeholder={t('org_type_placeholder')} />
             </SelectTrigger>
             <SelectContent>
-              <SelectItem value="shipper">Shipper</SelectItem>
-              <SelectItem value="transporter">Transporter</SelectItem>
+              <SelectItem value="shipper">{t('roles.shipper')}</SelectItem>
+              <SelectItem value="transporter">{t('roles.transporter')}</SelectItem>
             </SelectContent>
           </Select>
 
           <Input
-            placeholder="Organization name"
+            placeholder={t('org_name_placeholder')}
             value={name}
             onChange={(e) => setName(e.target.value)}
           />
 
           <Input
-            placeholder="Email (optional)"
+            placeholder={t('email_optional')}
             value={email}
             onChange={(e) => setEmail(e.target.value)}
           />
 
           <Input
-            placeholder="Phone (optional)"
+            placeholder={t('phone_optional')}
             value={phone}
             onChange={(e) => setPhone(e.target.value)}
           />
@@ -96,7 +98,7 @@ export function OrganizationFormModal({ open, onClose }: Props) {
             onClick={handleSubmit}
             disabled={!name || isPending}
           >
-            {isPending ? "Creating..." : "Create Organization"}
+            {isPending ? t('creating') : t('create_org')}
           </Button>
         </div>
       </DialogContent>
