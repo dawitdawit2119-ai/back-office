@@ -71,8 +71,9 @@ export async function getShipItems(
     // Log the full error for debugging
     console.error("Error fetching ship items:", {
       endpoint,
-      fullUrl: `${process.env.NEXT_PUBLIC_API_BASE_URL || "http://localhost:8000"
-        }${endpoint}`,
+      fullUrl: `${
+        process.env.NEXT_PUBLIC_API_BASE_URL || "http://localhost:8000"
+      }${endpoint}`,
       error,
       params,
     });
@@ -129,8 +130,9 @@ export async function getShips(
   } catch (error) {
     console.error("Error fetching ships:", {
       endpoint,
-      fullUrl: `${process.env.NEXT_PUBLIC_API_BASE_URL || "http://localhost:8000"
-        }${endpoint}`,
+      fullUrl: `${
+        process.env.NEXT_PUBLIC_API_BASE_URL || "http://localhost:8000"
+      }${endpoint}`,
       error,
       params,
     });
@@ -158,8 +160,9 @@ export async function getShipById(
   } catch (error) {
     console.error("Error fetching ship details:", {
       endpoint,
-      fullUrl: `${process.env.NEXT_PUBLIC_API_BASE_URL || "http://localhost:8000"
-        }${endpoint}`,
+      fullUrl: `${
+        process.env.NEXT_PUBLIC_API_BASE_URL || "http://localhost:8000"
+      }${endpoint}`,
       error,
       id,
     });
@@ -181,8 +184,9 @@ export async function getShipDocuments(
   } catch (error) {
     console.error("Error fetching ship documents:", {
       endpoint,
-      fullUrl: `${process.env.NEXT_PUBLIC_API_BASE_URL || "http://localhost:8000"
-        }${endpoint}`,
+      fullUrl: `${
+        process.env.NEXT_PUBLIC_API_BASE_URL || "http://localhost:8000"
+      }${endpoint}`,
       error,
       shipId,
     });
@@ -201,8 +205,9 @@ export async function getSuggestedTransporters(
   } catch (error) {
     console.error("Error fetching suggested transporters:", {
       endpoint,
-      fullUrl: `${process.env.NEXT_PUBLIC_API_BASE_URL || "http://localhost:8000"
-        }${endpoint}`,
+      fullUrl: `${
+        process.env.NEXT_PUBLIC_API_BASE_URL || "http://localhost:8000"
+      }${endpoint}`,
       error,
       shipId,
     });
@@ -279,8 +284,9 @@ export async function assignTransporter(
   } catch (error) {
     console.error("Error assigning transporter:", {
       endpoint,
-      fullUrl: `${process.env.NEXT_PUBLIC_API_BASE_URL || "http://localhost:8000"
-        }${endpoint}`,
+      fullUrl: `${
+        process.env.NEXT_PUBLIC_API_BASE_URL || "http://localhost:8000"
+      }${endpoint}`,
       error,
       data,
     });
@@ -389,7 +395,7 @@ export async function getTrackForCs(
       error instanceof ApiError &&
       error.status === 400 &&
       (error.data as { code?: string } | undefined)?.code ===
-      "SHIP_ITEM_NOT_TRACKABLE";
+        "SHIP_ITEM_NOT_TRACKABLE";
     if (!isNotTrackable) {
       const message =
         error instanceof ApiError
@@ -445,6 +451,42 @@ export async function getShipItemDetailForTracking(
       endpoint,
       shipItemId,
       error,
+    });
+    throw error;
+  }
+}
+
+/**
+ * Get rejected ship items for a specific ship
+ * GET /ship-item/rejected-items?page=&per_page=&ship_id=
+ */
+export async function getRejectedShipItems(
+  params: ShipItemListParams = {},
+): Promise<ShipItemListResponse> {
+  const queryParams = new URLSearchParams();
+
+  if (params.page !== undefined) {
+    queryParams.append("page", params.page.toString());
+  }
+  if (params.per_page !== undefined) {
+    queryParams.append("per_page", params.per_page.toString());
+  }
+  if (params.ship_id !== undefined && params.ship_id !== null) {
+    queryParams.append("ship_id", params.ship_id.toString());
+  }
+
+  const queryString = queryParams.toString();
+  const endpoint = queryString
+    ? `/ship-item/rejected-items?${queryString}`
+    : `/ship-item/rejected-items`;
+
+  try {
+    return await apiRequest<ShipItemListResponse>(endpoint);
+  } catch (error) {
+    console.error("Error fetching rejected ship items:", {
+      endpoint,
+      error,
+      params,
     });
     throw error;
   }
