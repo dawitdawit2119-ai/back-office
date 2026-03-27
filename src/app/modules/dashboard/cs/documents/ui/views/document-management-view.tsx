@@ -74,7 +74,7 @@ function getEntityType(
 function formatDate(val: string | undefined, locale: string = "en") {
   if (!val) return "—";
   try {
-    return new Date(val).toLocaleDateString('en-US', {
+    return new Date(val).toLocaleDateString("en-US", {
       year: "numeric",
       month: "short",
       day: "numeric",
@@ -101,7 +101,8 @@ function StatusBadge({ status }: { status?: string }) {
   const { t } = useTranslation();
   const s = (status ?? "").toLowerCase();
   if (s === "approved") return <Badge variant="success">{t("approve")}</Badge>;
-  if (s === "in_active") return <Badge variant="secondary">{t("inactive")}</Badge>;
+  if (s === "in_active")
+    return <Badge variant="secondary">{t("inactive")}</Badge>;
   return <Badge variant="warning">{t("pending")}</Badge>;
 }
 
@@ -352,7 +353,10 @@ export default function DocumentManagementView() {
                 <SelectItem value="all">{t("all_types")}</SelectItem>
                 {documentTypes.map((type) => (
                   <SelectItem key={type} value={type}>
-                    {t(`document_types.${type.toLowerCase().replace(/ /g, "_")}`, { defaultValue: formatDocumentType(type) })}
+                    {t(
+                      `document_types.${type.toLowerCase().replace(/ /g, "_")}`,
+                      { defaultValue: formatDocumentType(type) },
+                    )}
                   </SelectItem>
                 ))}
               </SelectContent>
@@ -369,7 +373,9 @@ export default function DocumentManagementView() {
               </SelectTrigger>
               <SelectContent position="popper" sideOffset={4}>
                 <SelectItem value="all">{t("all_entities")}</SelectItem>
-                <SelectItem value="organization">{t("organization")}</SelectItem>
+                <SelectItem value="organization">
+                  {t("organization")}
+                </SelectItem>
                 <SelectItem value="driver">{t("driver")}</SelectItem>
                 <SelectItem value="truck">{t("truck")}</SelectItem>
               </SelectContent>
@@ -437,17 +443,26 @@ export default function DocumentManagementView() {
                 <TableRow key={doc.id}>
                   <TableCell>
                     <span className="font-medium">
-                      {t(`document_types.${doc.document_type.toLowerCase().replace(/ /g, "_")}`, { defaultValue: formatDocumentType(doc.document_type) })}
+                      {t(
+                        `document_types.${doc.document_type.toLowerCase().replace(/ /g, "_")}`,
+                        { defaultValue: formatDocumentType(doc.document_type) },
+                      )}
                     </span>
                   </TableCell>
                   <TableCell>
                     <div className="flex items-center gap-2">
                       <EntityIcon entityType={getEntityType(doc)} />
-                      <span className="capitalize">{t(getEntityType(doc))}</span>
+                      <span className="capitalize">
+                        {t(getEntityType(doc))}
+                      </span>
                     </div>
                   </TableCell>
-                  <TableCell>{StatusBadge({ status: doc.status })}</TableCell>
-                  <TableCell>{formatDate(doc.created_at, i18n.language)}</TableCell>
+                  <TableCell>
+                    <StatusBadge status={doc.status} />
+                  </TableCell>
+                  <TableCell>
+                    {formatDate(doc.created_at, i18n.language)}
+                  </TableCell>
                   <TableCell className="text-right">
                     <DocumentActionsMenu
                       doc={doc}

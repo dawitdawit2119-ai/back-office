@@ -304,6 +304,16 @@
   "loading_quotes": "Loading quotes...",
   "fail_load_quotes": "Failed to load quotes",
   "express_freight": "Express Freight Service",
+  "rejected_items": "Rejected Items",
+  "page": "Page",
+  "of": "of",
+  "container_size": "Size",
+  "gross_weight": "Gross Weight",
+  "tare_weight": "Tare Weight",
+  "commodity": "Commodity",
+  "instruction": "Instruction",
+  "recommended_truck_type": "Truck Type",
+  "returning": "Returning",
   "org_types": {
     "shipper": "Shipper",
     "transporter": "Transporter"

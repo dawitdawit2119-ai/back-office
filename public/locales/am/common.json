@@ -304,6 +304,16 @@
   "loading_quotes": "ዋጋዎችን በመጫን ላይ...",
   "fail_load_quotes": "ዋጋዎችን መጫን አልተሳካም",
   "express_freight": "ፈጣን የጭነት አገልግሎት",
+  "rejected_items": "ውድቅ የተደረጉ ዕቃዎች",
+  "page": "ገጽ",
+  "of": "ከ",
+  "container_size": "መጠን",
+  "gross_weight": "ጠቅላላ ክብደት",
+  "tare_weight": "ባዶ ክብደት",
+  "commodity": "ዕቃ",
+  "instruction": "መመሪያ",
+  "recommended_truck_type": "የመኪና ዓይነት",
+  "returning": "ተመላሽ",
   "org_types": {
     "shipper": "ላኪ",
     "transporter": "አጓጓዥ"
