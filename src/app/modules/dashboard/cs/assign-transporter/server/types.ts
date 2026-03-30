@@ -251,19 +251,28 @@ export interface TransporterQuote {
 
 export type TransporterQuoteResponse = TransporterQuote[];
 
+/**
+ * CS ship-item document (GET .../documents/cs).
+ * API uses lowercase document_type/status; file_ext may include a leading dot (e.g. ".pdf").
+ */
 export interface ShipItemDocument {
   id: number;
   document_type: string;
   file_path: string;
   file_ext: string;
   status: string;
-  presigned_url: string;
-  ship_id: number;
+  /** Presigned URL when provided by API; otherwise use file_path */
+  presigned_url?: string;
+  ship_id?: number;
   ship_item_id: number;
   container_id: number | null;
-  created_at: string;
-  updated_at: string;
+  created_at?: string;
+  updated_at?: string;
   filename?: string;
+  /** Alias used by some API responses */
+  file_name?: string;
+  upload_date?: string;
+  uploader?: string;
   expired_at?: string;
   rejection_reason?: string;
   deleted?: boolean;
@@ -441,4 +450,107 @@ export interface ShipTrackingByShipResponse {
   error_message: string | null;
   success_message: string | null;
   result: ShipTrackingTruck[];
+}
+
+/** GET /ship-item/{id}/documents/status-summary */
+export interface ShipItemDocumentsStatusSummary {
+  ship_item_id: number;
+  document_type?: string;
+  status_counts: Record<string, number>;
+  total_documents: number;
+}
+
+/** GET /ship-item/{id}/documents/required-check */
+export interface ShipItemDocumentsRequiredCheck {
+  ship_item_id: number;
+  has_required_documents: boolean;
+  required_document_types: string[];
+  allowed_statuses: string[];
+  found_document_types: string[];
+  missing_document_types: string[];
+}
+
+/** Ship item snippet on document search results */
+export interface CsDocumentSearchShipItem {
+  id: number;
+  shipment_id: number;
+  customer_name: string;
+  price: number;
+  currency: string;
+}
+
+/** Row from GET /ship-item/documents/search */
+export interface CsDocumentSearchDocumentRow extends ShipItemDocument {
+  ship_item?: CsDocumentSearchShipItem;
+}
+
+export interface CsDocumentSearchResponse {
+  documents: CsDocumentSearchDocumentRow[];
+  total: number;
+  limit: number;
+  offset: number;
+}
+
+/** GET /ship-item/{ship_item_id}/documents/{document_id}/history */
+export interface CsDocumentHistoryEntry {
+  action: string;
+  timestamp: string;
+  user: string;
+  user_role: string;
+  details: string;
+}
+
+export interface CsDocumentHistoryResponse {
+  document_id: number;
+  history: CsDocumentHistoryEntry[];
+}
+
+/** Payment document line in GET .../payment-summary */
+export interface CsPaymentSummaryDocument {
+  id: number;
+  document_type: string;
+  file_name: string;
+  status: string;
+  upload_date: string;
+  uploader: string;
+  verified_by?: string;
+  verified_date?: string;
+}
+
+export interface CsPaymentTimelineEntry {
+  event: string;
+  timestamp: string;
+  amount?: number;
+  method?: string;
+  document_id?: number;
+  uploader?: string;
+  verified_by?: string;
+  [key: string]: unknown;
+}
+
+/** GET /ship-item/{ship_item_id}/payment-summary */
+export interface CsShipItemPaymentSummary {
+  ship_item_id: number;
+  shipment_id: number;
+  customer_name: string;
+  total_amount: number;
+  currency: string;
+  payment_status: string;
+  payment_documents: CsPaymentSummaryDocument[];
+  payment_timeline: CsPaymentTimelineEntry[];
+}
+
+/** JSON body when export format=json */
+export interface CsDocumentsExportJsonResponse {
+  documents: Array<{
+    id: number;
+    ship_item_id: number;
+    document_type: string;
+    status: string;
+    file_name: string;
+    upload_date: string;
+    uploader: string;
+  }>;
+  export_date: string;
+  total_records: number;
 }

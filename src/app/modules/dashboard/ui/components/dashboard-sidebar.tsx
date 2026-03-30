@@ -16,6 +16,7 @@ import {
   FileText,
   Wallet,
   MapPin,
+  Receipt,
 } from "lucide-react";
 import { useAuth } from "@/contexts/auth-context";
 import {
@@ -88,9 +89,7 @@ const csMenuItems = [
     url: "/dashboard/cs/payments",
     icon: Wallet,
   },
-
 ];
-
 
 import { useTranslation } from "react-i18next";
 
@@ -105,12 +104,12 @@ export function DashboardSidebar() {
   // Admin Menu Items (only pages that exist)
   const adminMenuItems = [
     {
-      title: t('dashboard'),
+      title: t("dashboard"),
       url: "/dashboard/admin",
       icon: LayoutDashboard,
     },
     {
-      title: t('user_management'),
+      title: t("user_management"),
       url: "/dashboard/admin/users",
       icon: Users,
     },
@@ -119,39 +118,44 @@ export function DashboardSidebar() {
   // CS Team Menu Items (only pages that exist)
   const csMenuItems = [
     {
-      title: t('dashboard'),
+      title: t("dashboard"),
       url: "/dashboard/cs",
       icon: LayoutDashboard,
     },
     {
-      title: t('user_management'),
+      title: t("user_management"),
       url: "/dashboard/cs/users",
       icon: Users,
     },
     {
-      title: t('org_management'),
+      title: t("org_management"),
       url: "/dashboard/cs/organizations",
       icon: Building2,
     },
     {
-      title: t('transporter_assignment'),
+      title: t("transporter_assignment"),
       url: "/dashboard/cs/assign-transporter",
       icon: Truck,
     },
     {
-      title: t('documents'),
+      title: t("documents"),
       url: "/dashboard/cs/documents",
       icon: FileText,
     },
     {
-      title: t('payment_management'),
+      title: t("payment_management"),
       url: "/dashboard/cs/payments",
       icon: Wallet,
+    },
+    {
+      title: t("proof_of_payment"),
+      url: "/dashboard/cs/proof-of-payment",
+      icon: Receipt,
     },
   ];
 
   const menuItems = user?.role === "admin" ? adminMenuItems : csMenuItems;
-  const roleLabel = user?.role === "admin" ? t('admin_portal') : t('cs_portal');
+  const roleLabel = user?.role === "admin" ? t("admin_portal") : t("cs_portal");
 
   const handleLogout = () => {
     logout();
@@ -219,11 +223,11 @@ export function DashboardSidebar() {
             <div className="flex items-center justify-center w-9 h-9 rounded-full bg-white text-brand-primary font-bold text-sm shadow-sm">
               {user?.full_name
                 ? user.full_name
-                  .split(" ")
-                  .map((n: string) => n[0])
-                  .join("")
-                  .toUpperCase()
-                  .slice(0, 2)
+                    .split(" ")
+                    .map((n: string) => n[0])
+                    .join("")
+                    .toUpperCase()
+                    .slice(0, 2)
                 : "U"}
             </div>
 
@@ -254,7 +258,9 @@ export function DashboardSidebar() {
                 className="w-full flex items-center gap-3 px-3 py-2 rounded-lg bg-sidebar-accent/50 hover:bg-brand-secondary/20 hover:text-brand-primary text-sidebar-accent-foreground transition-colors"
               >
                 <Lock className="w-4 h-4" />
-                <span className="text-sm font-medium">{t('change_password')}</span>
+                <span className="text-sm font-medium">
+                  {t("change_password")}
+                </span>
               </button>
 
               {/* Logout Button */}
@@ -263,7 +269,7 @@ export function DashboardSidebar() {
                 className="w-full flex items-center gap-3 px-3 py-2 rounded-lg bg-sidebar-accent/50 hover:bg-destructive/10 hover:text-destructive text-sidebar-accent-foreground transition-colors"
               >
                 <LogOut className="w-4 h-4" />
-                <span className="text-sm font-medium">{t('logout')}</span>
+                <span className="text-sm font-medium">{t("logout")}</span>
               </button>
             </div>
           )}
@@ -284,10 +290,12 @@ export function DashboardSidebar() {
               <div className="flex items-center justify-center w-10 h-10 rounded-full bg-yellow-100">
                 <AlertTriangle className="w-5 h-5 text-yellow-600" />
               </div>
-              <DialogTitle className="text-lg">{t('confirm_logout')}</DialogTitle>
+              <DialogTitle className="text-lg">
+                {t("confirm_logout")}
+              </DialogTitle>
             </div>
             <DialogDescription className="text-sm">
-              {t('logout_description')}
+              {t("logout_description")}
             </DialogDescription>
           </DialogHeader>
           <DialogFooter className="flex-row gap-3 sm:gap-3 mt-4">
@@ -297,7 +305,7 @@ export function DashboardSidebar() {
               onClick={() => setShowLogoutDialog(false)}
               className="flex-1"
             >
-              {t('cancel')}
+              {t("cancel")}
             </Button>
             <Button
               type="button"
@@ -305,7 +313,7 @@ export function DashboardSidebar() {
               className="flex-1 bg-destructive hover:bg-destructive/90 text-white"
             >
               <LogOut className="w-4 h-4 mr-2" />
-              {t('logout')}
+              {t("logout")}
             </Button>
           </DialogFooter>
         </DialogContent>

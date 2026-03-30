@@ -70,11 +70,15 @@ async function tryRefreshToken(): Promise<boolean> {
   }
 }
 
-export async function apiRequest<T>(
+/**
+ * Performs an authenticated fetch; on success returns the Response (body not consumed).
+ * On error, consumes body for ApiError message when JSON.
+ */
+async function fetchWithAuth(
   endpoint: string,
   options: RequestOptions = {},
   isRetry = false,
-): Promise<T> {
+): Promise<Response> {
   if (!API_BASE_URL) {
     throw new Error(
       "NEXT_PUBLIC_API_BASE_URL is not defined. Please set it in .env.local",
@@ -88,7 +92,6 @@ export async function apiRequest<T>(
     ...(fetchOptions.headers as Record<string, string>),
   };
 
-  // IMPORTANT: do NOT set JSON header for FormData
   if (!(fetchOptions.body instanceof FormData)) {
     headers["Content-Type"] = "application/json";
   }
@@ -110,34 +113,34 @@ export async function apiRequest<T>(
     credentials: "include",
   });
 
-  // Handle expired session
   if (response.status === 401 && requireAuth && !isRetry) {
     const refreshed = await tryRefreshToken();
     if (refreshed) {
-      return apiRequest<T>(endpoint, options, true);
+      return fetchWithAuth(endpoint, options, true);
     }
     await logout();
     throw new ApiError(401, "Session expired");
   }
 
-  if (response.status === 204) {
-    return null as T;
-  }
-
-  const contentType = response.headers.get("content-type");
-  const isJson = contentType?.includes("application/json");
-  const body = isJson ? await response.json() : null;
-
   if (!response.ok) {
-    let message = body?.detail || body?.message || "Request failed";
+    const contentType = response.headers.get("content-type");
+    const isJson = contentType?.includes("application/json");
+    const body = isJson ? await response.json() : null;
 
-    if (Array.isArray(body?.detail)) {
-      message = body.detail
-        .map(
-          (e: { loc?: string[]; msg?: string }) =>
-            `${e.loc?.[e.loc.length - 1]}: ${e.msg}`,
-        )
-        .join(", ");
+    let message: string = "Request failed";
+    if (body && typeof body === "object") {
+      if (Array.isArray((body as { detail?: unknown }).detail)) {
+        message = (
+          body as { detail: { loc?: string[]; msg?: string }[] }
+        ).detail
+          .map((e) => `${e.loc?.[e.loc.length - 1]}: ${e.msg}`)
+          .join(", ");
+      } else {
+        const detail = (body as { detail?: unknown }).detail;
+        const msg = (body as { message?: string }).message;
+        if (typeof detail === "string") message = detail;
+        else if (typeof msg === "string") message = msg;
+      }
     }
 
     if (process.env.NODE_ENV === "development") {
@@ -148,10 +151,38 @@ export async function apiRequest<T>(
       });
     }
 
-    throw new ApiError(response.status, message, body);
+    throw new ApiError(response.status, message, body ?? undefined);
   }
 
+  return response;
+}
+
+export async function apiRequest<T>(
+  endpoint: string,
+  options: RequestOptions = {},
+): Promise<T> {
+  const response = await fetchWithAuth(endpoint, options);
+
+  if (response.status === 204) {
+    return null as T;
+  }
+
+  const contentType = response.headers.get("content-type");
+  const isJson = contentType?.includes("application/json");
+  const body = isJson ? await response.json() : null;
+
   return body as T;
+}
+
+/**
+ * Same auth/refresh/error handling as apiRequest, but returns the raw Response
+ * so callers can read CSV, blobs, or binary bodies.
+ */
+export async function apiRequestResponse(
+  endpoint: string,
+  options: RequestOptions = {},
+): Promise<Response> {
+  return fetchWithAuth(endpoint, options);
 }
 
 export type OrganizationType = "shipper" | "transporter" | "backoffice";

@@ -1,4 +1,4 @@
-import { apiRequest, ApiError } from "@/lib/api";
+import { apiRequest, apiRequestResponse, ApiError } from "@/lib/api";
 import type {
   ShipItemListResponse,
   ShipItemListParams,
@@ -16,10 +16,15 @@ import type {
   ShipItemUpdateResponse,
   TransporterQuoteResponse,
   ShipItemDocument,
-  ShipItemDocumentsResponse,
   ShipItemDetailForTracking,
   TrackForCsResponse,
   ShipTrackingByShipResponse,
+  ShipItemDocumentsStatusSummary,
+  ShipItemDocumentsRequiredCheck,
+  CsDocumentSearchResponse,
+  CsDocumentHistoryResponse,
+  CsShipItemPaymentSummary,
+  CsDocumentsExportJsonResponse,
 } from "./types";
 import { getMockShipItems } from "./mock-data";
 
@@ -492,30 +497,89 @@ export async function getRejectedShipItems(
   }
 }
 
+export type GetShipItemDocumentsCsParams = {
+  container_id?: number;
+  document_type?: string;
+  status?: string;
+};
+
+/** Accept raw array or common wrapper shapes from the API */
+export function normalizeShipItemDocumentsListResponse(
+  response: unknown,
+): ShipItemDocument[] {
+  if (response == null) return [];
+  if (Array.isArray(response)) {
+    return response as ShipItemDocument[];
+  }
+  if (typeof response === "object") {
+    const o = response as Record<string, unknown>;
+    for (const key of [
+      "items",
+      "documents",
+      "data",
+      "results",
+      "result",
+    ] as const) {
+      const v = o[key];
+      if (Array.isArray(v)) {
+        return v as ShipItemDocument[];
+      }
+    }
+  }
+  if (process.env.NODE_ENV === "development") {
+    console.warn(
+      "[getShipItemDocuments] Unexpected response shape; expected array or { items|documents|data|results|result: [] }",
+      response,
+    );
+  }
+  return [];
+}
+
+/** Backend uses lowercase enums, e.g. proof_of_payment, approved */
+function normalizeCsQueryDocumentType(value: string): string {
+  return value.trim().toLowerCase();
+}
+
+function normalizeCsQueryStatus(value: string): string {
+  return value.trim().toLowerCase();
+}
+
+function buildShipItemDocumentsCsQuery(params?: GetShipItemDocumentsCsParams) {
+  const queryParams = new URLSearchParams();
+  if (params?.container_id != null) {
+    queryParams.append("container_id", String(params.container_id));
+  }
+  if (params?.document_type) {
+    queryParams.append(
+      "document_type",
+      normalizeCsQueryDocumentType(params.document_type),
+    );
+  }
+  if (params?.status) {
+    queryParams.append("status", normalizeCsQueryStatus(params.status));
+  }
+  const q = queryParams.toString();
+  return q ? `?${q}` : "";
+}
+
 /**
- * Get documents for a ship item
+ * Get documents for a ship item (CS read-only)
  * GET /ship-item/{ship_item_id}/documents/cs
  */
 export async function getShipItemDocuments(
   shipItemId: number,
+  params?: GetShipItemDocumentsCsParams,
 ): Promise<ShipItemDocument[]> {
-  const endpoint = `/ship-item/${shipItemId}/documents/cs`;
+  const endpoint = `/ship-item/${shipItemId}/documents/cs${buildShipItemDocumentsCsQuery(params)}`;
 
   try {
-    const response = await apiRequest<
-      ShipItemDocument[] | ShipItemDocumentsResponse
-    >(endpoint);
+    const response = await apiRequest<unknown>(endpoint);
 
-    // Log for debugging as requested
     if (process.env.NODE_ENV === "development") {
       console.log(`[DEBUG] Documents for Ship Item ${shipItemId}:`, response);
     }
 
-    // Handle both direct array response and object-with-items response
-    if (Array.isArray(response)) {
-      return response;
-    }
-    return response?.items || [];
+    return normalizeShipItemDocumentsListResponse(response);
   } catch (error) {
     console.error("Error fetching ship item documents:", {
       endpoint,
@@ -525,4 +589,181 @@ export async function getShipItemDocuments(
     });
     throw error;
   }
+}
+
+/**
+ * GET /ship-item/{ship_item_id}/documents/{document_id}
+ */
+export async function getShipItemDocument(
+  shipItemId: number,
+  documentId: number,
+): Promise<ShipItemDocument> {
+  const endpoint = `/ship-item/${shipItemId}/documents/${documentId}`;
+  return apiRequest<ShipItemDocument>(endpoint);
+}
+
+/**
+ * GET /ship-item/{ship_item_id}/documents/status-summary
+ */
+export async function getShipItemDocumentsStatusSummary(
+  shipItemId: number,
+): Promise<ShipItemDocumentsStatusSummary> {
+  const endpoint = `/ship-item/${shipItemId}/documents/status-summary`;
+  return apiRequest<ShipItemDocumentsStatusSummary>(endpoint);
+}
+
+/**
+ * GET /ship-item/{ship_item_id}/documents/required-check
+ */
+export async function getShipItemDocumentsRequiredCheck(
+  shipItemId: number,
+  params: { document_types: string; allowed_statuses?: string },
+): Promise<ShipItemDocumentsRequiredCheck> {
+  const queryParams = new URLSearchParams();
+  const typesCsv = params.document_types
+    .split(",")
+    .map((s) => normalizeCsQueryDocumentType(s))
+    .filter(Boolean)
+    .join(",");
+  queryParams.append("document_types", typesCsv);
+  if (params.allowed_statuses) {
+    const statusesCsv = params.allowed_statuses
+      .split(",")
+      .map((s) => normalizeCsQueryStatus(s))
+      .filter(Boolean)
+      .join(",");
+    queryParams.append("allowed_statuses", statusesCsv);
+  }
+  const endpoint = `/ship-item/${shipItemId}/documents/required-check?${queryParams.toString()}`;
+  return apiRequest<ShipItemDocumentsRequiredCheck>(endpoint);
+}
+
+export type CsDocumentSearchParams = {
+  search_term: string;
+  document_type?: string;
+  status?: string;
+  limit?: number;
+  offset?: number;
+};
+
+function normalizeCsDocumentSearchResponse(
+  raw: unknown,
+  params: CsDocumentSearchParams,
+): CsDocumentSearchResponse {
+  const limit = params.limit ?? 50;
+  const offset = params.offset ?? 0;
+  if (Array.isArray(raw)) {
+    return {
+      documents: raw as CsDocumentSearchResponse["documents"],
+      total: raw.length,
+      limit,
+      offset,
+    };
+  }
+  if (raw && typeof raw === "object") {
+    const o = raw as Record<string, unknown>;
+    const docsRaw = o.documents ?? o.items ?? o.data ?? o.results;
+    const documents = Array.isArray(docsRaw)
+      ? (docsRaw as CsDocumentSearchResponse["documents"])
+      : [];
+    const total = typeof o.total === "number" ? o.total : documents.length;
+    return {
+      documents,
+      total,
+      limit: typeof o.limit === "number" ? o.limit : limit,
+      offset: typeof o.offset === "number" ? o.offset : offset,
+    };
+  }
+  return { documents: [], total: 0, limit, offset };
+}
+
+/**
+ * GET /ship-item/documents/search
+ */
+export async function searchShipItemDocuments(
+  params: CsDocumentSearchParams,
+): Promise<CsDocumentSearchResponse> {
+  const queryParams = new URLSearchParams();
+  queryParams.append("search_term", params.search_term);
+  if (params.document_type) {
+    queryParams.append(
+      "document_type",
+      normalizeCsQueryDocumentType(params.document_type),
+    );
+  }
+  if (params.status) {
+    queryParams.append("status", normalizeCsQueryStatus(params.status));
+  }
+  if (params.limit != null) {
+    queryParams.append("limit", String(params.limit));
+  }
+  if (params.offset != null) {
+    queryParams.append("offset", String(params.offset));
+  }
+  const endpoint = `/ship-item/documents/search?${queryParams.toString()}`;
+  const raw = await apiRequest<unknown>(endpoint);
+  return normalizeCsDocumentSearchResponse(raw, params);
+}
+
+/**
+ * GET /ship-item/{ship_item_id}/documents/{document_id}/history
+ */
+export async function getShipItemDocumentHistory(
+  shipItemId: number,
+  documentId: number,
+): Promise<CsDocumentHistoryResponse> {
+  const endpoint = `/ship-item/${shipItemId}/documents/${documentId}/history`;
+  return apiRequest<CsDocumentHistoryResponse>(endpoint);
+}
+
+export type CsDocumentsExportParams = {
+  document_type?: string;
+  status?: string;
+  date_from?: string;
+  date_to?: string;
+  format?: "csv" | "json";
+};
+
+/**
+ * GET /ship-item/documents/export — CSV returns a Blob; JSON returns parsed body.
+ */
+export async function exportShipItemDocumentsReport(
+  params: CsDocumentsExportParams,
+): Promise<Blob | CsDocumentsExportJsonResponse> {
+  const queryParams = new URLSearchParams();
+  if (params.document_type) {
+    queryParams.append(
+      "document_type",
+      normalizeCsQueryDocumentType(params.document_type),
+    );
+  }
+  if (params.status) {
+    queryParams.append("status", normalizeCsQueryStatus(params.status));
+  }
+  if (params.date_from) {
+    queryParams.append("date_from", params.date_from);
+  }
+  if (params.date_to) {
+    queryParams.append("date_to", params.date_to);
+  }
+  const format = params.format ?? "csv";
+  queryParams.append("format", format);
+  const endpoint = `/ship-item/documents/export?${queryParams.toString()}`;
+
+  if (format === "json") {
+    return apiRequest<CsDocumentsExportJsonResponse>(endpoint);
+  }
+
+  const response = await apiRequestResponse(endpoint);
+  return response.blob();
+}
+
+/**
+ * GET /ship-item/{ship_item_id}/payment-summary
+ */
+export async function getShipItemPaymentSummary(
+  shipItemId: number,
+): Promise<CsShipItemPaymentSummary> {
+  const endpoint = `/ship-item/${shipItemId}/payment-summary`;
+  return apiRequest<CsShipItemPaymentSummary>(endpoint);
 }

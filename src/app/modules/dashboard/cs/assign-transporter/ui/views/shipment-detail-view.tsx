@@ -2054,7 +2054,10 @@ export const ShipmentDetailView = ({ shipmentId }: ShipmentDetailViewProps) => {
         {/* View Documents Modal */}
         <ShipItemDocumentsModal
           open={isDocsModalOpen}
-          onOpenChange={setIsDocsModalOpen}
+          onOpenChange={(next) => {
+            setIsDocsModalOpen(next);
+            if (!next) setViewDocsIndex(null);
+          }}
           shipItemId={
             viewDocsIndex === null
               ? null
