@@ -76,3 +76,19 @@ export interface PopPaymentSummary {
   }>;
   payment_timeline: Array<Record<string, unknown>>;
 }
+
+export interface PopRequiredCheckResponse {
+  ship_item_id: number;
+  has_required_documents: boolean;
+  required_document_types: string[];
+  allowed_statuses: string[];
+  found_document_types: string[];
+  missing_document_types: string[];
+}
+
+export interface PopSearchResponse {
+  documents: PopSearchDocument[];
+  total: number;
+  limit: number;
+  offset: number;
+}

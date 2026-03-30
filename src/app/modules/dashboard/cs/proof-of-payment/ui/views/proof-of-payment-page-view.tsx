@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useCallback, useState } from "react";
+import React, { useCallback, useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { toast } from "sonner";
 import {
@@ -35,12 +35,15 @@ import {
   SheetDescription,
 } from "@/components/ui/sheet";
 import { cn } from "@/lib/utils";
+import { ApiError } from "@/lib/api";
 import type { PopSearchDocument } from "../../server/types";
 import {
   getShipItemCsDocuments,
+  searchPopDocuments,
   getPopDocument,
   getPopDocumentHistory,
   getPopPaymentSummary,
+  getPopRequiredCheck,
   getPopStatusSummary,
   exportPopDocuments,
 } from "../../server/queries";
@@ -70,15 +73,24 @@ export const ProofOfPaymentPageView: React.FC = () => {
     null,
   );
   const [statusFilter, setStatusFilter] = useState<string>("");
+  const [containerIdInput, setContainerIdInput] = useState("");
   const [offset, setOffset] = useState(0);
   const [allDocuments, setAllDocuments] = useState<PopSearchDocument[]>([]);
+  const [searchTerm, setSearchTerm] = useState("");
   const [loading, setLoading] = useState(false);
   const [exporting, setExporting] = useState(false);
+  const [dateFrom, setDateFrom] = useState("");
+  const [dateTo, setDateTo] = useState("");
+  const [exportFormat, setExportFormat] = useState<"csv" | "json">("csv");
 
   const [statusSummary, setStatusSummary] = useState<Awaited<
     ReturnType<typeof getPopStatusSummary>
   > | null>(null);
   const [summaryLoading, setSummaryLoading] = useState(false);
+  const [requiredCheck, setRequiredCheck] = useState<Awaited<
+    ReturnType<typeof getPopRequiredCheck>
+  > | null>(null);
+  const [requiredLoading, setRequiredLoading] = useState(false);
 
   const [detailOpen, setDetailOpen] = useState(false);
   const [selected, setSelected] = useState<PopSearchDocument | null>(null);
@@ -104,6 +116,9 @@ export const ProofOfPaymentPageView: React.FC = () => {
         const list = await getShipItemCsDocuments(shipItemId, {
           document_type: DOC_TYPE_POP,
           status: status || undefined,
+          container_id: containerIdInput.trim()
+            ? Number(containerIdInput.trim())
+            : undefined,
         });
         setAllDocuments(list);
         setAppliedShipItemId(shipItemId);
@@ -120,7 +135,7 @@ export const ProofOfPaymentPageView: React.FC = () => {
         setLoading(false);
       }
     },
-    [statusFilter, t],
+    [containerIdInput, statusFilter, t],
   );
 
   const handleLoadDocumentsSubmit = (e: React.FormEvent) => {
@@ -153,13 +168,64 @@ export const ProofOfPaymentPageView: React.FC = () => {
     }
   };
 
+  const loadRequiredCheck = async () => {
+    const id = Number(shipItemIdInput.trim());
+    if (!Number.isFinite(id) || id <= 0) {
+      toast.error(t("pop_invalid_ship_item_id"));
+      return;
+    }
+    setRequiredLoading(true);
+    setRequiredCheck(null);
+    try {
+      const data = await getPopRequiredCheck(id, {
+        document_types: [DOC_TYPE_POP],
+        allowed_statuses: ["APPROVED"],
+      });
+      setRequiredCheck(data);
+    } catch (e: unknown) {
+      const msg =
+        e instanceof Error ? e.message : t("pop_required_check_failed");
+      toast.error(msg);
+    } finally {
+      setRequiredLoading(false);
+    }
+  };
+
+  const handleCrossShipSearch = async () => {
+    const term = searchTerm.trim();
+    if (!term) {
+      toast.error(t("pop_search_required"));
+      return;
+    }
+    setLoading(true);
+    try {
+      const response = await searchPopDocuments({
+        search_term: term,
+        document_type: DOC_TYPE_POP,
+        status: statusFilter || undefined,
+        limit: 100,
+        offset: 0,
+      });
+      setAllDocuments(response.documents ?? []);
+      setAppliedShipItemId(null);
+      setOffset(0);
+    } catch (e: unknown) {
+      const msg = e instanceof Error ? e.message : t("pop_search_failed");
+      toast.error(msg);
+    } finally {
+      setLoading(false);
+    }
+  };
+
   const handleExportCsv = async () => {
     setExporting(true);
     try {
       const { blob, filename } = await exportPopDocuments({
         document_type: DOC_TYPE_POP,
         status: statusFilter || undefined,
-        format: "csv",
+        date_from: dateFrom || undefined,
+        date_to: dateTo || undefined,
+        format: exportFormat,
       });
       const url = URL.createObjectURL(blob);
       const a = document.createElement("a");
@@ -169,6 +235,75 @@ export const ProofOfPaymentPageView: React.FC = () => {
       URL.revokeObjectURL(url);
       toast.success(t("pop_export_started"));
     } catch (e: unknown) {
+      // Fallback for backends without /ship-item/documents/export (404)
+      if (e instanceof ApiError && e.status === 404) {
+        if (allDocuments.length === 0) {
+          toast.error(t("pop_export_load_first"));
+          setExporting(false);
+          return;
+        }
+
+        const from = dateFrom || "0000-01-01";
+        const to = dateTo || "9999-12-31";
+        const exportRows = allDocuments
+          .filter((d) => {
+            const day = (d.upload_date || "").slice(0, 10);
+            return day >= from && day <= to;
+          })
+          .map((d) => ({
+            id: d.id,
+            ship_item_id: d.ship_item_id,
+            document_type: d.document_type,
+            status: normalizeStatus(d.status),
+            file_name: d.file_name,
+            upload_date: d.upload_date,
+            uploader: d.uploader,
+          }));
+
+        if (exportFormat === "json") {
+          const json = JSON.stringify(
+            {
+              documents: exportRows,
+              export_date: new Date().toISOString(),
+              total_records: exportRows.length,
+            },
+            null,
+            2,
+          );
+          const blob = new Blob([json], { type: "application/json" });
+          const url = URL.createObjectURL(blob);
+          const a = document.createElement("a");
+          a.href = url;
+          a.download = "documents_export.json";
+          a.click();
+          URL.revokeObjectURL(url);
+        } else {
+          const header = "id,ship_item_id,document_type,status,file_name,upload_date,uploader";
+          const lines = exportRows.map((r) =>
+            [
+              r.id,
+              r.ship_item_id,
+              r.document_type,
+              r.status,
+              `"${String(r.file_name).replace(/"/g, '""')}"`,
+              r.upload_date,
+              `"${String(r.uploader).replace(/"/g, '""')}"`,
+            ].join(","),
+          );
+          const csv = [header, ...lines].join("\n");
+          const blob = new Blob([csv], { type: "text/csv;charset=utf-8;" });
+          const url = URL.createObjectURL(blob);
+          const a = document.createElement("a");
+          a.href = url;
+          a.download = "documents_export.csv";
+          a.click();
+          URL.revokeObjectURL(url);
+        }
+
+        toast.success(t("pop_export_started"));
+        setExporting(false);
+        return;
+      }
       const msg =
         e instanceof Error ? e.message : t("pop_export_failed");
       toast.error(msg);
@@ -209,6 +344,11 @@ export const ProofOfPaymentPageView: React.FC = () => {
   const rows = allDocuments.slice(offset, offset + PAGE_SIZE);
   const page = Math.floor(offset / PAGE_SIZE) + 1;
   const pageCount = Math.max(1, Math.ceil(total / PAGE_SIZE));
+  const hasCrossShipMode = appliedShipItemId == null && allDocuments.length > 0;
+  const timelineEvents = useMemo(
+    () => (paymentSummary?.payment_timeline ?? []) as Array<Record<string, unknown>>,
+    [paymentSummary],
+  );
 
   return (
     <div className="flex min-h-[calc(100vh-4rem)] w-full">
@@ -240,6 +380,19 @@ export const ProofOfPaymentPageView: React.FC = () => {
             />
           </div>
           <div className="space-y-1.5">
+            <Label htmlFor="pop-container-id" className="text-xs">
+              {t("pop_container_id")}
+            </Label>
+            <Input
+              id="pop-container-id"
+              value={containerIdInput}
+              onChange={(e) => setContainerIdInput(e.target.value)}
+              placeholder={t("pop_container_id_placeholder")}
+              className="h-9 text-sm font-mono"
+              inputMode="numeric"
+            />
+          </div>
+          <div className="space-y-1.5">
             <Label className="text-xs">{t("status")}</Label>
             <Select
               value={statusFilter || "all"}
@@ -259,9 +412,9 @@ export const ProofOfPaymentPageView: React.FC = () => {
               </SelectTrigger>
               <SelectContent>
                 <SelectItem value="all">{t("all_statuses")}</SelectItem>
-                <SelectItem value="PENDING">{t("pending")}</SelectItem>
-                <SelectItem value="APPROVED">{t("pop_approved")}</SelectItem>
-                <SelectItem value="REJECTED">{t("pop_rejected")}</SelectItem>
+                <SelectItem value="pending">{t("pending")}</SelectItem>
+                <SelectItem value="approved">{t("pop_approved")}</SelectItem>
+                <SelectItem value="in_active">{t("pop_rejected")}</SelectItem>
               </SelectContent>
             </Select>
           </div>
@@ -278,7 +431,57 @@ export const ProofOfPaymentPageView: React.FC = () => {
             )}
             {t("pop_load_documents")}
           </Button>
+          <div className="grid grid-cols-2 gap-2">
+            <Input
+              type="date"
+              value={dateFrom}
+              onChange={(e) => setDateFrom(e.target.value)}
+              className="h-9 text-xs"
+            />
+            <Input
+              type="date"
+              value={dateTo}
+              onChange={(e) => setDateTo(e.target.value)}
+              className="h-9 text-xs"
+            />
+          </div>
+          <Select
+            value={exportFormat}
+            onValueChange={(v) => setExportFormat(v as "csv" | "json")}
+          >
+            <SelectTrigger className="h-9 text-sm">
+              <SelectValue />
+            </SelectTrigger>
+            <SelectContent>
+              <SelectItem value="csv">CSV</SelectItem>
+              <SelectItem value="json">JSON</SelectItem>
+            </SelectContent>
+          </Select>
         </form>
+
+        <div className="space-y-2">
+          <Label htmlFor="pop-search-term" className="text-xs">
+            {t("pop_search_label")}
+          </Label>
+          <Input
+            id="pop-search-term"
+            value={searchTerm}
+            onChange={(e) => setSearchTerm(e.target.value)}
+            placeholder={t("pop_search_placeholder")}
+            className="h-9 text-sm"
+          />
+          <Button
+            type="button"
+            variant="outline"
+            className="w-full h-9"
+            size="sm"
+            onClick={() => void handleCrossShipSearch()}
+            disabled={loading}
+          >
+            <Search className="h-4 w-4 mr-2" />
+            {t("pop_search_across_ship_items")}
+          </Button>
+        </div>
 
         <div className="space-y-2">
           <Button
@@ -349,6 +552,34 @@ export const ProofOfPaymentPageView: React.FC = () => {
               </p>
             </div>
           )}
+          <Button
+            type="button"
+            variant="outline"
+            className="w-full h-9"
+            size="sm"
+            onClick={() => void loadRequiredCheck()}
+            disabled={requiredLoading}
+          >
+            {requiredLoading ? (
+              <Loader2 className="h-4 w-4 animate-spin mr-2" />
+            ) : null}
+            {t("pop_required_check")}
+          </Button>
+          {requiredCheck && (
+            <div className="rounded-lg border bg-background p-3 text-xs space-y-2">
+              <p>
+                {t("pop_required_result")}:{" "}
+                <span className={cn(requiredCheck.has_required_documents ? "text-green-600" : "text-red-600")}>
+                  {requiredCheck.has_required_documents ? t("pop_yes") : t("pop_no")}
+                </span>
+              </p>
+              {requiredCheck.missing_document_types.length > 0 && (
+                <p className="text-muted-foreground">
+                  {t("pop_missing_types")}: {requiredCheck.missing_document_types.join(", ")}
+                </p>
+              )}
+            </div>
+          )}
         </div>
       </aside>
 
@@ -365,6 +596,10 @@ export const ProofOfPaymentPageView: React.FC = () => {
           {appliedShipItemId != null ? (
             <p className="text-sm text-muted-foreground font-mono">
               {t("pop_results_ship_item", { id: appliedShipItemId })}
+            </p>
+          ) : hasCrossShipMode ? (
+            <p className="text-sm text-muted-foreground">
+              {t("pop_results_for", { term: searchTerm })}
             </p>
           ) : null}
         </div>
@@ -395,7 +630,7 @@ export const ProofOfPaymentPageView: React.FC = () => {
                       colSpan={6}
                       className="p-12 text-center text-muted-foreground"
                     >
-                      {appliedShipItemId != null
+                      {appliedShipItemId != null || hasCrossShipMode
                         ? t("pop_no_results")
                         : t("pop_run_load_prompt")}
                     </td>
@@ -456,7 +691,7 @@ export const ProofOfPaymentPageView: React.FC = () => {
             </table>
           </div>
 
-          {appliedShipItemId != null && total > 0 ? (
+          {(appliedShipItemId != null || hasCrossShipMode) && total > 0 ? (
             <div className="flex flex-col sm:flex-row items-center justify-between gap-3 p-3 border-t bg-muted/20">
               <p className="text-xs text-muted-foreground">
                 {t("showing_pagination", {
@@ -574,6 +809,21 @@ export const ProofOfPaymentPageView: React.FC = () => {
                     </span>
                     {paymentSummary.payment_status}
                   </p>
+                  {timelineEvents.length > 0 && (
+                    <div className="pt-1 space-y-1">
+                      <p className="text-xs font-semibold text-muted-foreground uppercase tracking-wide">
+                        {t("pop_payment_timeline")}
+                      </p>
+                      <ul className="space-y-1 text-xs">
+                        {timelineEvents.map((event, idx) => (
+                          <li key={idx} className="text-muted-foreground">
+                            {String(event.event ?? "EVENT")} -{" "}
+                            {event.timestamp ? new Date(String(event.timestamp)).toLocaleString() : "—"}
+                          </li>
+                        ))}
+                      </ul>
+                    </div>
+                  )}
                 </div>
               ) : null}
 

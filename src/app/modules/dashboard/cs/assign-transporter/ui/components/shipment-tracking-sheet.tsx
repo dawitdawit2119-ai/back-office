@@ -10,7 +10,6 @@ import {
     Truck,
     Ship,
     Calendar,
-    Package,
     AlertCircle,
     Circle,
     CheckCircle2,

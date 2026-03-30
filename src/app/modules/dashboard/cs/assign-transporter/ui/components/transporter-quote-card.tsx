@@ -4,7 +4,6 @@ import React from 'react';
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { useTranslation } from "react-i18next";
-import { cn } from "@/lib/utils";
 import { Mail, Truck, Box, Scale, Calendar, AlertTriangle, MapPin } from "lucide-react";
 import { TransporterQuote } from '../../server/types';
 

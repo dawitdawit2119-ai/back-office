@@ -4,6 +4,7 @@ import { useMemo, useState } from "react";
 import { useRouter } from "next/navigation";
 import { Plus, RefreshCw } from "lucide-react";
 import { useTranslation } from "react-i18next";
+import type { TFunction } from "i18next";
 
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -27,7 +28,9 @@ import {
 } from "../../hooks/use-organizations";
 import { useDeleteOrganization } from "../../hooks/use-delete-organization";
 
-const TYPE_OPTIONS = (t: any): { value: OrganizationType | "all"; label: string }[] => [
+const TYPE_OPTIONS = (
+  t: TFunction,
+): { value: OrganizationType | "all"; label: string }[] => [
   { value: "all", label: t('all_types') },
   { value: "shipper", label: t('roles.shipper') },
   { value: "transporter", label: t('roles.transporter') },

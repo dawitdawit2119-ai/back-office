@@ -40,7 +40,7 @@ import { useEffect } from "react";
 import { cn } from "@/lib/utils";
 
 export const AssignTransporterView = () => {
-  const { t, i18n } = useTranslation();
+  const { t } = useTranslation();
   const [searchQuery, setSearchQuery] = useState("");
   const [originFilter, setOriginFilter] = useState<string>("all");
   const [destinationFilter, setDestinationFilter] = useState<string>("all");

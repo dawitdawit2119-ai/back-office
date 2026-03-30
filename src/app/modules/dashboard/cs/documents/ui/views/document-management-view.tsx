@@ -47,20 +47,6 @@ import { useUpdateDocumentStatus } from "../../hooks/use-update-document-status"
 import { SetStatusModal } from "../components/set-status-modal";
 import type { OrganizationDocument } from "@/lib/api";
 
-const STATUS_OPTIONS = [
-  { value: "all", label: "All statuses" },
-  { value: "pending", label: "Pending" },
-  { value: "approved", label: "Approved" },
-  { value: "in_active", label: "Inactive" },
-];
-
-const ENTITY_TYPE_OPTIONS = [
-  { value: "all", label: "All entities" },
-  { value: "organization", label: "Organization" },
-  { value: "driver", label: "Driver" },
-  { value: "truck", label: "Truck" },
-];
-
 const PER_PAGE_OPTIONS = [10, 20, 50, 100];
 
 function getEntityType(
@@ -71,7 +57,7 @@ function getEntityType(
   return "organization";
 }
 
-function formatDate(val: string | undefined, locale: string = "en") {
+function formatDate(val: string | undefined) {
   if (!val) return "—";
   try {
     return new Date(val).toLocaleDateString("en-US", {

@@ -15,7 +15,6 @@ import {
   Building2,
   FileText,
   Wallet,
-  MapPin,
   Receipt,
 } from "lucide-react";
 import { useAuth } from "@/contexts/auth-context";
@@ -42,54 +41,6 @@ import {
 import { Button } from "@/components/ui/button";
 import { PasswordResetDialog } from "@/components/profile/password-reset-dialog";
 import Image from "next/image";
-
-// Admin Menu Items (only pages that exist)
-const adminMenuItems = [
-  {
-    title: "Dashboard",
-    url: "/dashboard/admin",
-    icon: LayoutDashboard,
-  },
-  {
-    title: "User Management",
-    url: "/dashboard/admin/users",
-    icon: Users,
-  },
-];
-
-// CS Team Menu Items (only pages that exist)
-const csMenuItems = [
-  {
-    title: "Dashboard",
-    url: "/dashboard/cs",
-    icon: LayoutDashboard,
-  },
-  {
-    title: "User Management",
-    url: "/dashboard/cs/users",
-    icon: Users,
-  },
-  {
-    title: "Organization Management",
-    url: "/dashboard/cs/organizations",
-    icon: Building2,
-  },
-  {
-    title: "Transporter Assignment",
-    url: "/dashboard/cs/assign-transporter",
-    icon: Truck,
-  },
-  {
-    title: "Documents",
-    url: "/dashboard/cs/documents",
-    icon: FileText,
-  },
-  {
-    title: "Payment Management",
-    url: "/dashboard/cs/payments",
-    icon: Wallet,
-  },
-];
 
 import { useTranslation } from "react-i18next";
 

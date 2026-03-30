@@ -7,9 +7,8 @@ import {
   PopoverTrigger,
 } from "@/components/ui/popover";
 import { Button } from "@/components/ui/button";
-import { ChevronDown, Truck, MapPin, ChevronRight } from "lucide-react";
+import { ChevronDown, Truck, MapPin } from "lucide-react";
 import { useTranslation } from "react-i18next";
-import { cn } from "@/lib/utils";
 import { Badge } from "@/components/ui/badge";
 
 export interface Transporter {

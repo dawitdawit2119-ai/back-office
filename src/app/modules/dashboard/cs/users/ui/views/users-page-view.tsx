@@ -17,20 +17,6 @@ import { UsersTable } from "../components/users-table";
 import { UserRegisterModal } from "../components/user-register-modal";
 import { useOrganizations } from "@/app/modules/dashboard/cs/organization/hooks/use-organizations";
 
-const ROLE_OPTIONS: { value: UserType | "all"; label: string }[] = [
-  { value: "all", label: "All roles" },
-  { value: "admin", label: "Admin" },
-  { value: "cs", label: "CS" },
-  { value: "shipper", label: "Shipper" },
-  { value: "transporter", label: "Transporter" },
-];
-
-const STATUS_OPTIONS: { value: UserStatus | "all"; label: string }[] = [
-  { value: "all", label: "All statuses" },
-  { value: "active", label: "Active" },
-  { value: "inactive", label: "Inactive" },
-];
-
 function filterUsers(
   users: User[],
   nameQuery: string,

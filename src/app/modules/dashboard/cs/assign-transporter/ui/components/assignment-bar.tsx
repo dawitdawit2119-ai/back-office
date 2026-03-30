@@ -14,9 +14,8 @@ import {
 } from "@/components/ui/dialog";
 import { ContainerSelector, Container } from "./container-selector";
 import { TransporterSelector, Transporter } from "./transporter-selector";
-import { Trash2, ChevronRight, Package, Calculator, Truck, Loader2, CheckCircle2, AlertTriangle } from "lucide-react";
+import { ChevronRight, Loader2, CheckCircle2, AlertTriangle } from "lucide-react";
 import { useTranslation } from "react-i18next";
-import { cn } from "@/lib/utils";
 
 interface AssignmentBarProps {
   containers: Container[];
@@ -124,12 +123,6 @@ export function AssignmentBar({ containers, transporters, onConfirm, disabled }:
       setIsSubmitting(false); // Reset submitting state
     }
   };
-
-  const canConfirm =
-    selectedContainers.length > 0 &&
-    selectedTransporter !== null &&
-    price &&
-    parseFloat(price) > 0;
 
   return (
     <div className="bg-zinc-50 dark:bg-zinc-900 rounded-lg p-4 md:p-5 flex flex-col sm:flex-row flex-wrap gap-4 items-stretch sm:items-start border border-zinc-200 dark:border-zinc-800">

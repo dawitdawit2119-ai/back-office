@@ -37,7 +37,7 @@ export const PaymentsPageView: React.FC = () => {
         } finally {
             if (!background) setIsLoading(false);
         }
-    }, [filters, page]);
+    }, [filters, page, t]);
 
     useEffect(() => {
         fetchData();

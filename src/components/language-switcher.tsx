@@ -18,8 +18,6 @@ export function LanguageSwitcher() {
     i18n.changeLanguage(lng);
   };
 
-  const currentLanguage = i18n.language === 'am' ? 'Amharic' : 'English';
-
   return (
     <DropdownMenu>
       <DropdownMenuTrigger asChild>

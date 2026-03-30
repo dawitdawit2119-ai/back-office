@@ -33,7 +33,7 @@ export const PaymentTable: React.FC<PaymentTableProps> = ({
     onConfirm,
     isLoading,
 }) => {
-    const { t, i18n } = useTranslation();
+    const { t } = useTranslation();
     const [selectedPaymentId, setSelectedPaymentId] = React.useState<number | null>(null);
     const [isConfirming, setIsConfirming] = React.useState(false);
 
