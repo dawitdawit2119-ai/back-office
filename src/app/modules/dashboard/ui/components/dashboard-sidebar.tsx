@@ -22,6 +22,7 @@ import {
   LayoutGrid,
   Siren,
   ShieldAlert,
+  ClipboardCheck,
 } from "lucide-react";
 import { useAuth } from "@/contexts/auth-context";
 import {
@@ -88,6 +89,11 @@ export function DashboardSidebar() {
       title: t("org_management"),
       url: "/dashboard/cs/organizations",
       icon: Building2,
+    },
+    {
+      title: t("verification.nav_queue"),
+      url: "/dashboard/cs/verification",
+      icon: ClipboardCheck,
     },
     {
       title: t("kyc_review_queue"),
