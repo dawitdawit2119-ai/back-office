@@ -3,9 +3,10 @@ export type UserType =
   | "cs"
   | "shipper"
   | "transporter"
-  | "backoffice";
+  | "backoffice"
+  | "clearing_agent";
 
-export type UserStatus = "active" | "inactive";
+export type UserStatus = "active" | "inactive" | "in_active";
 
 export type User = {
   id: number;

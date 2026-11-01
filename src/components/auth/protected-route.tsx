@@ -24,14 +24,8 @@ export function ProtectedRoute({
       router.replace("/sign-in");
       return;
     }
-    console.log("ROLE DEBUG →", {
-      userRole: user?.role,
-      userRoleType: typeof user?.role,
-      allowedRoles,
-      match: allowedRoles?.includes(user?.role),
-    });
     if (allowedRoles && !allowedRoles.includes(user.role)) {
-      router.replace("/unauthorized");
+      router.replace(user.role === "admin" ? "/dashboard/admin" : "/dashboard/cs");
     }
   }, [isLoading, isAuthenticated, user, allowedRoles, router]);
 

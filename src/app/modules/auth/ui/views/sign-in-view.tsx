@@ -26,23 +26,61 @@ import { Button } from "@/components/ui/button";
 import { useAuth } from "@/contexts/auth-context";
 import { useTranslation } from "react-i18next";
 import { LanguageSwitcher } from "@/components/language-switcher";
-import { useState, useCallback, useRef } from "react";
+import { useState, useCallback, useRef, useMemo } from "react";
 import Image from "next/image";
 import Link from "next/link";
 import CaptchaComponent from "@/components/captcha/CaptchaComponent";
+import { ApiError, NETWORK_ERROR_CODE, retryAfterMinutes } from "@/lib/api";
+import { ROLE_NOT_ALLOWED } from "@/contexts/auth-context";
+import { cn } from "@/lib/utils";
 
-const formSchema = z.object({
-  email: z.string().email("Please enter a valid business email"),
-  password: z.string().min(6, {
-    message: "Password must be at least 6 characters",
-  }),
-  role: z.enum(["admin", "cs"]),
-});
+const makeFormSchema = (t: (key: string) => string) =>
+  z.object({
+    email: z.string().email(t("error_email_invalid")),
+    password: z.string().min(8, t("error_password_min")),
+    role: z.enum(["admin", "cs"]),
+  });
+
+type SignInFormValues = z.infer<ReturnType<typeof makeFormSchema>>;
+
+type LoginErrorT = (key: string, opts?: Record<string, unknown>) => string;
+
+/** Map a login failure to a message. Every failure consumes the captcha. */
+function loginErrorMessage(err: unknown, t: LoginErrorT): string {
+  if (err instanceof ApiError) {
+    switch (err.code) {
+      case "INVALID_CREDENTIALS":
+        return t("error_invalid_credentials");
+      case "CAPTCHA_INVALID":
+      case "CAPTCHA_INCORRECT":
+        return t("error_captcha_incorrect");
+      case "CAPTCHA_EXPIRED":
+        return t("error_captcha_expired");
+      case ROLE_NOT_ALLOWED:
+        return t("error_role_not_allowed");
+      case "EMAIL_NOT_VERIFIED":
+        return t("error_email_not_verified");
+      case NETWORK_ERROR_CODE:
+        return t("error_network");
+    }
+    if (err.status === 429) {
+      return t("error_too_many_attempts", { count: retryAfterMinutes(err) });
+    }
+    if (err.status === 401) return t("error_invalid_credentials");
+    if (err.status === 403) return err.message || t("error_role_not_allowed");
+    if (err.status === 422 || err.status === 400) return err.message || t("error_generic");
+    if (err.status >= 500) return t("error_server");
+    return err.message || t("error_generic");
+  }
+  return t("error_generic");
+}
 
 
 export const SignInView = () => {
   const { login } = useAuth();
   const { t } = useTranslation();
+  const { t: ta } = useTranslation("auth");
+  const formSchema = useMemo(() => makeFormSchema(ta), [ta]);
   const [error, setError] = useState<string | null>(null);
   const [pending, setPending] = useState(false);
   const [showPassword, setShowPassword] = useState(false);
@@ -50,7 +88,7 @@ export const SignInView = () => {
   const [captchaSolution, setCaptchaSolution] = useState<string>("");
   const refreshCaptchaRef = useRef<(() => void) | null>(null);
 
-  const form = useForm<z.infer<typeof formSchema>>({
+  const form = useForm<SignInFormValues>({
     resolver: zodResolver(formSchema),
     defaultValues: {
       email: "",
@@ -66,73 +104,26 @@ export const SignInView = () => {
   }, []);
 
   const handleCaptchaError = useCallback((msg: string) => {
-    // Make captcha errors more user-friendly
-    const lowerMsg = msg.toLowerCase();
-    if (
-      lowerMsg.includes("captcha") ||
-      lowerMsg.includes("security code")
-    ) {
-      setError(
-        "Unable to load security code. Please refresh the page and try again."
-      );
-    } else {
-      setError(msg);
-    }
+    setError(msg);
   }, []);
 
-  const onSubmit = async (data: z.infer<typeof formSchema>) => {
+  const onSubmit = async (data: SignInFormValues) => {
     try {
       setPending(true);
       setError(null);
-
-      await login(
-        data.email,
-        data.password,
-        data.role,
-        captchaId,
-        captchaSolution
-
-      );
+      await login(data.email, data.password, data.role, captchaId, captchaSolution);
     } catch (err: unknown) {
-      // Manually handle error to display in page instead of toast
-      console.error("Login attempt failed:", err);
-
-      let errorMessage = "An unexpected error occurred. Please try again.";
-
-      if (typeof err === 'object' && err !== null) {
-        const errorObj = err as { status?: number; message?: string };
-        if (errorObj.status === 401) {
-          errorMessage = "Invalid email or password. Please check your credentials and try again.";
-        } else if (errorObj.status === 403) {
-          errorMessage = errorObj.message || "Your account doesn't have permission to access this portal.";
-        } else if (errorObj.message) {
-          errorMessage = errorObj.message;
-        }
-      }
-
-      setError(errorMessage);
-
-      // Refresh captcha for captcha-related errors
-      const lowerErrorMessage = errorMessage.toLowerCase();
-      if (
-        lowerErrorMessage.includes("captcha") ||
-        lowerErrorMessage.includes("security code") ||
-        lowerErrorMessage.includes("incorrect captcha") ||
-        lowerErrorMessage.includes("invalid captcha") ||
-        lowerErrorMessage.includes("captcha expired") ||
-        lowerErrorMessage.includes("captcha verification")
-      ) {
-        setCaptchaSolution("");
-        setCaptchaId("");
-        if (refreshCaptchaRef.current) {
-          refreshCaptchaRef.current();
-        }
-      }
+      setError(loginErrorMessage(err, ta as LoginErrorT));
+      // The backend consumes the captcha on every attempt: always load a new one.
+      setCaptchaSolution("");
+      setCaptchaId("");
+      refreshCaptchaRef.current?.();
     } finally {
       setPending(false);
     }
   };
 
+  const selectedRole = form.watch("role");
 
   return (
     <div className="min-h-screen flex flex-col items-center justify-center bg-background px-4 py-8 relative">
@@ -159,6 +150,31 @@ export const SignInView = () => {
                   </div>
 
                   <div className="space-y-4">
+                    <div
+                      role="radiogroup"
+                      aria-label={ta("portal_label")}
+                      className="grid grid-cols-2 gap-1 rounded-lg bg-gray-100 p-1"
+                    >
+                      {(["cs", "admin"] as const).map((r) => (
+                        <button
+                          key={r}
+                          type="button"
+                          role="radio"
+                          aria-checked={selectedRole === r}
+                          disabled={pending}
+                          onClick={() => form.setValue("role", r)}
+                          className={cn(
+                            "h-9 rounded-md text-xs font-semibold transition-colors",
+                            selectedRole === r
+                              ? "bg-white text-brand-primary shadow-sm"
+                              : "text-gray-500 hover:text-gray-700",
+                          )}
+                        >
+                          {r === "cs" ? ta("portal_cs") : ta("portal_admin")}
+                        </button>
+                      ))}
+                    </div>
+
                     <FormField
                       control={form.control}
                       name="email"

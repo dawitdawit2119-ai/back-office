@@ -25,6 +25,7 @@ export function OrganizationForm() {
       <select {...register("type")}>
         <option value="shipper">Shipper</option>
         <option value="transporter">Transporter</option>
+        <option value="clearing_agent">Clearing agent</option>
       </select>
       <input {...register("email")} placeholder="Email" />
       <input {...register("phone")} placeholder="Phone" />

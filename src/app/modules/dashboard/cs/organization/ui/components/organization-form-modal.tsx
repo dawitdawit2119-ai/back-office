@@ -27,7 +27,9 @@ type Props = {
 
 export function OrganizationFormModal({ open, onClose }: Props) {
   const { t } = useTranslation();
-  const [type, setType] = useState<"shipper" | "transporter">("shipper");
+  const [type, setType] = useState<"shipper" | "transporter" | "clearing_agent">(
+    "shipper",
+  );
   const [name, setName] = useState("");
   const [email, setEmail] = useState("");
   const [phone, setPhone] = useState("");
@@ -64,7 +66,7 @@ export function OrganizationFormModal({ open, onClose }: Props) {
         <div className="space-y-4">
           <Select
             value={type}
-            onValueChange={(v) => setType(v as "shipper" | "transporter")}
+            onValueChange={(v) => setType(v as "shipper" | "transporter" | "clearing_agent")}
           >
             <SelectTrigger>
               <SelectValue placeholder={t('org_type_placeholder')} />
@@ -72,6 +74,7 @@ export function OrganizationFormModal({ open, onClose }: Props) {
             <SelectContent>
               <SelectItem value="shipper">{t('roles.shipper')}</SelectItem>
               <SelectItem value="transporter">{t('roles.transporter')}</SelectItem>
+              <SelectItem value="clearing_agent">{t("org_type_clearing_agent")}</SelectItem>
             </SelectContent>
           </Select>
 

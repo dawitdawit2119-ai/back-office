@@ -34,6 +34,7 @@ const TYPE_OPTIONS = (
   { value: "all", label: t('all_types') },
   { value: "shipper", label: t('roles.shipper') },
   { value: "transporter", label: t('roles.transporter') },
+  { value: "clearing_agent", label: t("org_type_clearing_agent") },
 ];
 
 function filterOrganizations(

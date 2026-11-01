@@ -412,9 +412,9 @@ export const ProofOfPaymentPageView: React.FC = () => {
               </SelectTrigger>
               <SelectContent>
                 <SelectItem value="all">{t("all_statuses")}</SelectItem>
-                <SelectItem value="pending">{t("pending")}</SelectItem>
-                <SelectItem value="approved">{t("pop_approved")}</SelectItem>
-                <SelectItem value="in_active">{t("pop_rejected")}</SelectItem>
+                <SelectItem value="PENDING">{t("pending")}</SelectItem>
+                <SelectItem value="APPROVED">{t("pop_approved")}</SelectItem>
+                <SelectItem value="REJECTED">{t("pop_rejected")}</SelectItem>
               </SelectContent>
             </Select>
           </div>

@@ -28,14 +28,13 @@ import {
   PasswordResetSchema,
   type PasswordResetFormValues,
 } from "@/lib/zod/auth/password-reset.schema";
-import i18n from "@/lib/i18n";
+import { useTranslation } from "react-i18next";
+import api, { ApiError, NETWORK_ERROR_CODE, retryAfterMinutes } from "@/lib/api";
 
 interface PasswordResetDialogProps {
   open: boolean;
   onOpenChange: (open: boolean) => void;
 }
-
-const API_BASE = process.env.NEXT_PUBLIC_API_BASE_URL || "";
 
 /**
  * Extract a clean, human-readable error message from the API response body.
@@ -114,6 +113,7 @@ export function PasswordResetDialog({
   open,
   onOpenChange,
 }: PasswordResetDialogProps) {
+  const { t } = useTranslation("auth");
   const [showCurrentPassword, setShowCurrentPassword] = useState(false);
   const [showNewPassword, setShowNewPassword] = useState(false);
   const [showConfirmPassword, setShowConfirmPassword] = useState(false);
@@ -130,80 +130,41 @@ export function PasswordResetDialog({
   const rootError = form.formState.errors.root;
 
   async function onSubmit(data: PasswordResetFormValues) {
-    // Clear previous errors before submitting
     form.clearErrors();
-
     try {
-      const token = sessionStorage.getItem("access_token");
-
-      if (!token) {
-        form.setError("root", {
-          type: "server",
-          message: "Your session has expired. Please log in again.",
-        });
-        return;
-      }
-
-      const response = await fetch(`${API_BASE}/auth/password-reset`, {
-        method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-          "Accept-Language": i18n.language || "en",
-          Authorization: `Bearer ${token}`,
-        },
-        body: JSON.stringify({
-          current_password: data.current_password,
-          new_password: data.new_password,
-        }),
-      });
-
-      // Parse JSON body — default to empty object if not parseable
-      let body: Record<string, unknown> = {};
-      try {
-        body = await response.json();
-      } catch {
-        // not JSON
-      }
-
-      if (!response.ok) {
-        // Extract the real error message from the API response
-        const errorMessage = extractApiErrorMessage(body);
-
-        // Log for debugging (use warn to avoid Next.js error overlay)
-        console.warn("[ChangePassword] API error:", response.status, body);
-
-        // Decide where to show the error
-        if (response.status === 401) {
-          form.setError("root", {
-            type: "server",
-            message: "Your session has expired. Please log in again.",
-          });
-        } else if (response.status === 403) {
-          // Wrong current password
+      // Returns fresh tokens (stored by api.changePassword); other sessions are revoked.
+      await api.changePassword(data.current_password, data.new_password);
+      toast.success(t("change_password_success"));
+      form.reset();
+      onOpenChange(false);
+    } catch (err) {
+      if (err instanceof ApiError) {
+        if (err.code === NETWORK_ERROR_CODE) {
+          form.setError("root", { type: "server", message: t("error_network") });
+        } else if (err.status === 401) {
+          form.setError("root", { type: "server", message: t("error_session_expired") });
+        } else if (err.status === 403) {
           form.setError("current_password", {
             type: "server",
-            message: errorMessage || "Current password is incorrect.",
+            message: t("change_password_wrong_current"),
+          });
+        } else if (err.status === 429) {
+          form.setError("root", {
+            type: "server",
+            message: t("error_too_many_attempts", { count: retryAfterMinutes(err) }),
           });
         } else {
-          // 422, 400, 500, or anything else → show in banner
           form.setError("root", {
             type: "server",
             message:
-              errorMessage || "Password change failed. Please try again.",
+              extractApiErrorMessage((err.data ?? {}) as Record<string, unknown>) ||
+              err.message ||
+              t("change_password_failed"),
           });
         }
         return;
       }
-
-      toast.success("Password changed successfully");
-      form.reset();
-      onOpenChange(false);
-    } catch {
-      // Network error or unexpected failure
-      form.setError("root", {
-        type: "server",
-        message: "Network error. Please check your connection and try again.",
-      });
+      form.setError("root", { type: "server", message: t("error_generic") });
     }
   }
 
@@ -219,10 +180,10 @@ export function PasswordResetDialog({
         <DialogHeader>
           <DialogTitle className="flex items-center gap-2">
             <Lock className="h-5 w-5 text-brand-primary" />
-            Change Password
+            {t("change_password_title")}
           </DialogTitle>
           <DialogDescription>
-            Enter your current password and choose a new password.
+            {t("change_password_description")}
           </DialogDescription>
         </DialogHeader>
 
@@ -246,14 +207,14 @@ export function PasswordResetDialog({
                     required
                     className="text-xs font-semibold uppercase tracking-wider text-gray-500"
                   >
-                    Current Password
+                    {t("current_password")}
                   </FormLabel>
                   <FormControl>
                     <div className="relative">
                       <Lock className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-gray-400 pointer-events-none" />
                       <Input
                         type={showCurrentPassword ? "text" : "password"}
-                        placeholder="Enter current password"
+                        placeholder={t("current_password_placeholder")}
                         {...field}
                         className="pl-9 pr-10 h-11 border border-gray-200 focus-visible:border-brand-secondary focus-visible:ring-1 focus-visible:ring-brand-secondary focus-visible:ring-offset-0"
                       />
@@ -290,14 +251,14 @@ export function PasswordResetDialog({
                     required
                     className="text-xs font-semibold uppercase tracking-wider text-gray-500"
                   >
-                    New Password
+                    {t("new_password")}
                   </FormLabel>
                   <FormControl>
                     <div className="relative">
                       <Lock className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-gray-400 pointer-events-none" />
                       <Input
                         type={showNewPassword ? "text" : "password"}
-                        placeholder="Enter new password"
+                        placeholder={t("new_password_placeholder")}
                         {...field}
                         className="pl-9 pr-10 h-11 border border-gray-200 focus-visible:border-brand-secondary focus-visible:ring-1 focus-visible:ring-brand-secondary focus-visible:ring-offset-0"
                       />
@@ -318,7 +279,7 @@ export function PasswordResetDialog({
                     </div>
                   </FormControl>
                   <p className="text-xs text-muted-foreground">
-                    Password must be at least 8 characters long.
+                    {t("password_rules")}
                   </p>
                   <FormMessage className="text-xs" />
                 </FormItem>
@@ -335,14 +296,14 @@ export function PasswordResetDialog({
                     required
                     className="text-xs font-semibold uppercase tracking-wider text-gray-500"
                   >
-                    Confirm New Password
+                    {t("confirm_password")}
                   </FormLabel>
                   <FormControl>
                     <div className="relative">
                       <Lock className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-gray-400 pointer-events-none" />
                       <Input
                         type={showConfirmPassword ? "text" : "password"}
-                        placeholder="Confirm new password"
+                        placeholder={t("confirm_password_placeholder")}
                         {...field}
                         className="pl-9 pr-10 h-11 border border-gray-200 focus-visible:border-brand-secondary focus-visible:ring-1 focus-visible:ring-brand-secondary focus-visible:ring-offset-0"
                       />
@@ -376,7 +337,7 @@ export function PasswordResetDialog({
                 onClick={handleClose}
                 disabled={form.formState.isSubmitting}
               >
-                Cancel
+                {t("cancel")}
               </Button>
               <Button
                 type="submit"
@@ -386,10 +347,10 @@ export function PasswordResetDialog({
                 {form.formState.isSubmitting ? (
                   <>
                     <Loader2 className="mr-2 h-4 w-4 animate-spin" />
-                    Saving...
+                    {t("saving")}
                   </>
                 ) : (
-                  "Save Changes"
+                  t("save_changes")
                 )}
               </Button>
             </DialogFooter>

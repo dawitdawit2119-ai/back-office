@@ -29,6 +29,8 @@ function UserTypeBadge({ type }: { type: User["user_type"] }) {
       return <Badge className="bg-lime-100 text-lime-700">{t('roles.shipper')}</Badge>;
     case "transporter":
       return <Badge className="bg-teal-100 text-teal-700">{t('roles.transporter')}</Badge>;
+    case "clearing_agent":
+      return <Badge className="bg-indigo-100 text-indigo-700">{t("role_clearing_agent")}</Badge>;
     case "backoffice":
       return (
         <Badge className="bg-emerald-50 text-emerald-800">Backoffice</Badge>

@@ -1,19 +1,21 @@
 "use client";
 
+import { useTranslation } from "react-i18next";
 import { Card, CardContent } from "@/components/ui/card";
 import { ResetPasswordForm } from "../components/reset-password-form";
 
 export function ResetPasswordView() {
+  const { t } = useTranslation("auth");
   return (
     <div className="min-h-screen flex items-center justify-center bg-background p-4">
       <Card className="w-full max-w-md">
         <CardContent className="p-6 space-y-6">
           <div className="space-y-2 text-center">
             <h1 className="text-2xl font-bold tracking-tight text-primary">
-              Back Office Portal
+              {t("portal_title")}
             </h1>
             <p className="text-sm text-muted-foreground">
-              Enter the reset code sent to your email and choose a new password.
+              {t("reset_description")}
             </p>
           </div>
 

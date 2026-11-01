@@ -11,6 +11,7 @@ import {
   Package,
   ArrowRight,
   MapPin,
+  ClipboardCheck,
 } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { Skeleton } from "@/components/ui/skeleton";
@@ -28,6 +29,7 @@ import type { Ship as ShipType } from "@/app/modules/dashboard/cs/assign-transpo
 /* -------------------------------------------------------------------------- */
 
 import { useTranslation } from "react-i18next";
+import { CsMetricsDashboard } from "./cs-metrics-dashboard";
 
 function StatCard({
   title,
@@ -417,6 +419,9 @@ export function DashboardOverview() {
         )}
       </div>
 
+      {/* CS operations dashboard (GET /dashboards/cs, CS only) */}
+      {!isAdmin && user?.role === "cs" && <CsMetricsDashboard />}
+
       {/* Main grid */}
       {isAdmin ? (
         /* Admin: simple quick actions list */
@@ -466,6 +471,12 @@ export function DashboardOverview() {
                 description={t('shipper_transporter_orgs')}
                 icon={Building2}
                 href="/dashboard/cs/organizations"
+              />
+              <QuickLink
+                title={t("kyc_review_queue")}
+                description={t("kyc_review_queue_description")}
+                icon={ClipboardCheck}
+                href="/dashboard/cs/onboarding"
               />
               <QuickLink
                 title={t('assign_transporters')}

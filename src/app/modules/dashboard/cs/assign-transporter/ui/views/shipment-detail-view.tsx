@@ -73,7 +73,7 @@ import type {
 } from "../../server/types";
 import { useSuggestedTransporters } from "../../server/hooks/use-suggested-transporters";
 import { useShipDetail } from "../../server/hooks/use-ship-detail";
-import { useShipDocuments } from "../../server/hooks/use-ship-documents";
+import { ShipDocumentsReviewCard } from "@/app/modules/dashboard/cs/documents";
 
 import { useAssignTransporter } from "../../server/hooks/use-assign-transporter";
 import { useUpdateShipItem } from "../../server/hooks/use-update-ship-item";
@@ -99,6 +99,22 @@ import {
 } from "@/components/ui/popover";
 import { cn } from "@/lib/utils";
 import { handleApiError } from "@/lib/error-handler";
+import {
+  ShipItemStatusBadge,
+  ShipStatusBadge,
+  ShipStatusStepper,
+  isExecutionStage,
+  isPricingStage,
+  isShipItemEditable,
+} from "../components/ship-status";
+import { PriceEstimateCard } from "../components/price-estimate-card";
+import { LoadOffersPanel } from "../components/load-offers-panel";
+import {
+  ShipmentMilestonesCard,
+  type MilestoneShipItemOption,
+} from "../components/shipment-milestones-card";
+import { CustomsDeclarationsCard } from "../components/customs-declarations-card";
+import { DocumentVaultCard } from "../components/document-vault-card";
 function ContainerDetailPopover({
   container,
   className,
@@ -270,8 +286,13 @@ export const ShipmentDetailView = ({ shipmentId }: ShipmentDetailViewProps) => {
     error: shipError,
   } = useShipDetail(shipmentId);
 
-  const showTransporterSuggestions =
-    !!ship && ship.status !== "accepted_by_shipper";
+  const { t: tp } = useTranslation("pricing");
+  const pricingStage = !!ship && isPricingStage(ship.status);
+  const executionStage = !!ship && isExecutionStage(ship.status);
+  /** Ship items can be created / edited / removed only before the shipper accepts. */
+  const itemsEditableStage =
+    !!ship && (pricingStage || ship.status === "priced");
+  const showTransporterSuggestions = pricingStage;
 
   // Fetch suggested transporters (disabled when ship accepted by shipper)
   const { data: suggestedTransportersData, isError: isTransportersError } =
@@ -290,7 +311,6 @@ export const ShipmentDetailView = ({ shipmentId }: ShipmentDetailViewProps) => {
   });
 
   // Fetch ship documents (CS read-only)
-  const { data: shipDocumentsData } = useShipDocuments(shipmentId);
 
   // Fetch ship containers from GET /cs/ship/{ship_id}/containers (secondary source, fallback)
   const {
@@ -569,6 +589,18 @@ export const ShipmentDetailView = ({ shipmentId }: ShipmentDetailViewProps) => {
     });
   }, [shipItemsData?.items, availableTransporters]);
 
+  const milestoneShipItems: MilestoneShipItemOption[] = useMemo(
+    () =>
+      displayAssignments
+        .filter((a) => a.shipItemId != null)
+        .map((a) => ({
+          id: a.shipItemId as number,
+          label: `#${a.shipItemId} · ${a.transporter}`,
+          status: a.status,
+        })),
+    [displayAssignments],
+  );
+
   const [editingIndex, setEditingIndex] = useState<number | null>(null);
   const [isEditModalOpen, setIsEditModalOpen] = useState(false);
   const [removingIndex, setRemovingIndex] = useState<number | null>(null);
@@ -785,13 +817,7 @@ export const ShipmentDetailView = ({ shipmentId }: ShipmentDetailViewProps) => {
                 </div>
               </div>
             </div>
-            {ship &&
-              (ship.status === "accepted_by_shipper" ||
-                ship.status === "allocated" ||
-                ship.status === "ready_for_pickup" ||
-                ship.status === "in_transit" ||
-                ship.status === "delivered" ||
-                ship.status === "completed") && (
+            {ship && executionStage && (
                 <Button
                   onClick={() => setShipmentTrackingOpen(true)}
                   className="bg-brand-primary hover:bg-brand-primary/90 text-white font-medium"
@@ -804,7 +830,7 @@ export const ShipmentDetailView = ({ shipmentId }: ShipmentDetailViewProps) => {
         </div>
 
         {/* Banner when ship is accepted by shipper */}
-        {!isShipLoading && ship && ship.status === "accepted_by_shipper" && (
+        {!isShipLoading && ship && executionStage && (
           <div
             role="status"
             className="flex items-start gap-3 rounded-lg border border-amber-200 bg-amber-50 px-4 py-3 text-sm dark:border-amber-800 dark:bg-amber-950/40"
@@ -918,44 +944,10 @@ export const ShipmentDetailView = ({ shipmentId }: ShipmentDetailViewProps) => {
                           <Skeleton className="h-6 w-24 rounded-full" />
                         ) : (
                           ship && (
-                            <Badge
-                              variant="outline"
-                              className={cn(
-                                "capitalize text-[10px] px-2.5 py-0.5 h-6 font-bold",
-                                ship.status === "created" &&
-                                  "bg-zinc-50 text-zinc-700 border-zinc-200",
-                                "bg-zinc-50 text-zinc-700 border-zinc-200",
-                                ship.status === "price_requested" &&
-                                  "bg-amber-50 text-amber-700 border-amber-200",
-                                "bg-amber-50 text-amber-700 border-amber-200",
-                                ship.status === "priced" &&
-                                  "bg-blue-50 text-blue-700 border-blue-200",
-                                "bg-blue-50 text-blue-700 border-blue-200",
-                                ship.status === "accepted_by_shipper" &&
-                                  "bg-green-50 text-green-700 border-green-200",
-                                "bg-green-50 text-green-700 border-green-200",
-                                ship.status === "rejected_by_shipper" &&
-                                  "bg-red-50 text-red-700 border-red-200",
-                                "bg-red-50 text-red-700 border-red-200",
-                                ship.status === "allocated" &&
-                                  "bg-indigo-50 text-indigo-700 border-indigo-200",
-                                "bg-indigo-50 text-indigo-700 border-indigo-200",
-                                ship.status === "ready_for_pickup" &&
-                                  "bg-violet-50 text-violet-700 border-violet-200",
-                                "bg-violet-50 text-violet-700 border-violet-200",
-                                ship.status === "in_transit" &&
-                                  "bg-emerald-50 text-emerald-700 border-emerald-200",
-                                "bg-emerald-50 text-emerald-700 border-emerald-200",
-                                ship.status === "delivered" &&
-                                  "bg-brand-primary/10 text-brand-primary border-brand-primary/20",
-                                "bg-brand-primary/10 text-brand-primary border-brand-primary/20",
-                                ship.status === "completed" &&
-                                  "bg-zinc-900 text-white border-zinc-900",
-                                "bg-zinc-900 text-white border-zinc-900",
-                              )}
-                            >
-                              {t(`ship_statuses.${ship.status}`)}
-                            </Badge>
+                            <ShipStatusBadge
+                              status={ship.status}
+                              className="text-[10px] px-2.5 py-0.5 h-6 font-bold"
+                            />
                           )
                         )}
                       </div>
@@ -965,7 +957,7 @@ export const ShipmentDetailView = ({ shipmentId }: ShipmentDetailViewProps) => {
                         </span>
                         <div className="flex items-center gap-1.5 text-xs font-bold text-zinc-700 dark:text-zinc-300">
                           <Package className="h-3.5 w-3.5 text-zinc-400" />
-                          {ship?.status === "assigned"
+                          {executionStage
                             ? t("in_schedule")
                             : t("pending_preparation")}
                         </div>
@@ -976,6 +968,14 @@ export const ShipmentDetailView = ({ shipmentId }: ShipmentDetailViewProps) => {
                       {t("express_freight")}
                     </div>
                   </div>
+                  {ship && (
+                    <div className="pt-2">
+                      <p className="mb-2 text-[10px] uppercase font-bold text-zinc-400 tracking-wider">
+                        {tp("status_progress")}
+                      </p>
+                      <ShipStatusStepper status={ship.status} />
+                    </div>
+                  )}
                 </div>
               </CardContent>
             </Card>
@@ -1023,83 +1023,26 @@ export const ShipmentDetailView = ({ shipmentId }: ShipmentDetailViewProps) => {
                 </Card>
               )}
 
-              {/* Associated Documents - from GET /cs/{ship_id}/documents */}
-              <Card className="border-zinc-200 dark:border-zinc-800 shadow-sm lg:flex-1 lg:min-w-0">
-                <CardHeader className="pb-4">
-                  <CardTitle className="text-lg font-semibold flex items-center gap-2">
-                    <FileText className="h-5 w-5 text-zinc-600 dark:text-zinc-400" />
-                    {t("associated_documents")}
-                  </CardTitle>
-                </CardHeader>
-                <CardContent>
-                  <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                    {(shipDocumentsData?.documents ?? []).map((doc) => {
-                      const label =
-                        doc.document_type === "PACKING_LIST"
-                          ? t("packing_list")
-                          : doc.document_type === "BILL_OF_LADING"
-                            ? t("bill_of_lading")
-                            : doc.document_type
-                                .replace(/_/g, " ")
-                                .toLowerCase()
-                                .replace(/\b\w/g, (c) => c.toUpperCase());
-                      const color =
-                        doc.document_type === "PACKING_LIST"
-                          ? "text-amber-600 bg-amber-50 dark:bg-amber-950/30 dark:text-amber-400"
-                          : "text-blue-600 bg-blue-50 dark:bg-blue-950/30 dark:text-blue-400";
-                      return (
-                        <div
-                          key={doc.id}
-                          className="group relative flex items-center justify-between p-4 bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 rounded-xl hover:border-brand-primary/50 hover:shadow-md transition-all"
-                        >
-                          <div className="flex items-center gap-3">
-                            <div className={cn("p-2.5 rounded-lg", color)}>
-                              <FileText className="h-5 w-5" />
-                            </div>
-                            <div>
-                              <span className="text-sm font-bold text-zinc-900 dark:text-zinc-100 block">
-                                {label}
-                              </span>
-                              {doc.status && (
-                                <span className="text-[10px] uppercase tracking-wide text-zinc-500 dark:text-zinc-400">
-                                  {doc.status}
-                                </span>
-                              )}
-                            </div>
-                          </div>
-                          {doc.presigned_url ? (
-                            <Button
-                              variant="ghost"
-                              size="icon"
-                              className="h-10 w-10 text-zinc-400 hover:text-brand-primary hover:bg-brand-primary/5 rounded-full transition-colors shrink-0"
-                              title={`${t("view")} ${label}`}
-                              onClick={() =>
-                                window.open(
-                                  doc.presigned_url,
-                                  "_blank",
-                                  "noopener,noreferrer",
-                                )
-                              }
-                            >
-                              <Eye className="h-5 w-5" />
-                            </Button>
-                          ) : null}
-                        </div>
-                      );
-                    })}
-                    {shipDocumentsData &&
-                      shipDocumentsData.documents.length === 0 && (
-                        <p className="text-sm text-zinc-500 dark:text-zinc-400 col-span-full">
-                          {t("no_documents")}
-                        </p>
-                      )}
-                  </div>
-                </CardContent>
-              </Card>
+              {/* Bill of Lading / Packing List review (approve or reject) */}
+              <ShipDocumentsReviewCard
+                shipId={shipmentId}
+                className="border-zinc-200 dark:border-zinc-800 shadow-sm lg:flex-1 lg:min-w-0"
+              />
             </div>
 
-            {/* Price Requested Containers - hidden when ship is accepted_by_shipper */}
-            {ship && ship.status !== "accepted_by_shipper" && (
+            {/* Instant estimate + auto-offer (pricing stage only) */}
+            {ship && pricingStage && <PriceEstimateCard shipId={shipmentId} />}
+            {ship && (pricingStage || ship.status === "priced") && (
+              <LoadOffersPanel
+                shipId={shipmentId}
+                shipStatus={ship.status}
+                onConfirmPrice={() => confirmPrice(shipmentId)}
+                isConfirming={isConfirming}
+              />
+            )}
+
+            {/* Price Requested Containers - pricing stage only */}
+            {ship && pricingStage && (
               <Card className="border-zinc-200 dark:border-zinc-800 shadow-sm">
                 <CardHeader className="pb-4">
                   <CardTitle className="text-base font-bold text-zinc-900 dark:text-zinc-50 flex items-center justify-between gap-2">
@@ -1314,8 +1257,7 @@ export const ShipmentDetailView = ({ shipmentId }: ShipmentDetailViewProps) => {
                     </CardTitle>
                     {!isShipLoading &&
                       ship &&
-                      (ship.status === "priced" ||
-                        ship.status === "accepted_by_shipper") && (
+                      (ship.status === "priced" || executionStage) && (
                         <Badge
                           variant="outline"
                           className="bg-emerald-50 text-emerald-700 border-emerald-200 dark:bg-emerald-950/50 dark:text-emerald-400 dark:border-emerald-800"
@@ -1325,8 +1267,7 @@ export const ShipmentDetailView = ({ shipmentId }: ShipmentDetailViewProps) => {
                       )}
                     {!isShipLoading &&
                       ship &&
-                      ship.status !== "priced" &&
-                      ship.status !== "accepted_by_shipper" && (
+                      ship.status === "price_requested" && (
                         <TooltipProvider>
                           <Tooltip delayDuration={0}>
                             <TooltipTrigger asChild>
@@ -1440,22 +1381,10 @@ export const ShipmentDetailView = ({ shipmentId }: ShipmentDetailViewProps) => {
                                 </span>
                               </div>
                               <div className="flex items-center gap-2">
-                                {assignment.status && (
-                                  <Badge
-                                    variant="outline"
-                                    className={cn(
-                                      "capitalize text-[10px]",
-                                      assignment.status.toLowerCase() ===
-                                        "delivered" &&
-                                        "bg-emerald-50 text-emerald-700 border-emerald-200",
-                                      assignment.status.toLowerCase() ===
-                                        "started" &&
-                                        "bg-blue-50 text-blue-700 border-blue-200",
-                                    )}
-                                  >
-                                    {assignment.status.replace(/_/g, " ")}
-                                  </Badge>
-                                )}
+                                <ShipItemStatusBadge
+                                  status={assignment.status}
+                                  className="text-[10px]"
+                                />
                                 <span className="font-bold">
                                   {assignment.price.toLocaleString()}
                                 </span>
@@ -1511,7 +1440,8 @@ export const ShipmentDetailView = ({ shipmentId }: ShipmentDetailViewProps) => {
                                     <DropdownMenuItem
                                       onClick={() => handleEdit(index)}
                                       disabled={
-                                        ship?.status === "accepted_by_shipper"
+                                        !itemsEditableStage ||
+                                        !isShipItemEditable(assignment.status)
                                       }
                                     >
                                       <Edit className="mr-2 h-4 w-4" />
@@ -1520,6 +1450,10 @@ export const ShipmentDetailView = ({ shipmentId }: ShipmentDetailViewProps) => {
                                     <DropdownMenuSeparator />
                                     <DropdownMenuItem
                                       onClick={() => handleRemoveClick(index)}
+                                      disabled={
+                                        !itemsEditableStage ||
+                                        !isShipItemEditable(assignment.status)
+                                      }
                                       className="text-red-600"
                                     >
                                       <Trash2 className="mr-2 h-4 w-4" />
@@ -1578,26 +1512,10 @@ export const ShipmentDetailView = ({ shipmentId }: ShipmentDetailViewProps) => {
                                   </div>
                                 </TableCell>
                                 <TableCell>
-                                  {assignment.status ? (
-                                    <Badge
-                                      variant="outline"
-                                      className={cn(
-                                        "capitalize text-xs",
-                                        assignment.status.toLowerCase() ===
-                                          "delivered" &&
-                                          "bg-emerald-50 text-emerald-700 border-emerald-200 dark:bg-emerald-950/50 dark:text-emerald-400",
-                                        assignment.status.toLowerCase() ===
-                                          "started" &&
-                                          "bg-blue-50 text-blue-700 border-blue-200 dark:bg-blue-950/50 dark:text-blue-400",
-                                      )}
-                                    >
-                                      {assignment.status.replace(/_/g, " ")}
-                                    </Badge>
-                                  ) : (
-                                    <span className="text-muted-foreground text-xs">
-                                      —
-                                    </span>
-                                  )}
+                                  <ShipItemStatusBadge
+                                    status={assignment.status}
+                                    className="text-xs"
+                                  />
                                 </TableCell>
                                 <TableCell className="font-semibold text-right whitespace-nowrap">
                                   <div className="flex items-center gap-1 justify-end">
@@ -1637,8 +1555,10 @@ export const ShipmentDetailView = ({ shipmentId }: ShipmentDetailViewProps) => {
                                           {t("documents")}
                                         </DropdownMenuItem>
                                         <DropdownMenuSeparator />
-                                        {ship?.status !==
-                                          "accepted_by_shipper" && (
+                                        {itemsEditableStage &&
+                                          isShipItemEditable(
+                                            assignment.status,
+                                          ) && (
                                           <>
                                             <DropdownMenuItem
                                               onClick={() => handleEdit(index)}
@@ -1914,6 +1834,20 @@ export const ShipmentDetailView = ({ shipmentId }: ShipmentDetailViewProps) => {
                 </CardContent>
               </Card>
             )}
+
+            {/* Execution extras: milestones + ETA, customs, document vault */}
+            {ship && executionStage && (
+              <ShipmentMilestonesCard
+                shipId={shipmentId}
+                shipItems={milestoneShipItems}
+              />
+            )}
+            {ship && (
+              <div className="grid grid-cols-1 2xl:grid-cols-2 gap-6">
+                <CustomsDeclarationsCard shipId={shipmentId} />
+                <DocumentVaultCard shipId={shipmentId} />
+              </div>
+            )}
           </div>
 
           {/* Right Column - Available Transporters (hidden when ship accepted by shipper) */}
@@ -1957,8 +1891,8 @@ export const ShipmentDetailView = ({ shipmentId }: ShipmentDetailViewProps) => {
           )}
         </div>
 
-        {/* Floating Assignment Bar - hidden when ship accepted by shipper */}
-        {ship && ship.status !== "accepted_by_shipper" && (
+        {/* Floating Assignment Bar - pricing stage only */}
+        {ship && pricingStage && (
           <AssignmentBar
             containers={containers}
             transporters={availableTransporters}

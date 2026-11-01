@@ -57,10 +57,10 @@ function getEntityType(
   return "organization";
 }
 
-function formatDate(val: string | undefined) {
+function formatDate(val: string | undefined, locale = "en-US") {
   if (!val) return "—";
   try {
-    return new Date(val).toLocaleDateString("en-US", {
+    return new Date(val).toLocaleDateString(locale, {
       year: "numeric",
       month: "short",
       day: "numeric",
@@ -193,6 +193,13 @@ export default function DocumentManagementView() {
     type: string;
     targetStatus: "approved" | "pending" | "in_active";
   } | null>(null);
+
+  // Deep link from the KYC queue: /dashboard/cs/documents?organization_id=123
+  useEffect(() => {
+    const raw = new URLSearchParams(window.location.search).get("organization_id");
+    const id = raw ? Number(raw) : NaN;
+    if (Number.isInteger(id) && id > 0) setOrganizationId(id);
+  }, []);
 
   const { organizations } = useOrganizations<Organization>();
   const organizationSelectValue =

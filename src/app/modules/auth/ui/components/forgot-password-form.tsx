@@ -1,17 +1,15 @@
 "use client";
 
+import { useEffect, useMemo, useState } from "react";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useForm } from "react-hook-form";
-import { forgotPasswordSchema } from "@/lib/zod/common/auth.schema";
 import { z } from "zod";
-import { Mail, Loader2, CheckCircle } from "lucide-react";
+import { Mail, Loader2, CheckCircle, AlertTriangle } from "lucide-react";
+import { useRouter } from "next/navigation";
+import { useTranslation } from "react-i18next";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
 import { Alert, AlertDescription } from "@/components/ui/alert";
-import { useRequestPasswordReset } from "../../server/hooks/use-request-password-reset";
-import { useEffect } from "react";
-import { useRouter } from "next/navigation";
-
 import {
   Form,
   FormControl,
@@ -20,45 +18,50 @@ import {
   FormLabel,
   FormMessage,
 } from "@/components/ui/form";
-import { handleApiError } from "@/lib/error-handler";
+import { useRequestPasswordReset } from "../../server/hooks/use-request-password-reset";
+import { passwordResetErrorMessage } from "./password-reset-errors";
 
-type FormData = z.infer<typeof forgotPasswordSchema>;
+const makeSchema = (t: (key: string) => string) =>
+  z.object({ email: z.string().trim().email(t("error_email_invalid")) });
+
+type FormData = z.infer<ReturnType<typeof makeSchema>>;
 
 export function ForgotPasswordForm() {
+  const { t } = useTranslation("auth");
   const mutation = useRequestPasswordReset();
   const router = useRouter();
+  const [error, setError] = useState<string | null>(null);
 
+  const schema = useMemo(() => makeSchema(t), [t]);
   const form = useForm<FormData>({
-    resolver: zodResolver(forgotPasswordSchema),
+    resolver: zodResolver(schema),
     defaultValues: { email: "" },
   });
 
   const onSubmit = async (data: FormData) => {
+    setError(null);
     try {
       await mutation.mutateAsync(data.email);
-    } catch (error) {
-      handleApiError(error, form);
+    } catch (err) {
+      setError(passwordResetErrorMessage(err, t));
     }
   };
 
-  // ✅ Auto redirect after OTP sent
+  // The backend answers the same way whether or not the account exists.
   useEffect(() => {
-    if (mutation.isSuccess) {
-      const timer = setTimeout(() => {
-        router.push("/reset-password");
-      }, 2000);
-
-      return () => clearTimeout(timer);
-    }
-  }, [mutation.isSuccess, router]);
+    if (!mutation.isSuccess) return;
+    const email = form.getValues("email").trim();
+    const timer = setTimeout(() => {
+      router.push(`/reset-password?email=${encodeURIComponent(email)}`);
+    }, 2000);
+    return () => clearTimeout(timer);
+  }, [mutation.isSuccess, router, form]);
 
   if (mutation.isSuccess) {
     return (
       <Alert className="bg-green-50 border-green-200">
         <CheckCircle className="h-4 w-4 text-green-600" />
-        <AlertDescription className="text-sm text-green-700">
-          OTP has been sent to your email. Redirecting…
-        </AlertDescription>
+        <AlertDescription className="text-sm text-green-700">{t("forgot_sent")}</AlertDescription>
       </Alert>
     );
   }
@@ -71,12 +74,13 @@ export function ForgotPasswordForm() {
           name="email"
           render={({ field }) => (
             <FormItem>
-              <FormLabel required>Work Email</FormLabel>
+              <FormLabel required>{t("email")}</FormLabel>
               <FormControl>
                 <div className="relative">
                   <Mail className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-gray-400 pointer-events-none" />
                   <Input
-                    placeholder="Enter your registered email"
+                    placeholder={t("forgot_email_placeholder")}
+                    autoComplete="email"
                     {...field}
                     className="pl-9"
                   />
@@ -87,14 +91,23 @@ export function ForgotPasswordForm() {
           )}
         />
 
+        {error && (
+          <Alert variant="destructive" className="bg-red-50 text-red-700 border-red-200 py-2">
+            <AlertDescription className="text-xs flex items-center gap-2 font-medium">
+              <AlertTriangle className="h-4 w-4 shrink-0" />
+              {error}
+            </AlertDescription>
+          </Alert>
+        )}
+
         <Button type="submit" className="w-full" disabled={mutation.isPending}>
           {mutation.isPending ? (
             <>
               <Loader2 className="mr-2 h-4 w-4 animate-spin" />
-              Sending OTP...
+              {t("forgot_sending")}
             </>
           ) : (
-            "Send OTP"
+            t("forgot_send_code")
           )}
         </Button>
       </form>

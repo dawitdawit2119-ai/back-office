@@ -100,14 +100,17 @@ const CaptchaComponent: React.FC<CaptchaComponentProps> = ({
   // Expose refresh function to parent
   useEffect(() => {
     if (onRefreshReady) {
+      // Captchas are single-use: the parent calls this after every failed attempt,
+      // usually while it is still in its "submitting" state, so don't gate on externalLoading.
       onRefreshReady(() => {
-        if (isMountedRef.current && isLoginPage && !externalLoading) {
+        if (isMountedRef.current && isLoginPage) {
+          prevCaptchaIdRef.current = null;
           fetchCaptcha();
           setUserInput("");
         }
       });
     }
-  }, [fetchCaptcha, onRefreshReady, isLoginPage, externalLoading]);
+  }, [fetchCaptcha, onRefreshReady, isLoginPage]);
 
   // Handle errors
   useEffect(() => {
@@ -253,7 +256,7 @@ const CaptchaComponent: React.FC<CaptchaComponentProps> = ({
           disabled={disabled || isVerified || isLoading || externalLoading}
           placeholder={externalLoading ? t('auth.verifying', 'Verifying...') : t('auth.enter_code', 'Enter code')}
           className="w-full h-11 border border-gray-200 rounded-md px-3 focus-visible:ring-brand-primary focus-visible:ring-offset-0 uppercase text-sm disabled:opacity-50 disabled:cursor-not-allowed"
-          aria-label="CAPTCHA text input"
+          aria-label={t("auth.security_code", "Security Code")}
           maxLength={6}
           autoComplete="off"
         />

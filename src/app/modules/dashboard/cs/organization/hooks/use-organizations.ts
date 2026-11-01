@@ -5,7 +5,11 @@ import { apiRequest } from "@/lib/api";
 /*                                   Types                                    */
 /* -------------------------------------------------------------------------- */
 
-export type OrganizationType = "shipper" | "transporter" | "backoffice";
+export type OrganizationType =
+  | "shipper"
+  | "transporter"
+  | "backoffice"
+  | "clearing_agent";
 
 export type Organization = {
   id: number;
@@ -37,7 +41,7 @@ export function useOrganizations<T = Organization>() {
     queryKey: ["organizations"],
     queryFn: () =>
       apiRequest<OrganizationListResponse<T>>(
-        "/organization/?page=1&per_page=20",
+        "/organization/?page=1&per_page=100",
       ),
   });
 

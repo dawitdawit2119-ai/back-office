@@ -10,9 +10,14 @@ import { toast } from "sonner";
 import { useTranslation } from "react-i18next";
 import { Button } from "@/components/ui/button";
 import { ChevronLeft, ChevronRight, RefreshCw } from "lucide-react";
+import { useQueryClient } from "@tanstack/react-query";
+import { getApiErrorInfo } from "@/app/modules/dashboard/cs/assign-transporter/server/api-error";
+import { invalidateShipViews } from "@/app/modules/dashboard/cs/assign-transporter/server/hooks/use-marketplace";
 
 export const PaymentsPageView: React.FC = () => {
     const { t } = useTranslation();
+    const { t: tp } = useTranslation("pricing");
+    const queryClient = useQueryClient();
     const [payments, setPayments] = useState<(PaymentResponse & { isConfirming?: boolean })[]>([]);
     const [total, setTotal] = useState(0);
     const [page, setPage] = useState(1);
@@ -61,14 +66,31 @@ export const PaymentsPageView: React.FC = () => {
 
         try {
             await confirmPayment(id);
-            toast.success(t("payment_confirmed_success"));
+            toast.success(t("payment_confirmed_success"), {
+                description: tp("payment_confirmed_ship_allocated"),
+            });
+            // Items are started and the ship moves to allocated / ready for pickup
+            invalidateShipViews(queryClient);
             // Background refresh to sync with server
             await fetchData(true);
         } catch (error: unknown) {
-            // Rollback on error
-            setPayments(previousPayments);
-            const message = error instanceof Error ? error.message : t("fail_confirm_payment");
-            toast.error(message);
+            const info = getApiErrorInfo(error, t("fail_confirm_payment"));
+            if (info.code === "PAYMENT_ALREADY_PAID") {
+                // Someone else (or Telebirr) already settled it: show it as paid
+                toast.info(tp("err_payment_already_paid"));
+                invalidateShipViews(queryClient);
+                await fetchData(true);
+            } else if (info.code === "PAYMENT_HAS_NO_SHIP_ITEMS") {
+                setPayments(previousPayments);
+                toast.error(tp("err_payment_no_ship_items"));
+            } else if (info.status === 409) {
+                // Not a manual payment / no manual receipt details
+                setPayments(previousPayments);
+                toast.error(tp("err_payment_not_confirmable"));
+            } else {
+                setPayments(previousPayments);
+                toast.error(info.message);
+            }
         } finally {
             // Ensure confirming state is cleared
             setPayments(current =>

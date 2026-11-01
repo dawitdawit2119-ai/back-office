@@ -16,6 +16,12 @@ import {
   FileText,
   Wallet,
   Receipt,
+  UserCheck,
+  FileSignature,
+  Landmark,
+  LayoutGrid,
+  Siren,
+  ShieldAlert,
 } from "lucide-react";
 import { useAuth } from "@/contexts/auth-context";
 import {
@@ -84,9 +90,19 @@ export function DashboardSidebar() {
       icon: Building2,
     },
     {
+      title: t("kyc_review_queue"),
+      url: "/dashboard/cs/onboarding",
+      icon: UserCheck,
+    },
+    {
       title: t("transporter_assignment"),
       url: "/dashboard/cs/assign-transporter",
       icon: Truck,
+    },
+    {
+      title: t("pricing.contract_rates"),
+      url: "/dashboard/cs/contract-rates",
+      icon: FileSignature,
     },
     {
       title: t("documents"),
@@ -102,6 +118,26 @@ export function DashboardSidebar() {
       title: t("proof_of_payment"),
       url: "/dashboard/cs/proof-of-payment",
       icon: Receipt,
+    },
+    {
+      title: t("finance.nav_finance"),
+      url: "/dashboard/cs/finance",
+      icon: Landmark,
+    },
+    {
+      title: t("operations.operations_title"),
+      url: "/dashboard/cs/operations",
+      icon: LayoutGrid,
+    },
+    {
+      title: t("operations.alerts_title"),
+      url: "/dashboard/cs/operations/alerts",
+      icon: Siren,
+    },
+    {
+      title: t("claims.claims_title"),
+      url: "/dashboard/cs/claims",
+      icon: ShieldAlert,
     },
   ];
 
@@ -141,7 +177,17 @@ export function DashboardSidebar() {
           <SidebarGroupContent>
             <SidebarMenu className="space-y-1.5">
               {menuItems.map((item) => {
-                const isActive = pathname === item.url;
+                // Sub-pages highlight their section; the most specific entry wins.
+                const matches = (url: string) =>
+                  pathname === url || pathname.startsWith(`${url}/`);
+                const isActive =
+                  matches(item.url) &&
+                  !menuItems.some(
+                    (other) =>
+                      other.url.length > item.url.length &&
+                      other.url.startsWith(item.url) &&
+                      matches(other.url),
+                  );
                 return (
                   <SidebarMenuItem key={item.url}>
                     <SidebarMenuButton asChild isActive={isActive}>

@@ -4,6 +4,7 @@ import { useMemo, useState } from "react";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { Eye, EyeOff } from "lucide-react";
 import { toast } from "sonner";
+import { useTranslation } from "react-i18next";
 
 import { ApiError } from "@/lib/api";
 import {
@@ -166,8 +167,14 @@ type Props = {
   onClose: () => void;
 };
 
-type UserTypeUi = "cs" | "shipper" | "transporter";
-type UserTypeApi = "admin" | "cs" | "shipper" | "transporter" | "backoffice";
+type UserTypeUi = "cs" | "shipper" | "transporter" | "clearing_agent";
+type UserTypeApi =
+  | "admin"
+  | "cs"
+  | "shipper"
+  | "transporter"
+  | "backoffice"
+  | "clearing_agent";
 
 type FormState = {
   username: string;
@@ -192,6 +199,7 @@ type RegisterUserPayload = {
 };
 
 export function UserRegisterModal({ open, onClose }: Props) {
+  const { t } = useTranslation();
   const qc = useQueryClient();
 
   const [showPw, setShowPw] = useState(false);
@@ -209,8 +217,11 @@ export function UserRegisterModal({ open, onClose }: Props) {
     organization_id: null,
   });
 
+  // Clearing agent users must belong to a clearing-agent organization (backend rule).
   const requiresOrg =
-    form.user_type === "shipper" || form.user_type === "transporter";
+    form.user_type === "shipper" ||
+    form.user_type === "transporter" ||
+    form.user_type === "clearing_agent";
 
   const { organizations } = useOrganizations<Organization>();
   const orgOptions = useMemo(
@@ -475,6 +486,9 @@ export function UserRegisterModal({ open, onClose }: Props) {
                 <SelectItem value="cs">cs</SelectItem>
                 <SelectItem value="shipper">Shipper</SelectItem>
                 <SelectItem value="transporter">Transporter</SelectItem>
+                <SelectItem value="clearing_agent">
+                  {t("role_clearing_agent")}
+                </SelectItem>
               </SelectContent>
             </Select>
             {errorText("user_type") && (
@@ -490,17 +504,18 @@ export function UserRegisterModal({ open, onClose }: Props) {
               <OrganizationCombobox
                 value={form.organization_id}
                 onChange={(v) => setForm({ ...form, organization_id: v })}
-                organizations={orgOptions.filter((o) =>
-                  form.user_type === "shipper"
-                    ? o.type === "shipper"
-                    : o.type === "transporter"
-                )}
+                organizations={orgOptions.filter((o) => o.type === form.user_type)}
                 error={!!errorText("organization_id")}
               />
 
               {errorText("organization_id") && (
                 <p className="text-sm text-destructive">
                   {errorText("organization_id")}
+                </p>
+              )}
+              {form.user_type === "clearing_agent" && (
+                <p className="text-xs text-muted-foreground">
+                  {t("clearing_agent_org_hint")}
                 </p>
               )}
             </div>

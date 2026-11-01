@@ -5,7 +5,7 @@ import { ProtectedRoute } from "@/components/auth/protected-route";
 import { Card, CardContent, CardHeader } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import { Badge } from "@/components/ui/badge";
+import { cn } from "@/lib/utils";
 import {
   Table,
   TableBody,
@@ -37,10 +37,15 @@ import type { Ship } from "../../server/types";
 import { Skeleton } from "@/components/ui/skeleton";
 import { handleApiError } from "@/lib/error-handler";
 import { useEffect } from "react";
-import { cn } from "@/lib/utils";
+import {
+  SHIP_STATUS_FLOW,
+  ShipStatusBadge,
+  useShipStatusLabel,
+} from "../components/ship-status";
 
 export const AssignTransporterView = () => {
   const { t } = useTranslation();
+  const statusLabel = useShipStatusLabel();
   const [searchQuery, setSearchQuery] = useState("");
   const [originFilter, setOriginFilter] = useState<string>("all");
   const [destinationFilter, setDestinationFilter] = useState<string>("all");
@@ -201,16 +206,11 @@ export const AssignTransporterView = () => {
               </SelectTrigger>
               <SelectContent position="popper" sideOffset={4}>
                 <SelectItem value="all">{t('all_statuses')}</SelectItem>
-                <SelectItem value="created">{t('ship_statuses.created')}</SelectItem>
-                <SelectItem value="price_requested">{t('ship_statuses.price_requested')}</SelectItem>
-                <SelectItem value="priced">{t('ship_statuses.priced')}</SelectItem>
-                <SelectItem value="accepted_by_shipper">{t('ship_statuses.accepted_by_shipper')}</SelectItem>
-                <SelectItem value="rejected_by_shipper">{t('ship_statuses.rejected_by_shipper')}</SelectItem>
-                <SelectItem value="allocated">{t('ship_statuses.allocated')}</SelectItem>
-                <SelectItem value="ready_for_pickup">{t('ship_statuses.ready_for_pickup')}</SelectItem>
-                <SelectItem value="in_transit">{t('ship_statuses.in_transit')}</SelectItem>
-                <SelectItem value="delivered">{t('ship_statuses.delivered')}</SelectItem>
-                <SelectItem value="completed">{t('ship_statuses.completed')}</SelectItem>
+                {SHIP_STATUS_FLOW.map((st) => (
+                  <SelectItem key={st} value={st}>
+                    {statusLabel.ship(st)}
+                  </SelectItem>
+                ))}
               </SelectContent>
             </Select>
           </div>
@@ -274,34 +274,7 @@ export const AssignTransporterView = () => {
                       <span className="font-bold text-zinc-900 dark:text-zinc-100">
                         {ship.id}
                       </span>
-                      <Badge
-                        variant="outline"
-                        className={cn(
-                          "whitespace-nowrap",
-                          ship.status === "created" &&
-                          "bg-zinc-50 text-zinc-700 border-zinc-200",
-                          ship.status === "price_requested" &&
-                          "bg-amber-50 text-amber-700 border-amber-200",
-                          ship.status === "priced" &&
-                          "bg-blue-50 text-blue-700 border-blue-200",
-                          ship.status === "accepted_by_shipper" &&
-                          "bg-green-50 text-green-700 border-green-200",
-                          ship.status === "rejected_by_shipper" &&
-                          "bg-red-50 text-red-700 border-red-200",
-                          ship.status === "allocated" &&
-                          "bg-indigo-50 text-indigo-700 border-indigo-200",
-                          ship.status === "ready_for_pickup" &&
-                          "bg-violet-50 text-violet-700 border-violet-200",
-                          ship.status === "in_transit" &&
-                          "bg-emerald-50 text-emerald-700 border-emerald-200",
-                          ship.status === "delivered" &&
-                          "bg-brand-primary/10 text-brand-primary border-brand-primary/20",
-                          ship.status === "completed" &&
-                          "bg-zinc-900 text-white border-zinc-900",
-                        )}
-                      >
-                        {t(`ship_statuses.${ship.status}`)}
-                      </Badge>
+                      <ShipStatusBadge status={ship.status} />
                     </div>
                   </CardHeader>
                   <CardContent className="p-4 space-y-4">
@@ -493,34 +466,7 @@ export const AssignTransporterView = () => {
                           </div>
                         </TableCell>
                         <TableCell>
-                          <Badge
-                            variant="outline"
-                            className={cn(
-                              "whitespace-nowrap",
-                              ship.status === "created" &&
-                              "bg-zinc-50 text-zinc-700 border-zinc-200",
-                              ship.status === "price_requested" &&
-                              "bg-amber-50 text-amber-700 border-amber-200",
-                              ship.status === "priced" &&
-                              "bg-blue-50 text-blue-700 border-blue-200",
-                              ship.status === "accepted_by_shipper" &&
-                              "bg-green-50 text-green-700 border-green-200",
-                              ship.status === "rejected_by_shipper" &&
-                              "bg-red-50 text-red-700 border-red-200",
-                              ship.status === "allocated" &&
-                              "bg-indigo-50 text-indigo-700 border-indigo-200",
-                              ship.status === "ready_for_pickup" &&
-                              "bg-violet-50 text-violet-700 border-violet-200",
-                              ship.status === "in_transit" &&
-                              "bg-emerald-50 text-emerald-700 border-emerald-200",
-                              ship.status === "delivered" &&
-                              "bg-brand-primary/10 text-brand-primary border-brand-primary/20",
-                              ship.status === "completed" &&
-                              "bg-zinc-900 text-white border-zinc-900",
-                            )}
-                          >
-                            {t(`ship_statuses.${ship.status}`)}
-                          </Badge>
+                          <ShipStatusBadge status={ship.status} />
                         </TableCell>
                         <TableCell className="text-right">
                           <Link

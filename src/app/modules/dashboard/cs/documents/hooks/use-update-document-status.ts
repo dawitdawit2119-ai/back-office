@@ -25,6 +25,8 @@ export function useUpdateDocumentStatus() {
       queryClient.invalidateQueries({
         queryKey: ["organization-documents-all"],
       });
+      // KYC review queue shows the same organization documents.
+      queryClient.invalidateQueries({ queryKey: ["cs-onboarding"] });
       const messages: Record<string, string> = {
         approved: "Document approved successfully",
         pending: "Document set to pending",

@@ -28,7 +28,7 @@ i18nInstance
       order: ['localStorage', 'navigator', 'htmlTag', 'path', 'subdomain'],
       caches: ['localStorage'],
     },
-    ns: ['common', 'auth', 'dashboard'],
+    ns: ['common', 'auth', 'dashboard', 'onboarding', 'pricing', 'finance', 'operations', 'claims'],
     defaultNS: 'common',
     nsSeparator: '.',
     react: {

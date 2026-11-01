@@ -58,7 +58,9 @@ export function OrganizationTable({
               <TableCell className="font-medium">{org.name || "—"}</TableCell>
               <TableCell>
                 <span className="rounded-full bg-green-100 px-2 py-1 text-xs capitalize">
-                  {t(`org_types.${org.type}`, { defaultValue: org.type })}
+                  {org.type === "clearing_agent"
+                    ? t("org_type_clearing_agent")
+                    : t(`org_types.${org.type}`, { defaultValue: org.type })}
                 </span>
               </TableCell>
               <TableCell>{org.email || "—"}</TableCell>

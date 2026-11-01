@@ -1,5 +1,6 @@
 import { UseFormReturn, FieldValues, Path } from "react-hook-form";
-import { ApiError } from "./api";
+import { ApiError, retryAfterMinutes } from "./api";
+import i18n from "./i18n";
 import { toast } from "sonner";
 
 /**
@@ -145,9 +146,20 @@ export function handleApiError<T extends FieldValues>(
       return;
     }
 
+    // Network failure (authFetch rejects with status 0)
+    if (error.status === 0) {
+      const msg = message || i18n.t("auth.error_network");
+      if (form) {
+        form.setError("root" as Path<T>, { type: "server", message: msg });
+        return;
+      }
+      toast.error(msg);
+      return;
+    }
+
     // Generic status based messages
     if (error.status === 401) {
-      toast.error("Session expired. Please sign in again.");
+      toast.error(i18n.t("auth.error_session_expired"));
       return;
     }
 
@@ -198,7 +210,9 @@ export function handleApiError<T extends FieldValues>(
 
     // Handle 429 — rate limiting
     if (error.status === 429) {
-      const msg = "Too many attempts. Please wait a moment and try again.";
+      const msg = i18n.t("auth.error_too_many_attempts", {
+        count: retryAfterMinutes(error),
+      });
       if (form) {
         form.setError("root" as Path<T>, { type: "server", message: msg });
         return;
@@ -231,7 +245,7 @@ export function handleApiError<T extends FieldValues>(
   } else if (error instanceof Error) {
     // Network errors, timeouts, etc.
     const msg = error.message.includes("fetch")
-      ? "Network error. Please check your connection and try again."
+      ? i18n.t("auth.error_network")
       : error.message || fallbackMessage;
 
     if (form) {

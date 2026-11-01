@@ -71,22 +71,31 @@ type SearchPayload = {
   offset: number;
 };
 
-/** API returns lowercase enums (e.g. proof_of_payment, approved) */
+/** Filter values per pop.md (uppercase enums); responses are normalised case-insensitively. */
+const DOC_TYPE_POP = "PROOF_OF_PAYMENT";
+
 const DOC_TYPES = [
   { value: "__all__", labelKey: "pop_all_types" },
-  { value: "proof_of_payment", labelKey: "proof_of_payment" },
-  { value: "container_interchange_document", labelKey: "container" },
-  { value: "other", labelKey: "type" },
+  { value: DOC_TYPE_POP, labelKey: "proof_of_payment" },
+  { value: "CONTAINER_INTERCHANGE_DOCUMENT", labelKey: "pop_doc_type_interchange" },
+  { value: "OTHER", labelKey: "pop_doc_type_other" },
 ] as const;
 
 const STATUSES = [
   { value: "__all__", labelKey: "all_statuses" },
-  { value: "pending", labelKey: "pending" },
-  { value: "approved", labelKey: "pop_status_approved" },
-  { value: "rejected", labelKey: "pop_status_rejected" },
+  { value: "PENDING", labelKey: "pending" },
+  { value: "APPROVED", labelKey: "pop_status_approved" },
+  { value: "REJECTED", labelKey: "pop_status_rejected" },
 ] as const;
 
+const STATUS_LABEL_KEY: Record<string, string> = {
+  pending: "pending",
+  approved: "pop_status_approved",
+  rejected: "pop_status_rejected",
+};
+
 function StatusBadge({ status }: { status: string }) {
+  const { t } = useTranslation();
   const ui = normalizeDocumentStatusForUi(status);
   return (
     <Badge
@@ -101,7 +110,7 @@ function StatusBadge({ status }: { status: string }) {
           "text-amber-700 border-amber-200 bg-amber-50 dark:bg-amber-950/30",
       )}
     >
-      {status}
+      {STATUS_LABEL_KEY[ui] ? t(STATUS_LABEL_KEY[ui]) : status}
     </Badge>
   );
 }
@@ -109,7 +118,7 @@ function StatusBadge({ status }: { status: string }) {
 export function ProofOfPaymentView() {
   const { t } = useTranslation();
   const [term, setTerm] = useState("");
-  const [docType, setDocType] = useState("__all__");
+  const [docType, setDocType] = useState<string>(DOC_TYPE_POP);
   const [statusFilter, setStatusFilter] = useState("__all__");
   const [limit, setLimit] = useState(50);
   const [searchPayload, setSearchPayload] = useState<SearchPayload | null>(
@@ -124,7 +133,7 @@ export function ProofOfPaymentView() {
     docId: number;
   } | null>(null);
 
-  const [exportDocType, setExportDocType] = useState("__all__");
+  const [exportDocType, setExportDocType] = useState<string>(DOC_TYPE_POP);
   const [exportStatus, setExportStatus] = useState("__all__");
   const [dateFrom, setDateFrom] = useState("");
   const [dateTo, setDateTo] = useState("");
@@ -167,8 +176,8 @@ export function ProofOfPaymentView() {
     queryKey: ["cs-pop-required", activeLookupId],
     queryFn: () =>
       getShipItemDocumentsRequiredCheck(activeLookupId!, {
-        document_types: "proof_of_payment",
-        allowed_statuses: "approved",
+        document_types: DOC_TYPE_POP,
+        allowed_statuses: "APPROVED",
       }),
     enabled: activeLookupId != null,
   });
@@ -603,13 +612,14 @@ export function ProofOfPaymentView() {
                 {t("pop_status_summary")}
               </h4>
               <div className="flex flex-wrap gap-2">
-                {Object.entries(statusSummaryQuery.data.status_counts).map(
-                  ([k, v]) => (
-                    <Badge key={k} variant="outline">
-                      {k}: {v}
-                    </Badge>
-                  ),
-                )}
+                {Object.entries(
+                  statusSummaryQuery.data.status_counts ?? {},
+                ).map(([k, v]) => (
+                  <span key={k} className="inline-flex items-center gap-1">
+                    <StatusBadge status={k} />
+                    <span className="text-sm font-semibold">{v}</span>
+                  </span>
+                ))}
                 <span className="text-sm text-muted-foreground ml-2">
                   {t("total")}: {statusSummaryQuery.data.total_documents}
                 </span>

@@ -60,6 +60,7 @@ export default function UsersPageView() {
     { value: "cs", label: t('roles.cs') },
     { value: "shipper", label: t('roles.shipper') },
     { value: "transporter", label: t('roles.transporter') },
+    { value: "clearing_agent", label: t("role_clearing_agent") },
   ], [t]);
 
   const STATUS_OPTIONS: { value: UserStatus | "all"; label: string }[] = useMemo(() => [
